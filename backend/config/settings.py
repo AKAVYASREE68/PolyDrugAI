@@ -47,10 +47,13 @@ DEFAULT_T_MAX = 0.48
 API_HOST = os.getenv("POLYDRUG_API_HOST", "0.0.0.0")
 API_PORT = int(os.getenv("POLYDRUG_API_PORT", os.getenv("PORT", "5000")))
 
-# Comma-separated allowed CORS origins for production (e.g. https://polydrug-ai.vercel.app)
+# Comma-separated allowed CORS origins for production (e.g. https://polydrugai.netlify.app)
+# Trailing slashes are stripped because browsers send Origin headers without a trailing slash.
 _raw_origins = os.getenv("ALLOWED_ORIGINS", "*").strip()
 ALLOWED_ORIGINS: str | list[str] = (
-    "*" if _raw_origins == "*" else [o.strip() for o in _raw_origins.split(",") if o.strip()]
+    "*"
+    if _raw_origins == "*"
+    else [o.strip().rstrip("/") for o in _raw_origins.split(",") if o.strip().rstrip("/")]
 )
 
 # Firebase & Supabase Storage configuration (credentials come strictly from environment)
