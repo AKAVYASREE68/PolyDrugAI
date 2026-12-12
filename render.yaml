@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: polydrug-ai-backend
+    runtime: python
+    plan: free
+    rootDir: .
+    buildCommand: pip install --no-cache-dir -r backend/requirements.txt
+    startCommand: gunicorn --chdir . --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 backend.wsgi:app
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: FIREBASE_PROJECT_ID
+        value: polydrugai
+      - key: SUPABASE_URL
+        value: https://oiswayqphopjvybxfhry.supabase.co
+      - key: SUPABASE_BUCKET
+        value: polydrug-reports
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false

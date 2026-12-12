@@ -1,0 +1,87 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Researcher & Admin User Profiles
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId)
+        && request.resource.data.role == 'researcher'
+        && request.resource.data.uid == userId;
+      allow update: if (isOwner(userId)
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.uid == resource.data.uid)
+        || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Custom Drug Catalog (shared read for researchers; owner/admin write)
+    match /drugs/{drugId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if isSignedIn()
+        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // Custom PLGA Polymer Catalog
+    match /polymers/{polymerId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if isSignedIn()
+        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // Saved Formulations
+    match /formulations/{formulationId} {
+      allow read: if isSignedIn()
+        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if isSignedIn()
+        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // Prediction History
+    match /predictions/{predictionId} {
+      allow read: if isSignedIn()
+        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if isSignedIn()
+        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // PDF Report Metadata (backed by private Supabase Storage bucket)
+    match /reports/{reportId} {
+      allow read: if isSignedIn()
+        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.reportId is string
+        && request.resource.data.fileName is string
+        && request.resource.data.storagePath is string
+        && request.resource.data.contentType == 'application/pdf'
+        && request.resource.data.fileSize is int
+        && request.resource.data.fileSize > 0
+        && request.resource.data.fileSize <= 15728640;
+      allow update, delete: if isSignedIn()
+        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+    }
+  }
+}

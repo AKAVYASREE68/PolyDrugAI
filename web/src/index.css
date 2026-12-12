@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --pd-bg-canvas: #050B18;
+  --pd-bg-sidebar: #081124;
+  --pd-bg-surface: rgba(11, 21, 40, 0.88);
+  --pd-bg-input: #070F20;
+  --pd-border-subtle: rgba(56, 189, 248, 0.18);
+  --pd-border-violet: rgba(139, 92, 246, 0.28);
+  --pd-cyan: #22D3EE;
+  --pd-blue: #3B82F6;
+  --pd-violet: #8B5CF6;
+}
+
+@layer base {
+  body {
+    background-color: var(--pd-bg-canvas);
+    color: #F8FAFC;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.14), transparent 36%),
+      radial-gradient(circle at 88% 85%, rgba(139, 92, 246, 0.15), transparent 38%);
+    background-attachment: fixed;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    opacity: 0.5;
+  }
+}
+
+.science-grid {
+  background-image:
+    linear-gradient(to right, rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 92, 246, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.pd-glass {
+  background: var(--pd-bg-surface);
+  border: 1px solid var(--pd-border-subtle);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.75);
+}
+
+.pd-gradient-btn {
+  background: linear-gradient(90deg, #06B6D4 0%, #3B82F6 52%, #8B5CF6 100%);
+  box-shadow: 0 6px 20px -4px rgba(34, 211, 238, 0.38);
+}
+
+.pd-gradient-btn:hover {
+  filter: brightness(1.08);
+}
+
+.pd-active-nav {
+  background: linear-gradient(90deg, rgba(6, 182, 212, 0.24) 0%, rgba(59, 130, 246, 0.18) 60%, rgba(139, 92, 246, 0.18) 100%);
+  border: 1px solid rgba(34, 211, 238, 0.42);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

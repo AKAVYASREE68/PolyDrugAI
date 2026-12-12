@@ -1,0 +1,19 @@
+{
+  "_comment": "Download your real google-services.json from Firebase Console for applicationId com.polydrugai.app and save it as android/app/google-services.json",
+  "project_info": {
+    "project_number": "YOUR_PROJECT_NUMBER",
+    "project_id": "your-firebase-project-id",
+    "storage_bucket": "your-firebase-project-id.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:YOUR_PROJECT_NUMBER:android:YOUR_APP_ID",
+        "android_client_info": {
+          "package_name": "com.polydrugai.app"
+        }
+      },
+      "api_key": [{ "current_key": "YOUR_ANDROID_API_KEY" }]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.PolyDrugAI" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#060D1A</item>
+        <item name="android:navigationBarColor">#060D1A</item>
+    </style>
+</resources>

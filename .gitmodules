@@ -1,0 +1,3 @@
+[submodule "original_source"]
+	path = original_source
+	url = https://github.com/Pharmaceutical-ML-lab/Predictive-Modelling-of-Drug-Release-from-PLGA-Microparticles-Using-AI.git

@@ -1,0 +1,42 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets & environment files (NEVER commit)
+.env
+.env.*
+backend/.env
+web/.env
+web/.env.local
+!.env.example
+!backend/.env.example
+!web/.env.example
+*firebase-adminsdk*.json
+*service-account*.json
+*service_account*.json
+*.pem
+*.p12
+*.key
+
+# Web build & dependencies
+web/node_modules/
+web/dist/
+
+# Android build, local SDK paths & secrets
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/google-services.json
+google-services.json
+!android/app/google-services.json.template
+*.jks
+*.keystore
+keystore.properties
+
+# OS junk
+.DS_Store
+Thumbs.db
