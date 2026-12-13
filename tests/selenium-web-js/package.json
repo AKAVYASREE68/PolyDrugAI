@@ -1,0 +1,14 @@
+{
+  "name": "polydrug-ai-selenium-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone Node.js Selenium WebDriver 11-Category E2E Test Suite & Excel Analyzer for PolyDrug AI",
+  "scripts": {
+    "test": "node run-selenium-tests.mjs"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "selenium-webdriver": "^4.30.0"
+  }
+}

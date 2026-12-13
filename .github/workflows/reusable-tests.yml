@@ -285,7 +285,7 @@ jobs:
           retention-days: 90
 
   browser-e2e-tests:
-    name: Browser E2E Automation (Playwright Chromium)
+    name: Browser E2E Automation (Node.js Selenium WebDriver & Playwright)
     if: inputs.run-e2e
     runs-on: ubuntu-latest
     steps:
@@ -299,7 +299,9 @@ jobs:
         with:
           node-version: "24"
           cache: "npm"
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: |
+            web/package-lock.json
+            tests/selenium-web-js/package-lock.json
 
       - name: Setup Python 3.11
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -310,13 +312,16 @@ jobs:
             backend/requirements.txt
             backend/requirements-dev.txt
 
-      - name: Build frontend bundle & run Playwright Chromium E2E
+      - name: Build web bundles & run Node.js Selenium WebDriver + Playwright E2E
         run: |
           npm --prefix web ci
-          VITE_API_BASE_URL=https://polydrug-ai-backend.onrender.com npm --prefix web run build
+          npm --prefix tests/selenium-web-js ci
           pip install -r backend/requirements-dev.txt
           python -m playwright install --with-deps chromium
           mkdir -p test-results/selenium
+          npm --prefix tests/selenium-web-js test
+          cp tests/selenium-web-js/reports/* test-results/selenium/
+          VITE_API_BASE_URL=https://polydrug-ai-backend.onrender.com npm --prefix web run build
           python tests/e2e/test_browser_e2e.py --output test-results/selenium/e2e-results.json
 
       - name: Upload selenium-test-reports (90 days)
@@ -324,45 +329,42 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: selenium-test-reports
-          path: |
-            test-results/selenium/e2e-results.json
-            test-results/selenium/selenium-e2e-report.md
+          path: test-results/selenium/*
           if-no-files-found: warn
           retention-days: 90
 
   appium-check:
-    name: Appium Native Android UI Verification Check
+    name: Node.js Appium Native Android E2E Check (11 Categories)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup Python 3.11
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Setup Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          python-version: "3.11"
-          cache: "pip"
-          cache-dependency-path: backend/requirements-dev.txt
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: tests/appium-android-js/package-lock.json
 
-      - name: Check Appium runtime & record honest diagnostic report
+      - name: Run Node.js Appium check & build honest Excel analysis
         run: |
-          pip install Appium-Python-Client
+          npm --prefix tests/appium-android-js ci
+          npm --prefix tests/appium-android-js test
           mkdir -p test-results/appium
-          python tests/mobile_appium/run_appium_suite.py --output-dir test-results/appium
+          cp tests/appium-android-js/reports/* test-results/appium/
 
       - name: Upload appium-test-reports (90 days)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: appium-test-reports
-          path: |
-            test-results/appium/appium-test-report.json
-            test-results/appium/appium-test-report.md
+          path: test-results/appium/*
           if-no-files-found: warn
           retention-days: 90
 
   load-tests:
-    name: Controlled Local API Load Benchmark
+    name: 400-Case Real HTTP Load & SLA Suite (Excel Analysis)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository with original_source submodule
@@ -379,20 +381,18 @@ jobs:
             backend/requirements.txt
             backend/requirements-dev.txt
 
-      - name: Install dependencies & execute controlled load benchmark
+      - name: Install dependencies & run 400 real concurrent load test cases
         run: |
           pip install -r backend/requirements-dev.txt
           mkdir -p test-results/load
-          python tests/load/run_load_test.py --requests 40 --concurrency 4 --output test-results/load/load-test-results.json
+          python tests/load/run_400_load_cases.py --concurrency 4 --output-dir test-results/load
 
       - name: Upload load-test-reports (90 days)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: load-test-reports
-          path: |
-            test-results/load/load-test-results.json
-            test-results/load/load-test-report.md
+          path: test-results/load/*
           if-no-files-found: warn
           retention-days: 90
 
@@ -500,12 +500,13 @@ jobs:
             --pytest-xml downloaded-artifacts/backend-test-reports/pytest-results.xml \
             --vitest-json downloaded-artifacts/frontend-test-reports/vitest-results.json \
             $ANDROID_ARGS \
-            --appium-json downloaded-artifacts/appium-test-reports/appium-test-report.json \
+            --appium-json downloaded-artifacts/appium-test-reports/appium-android-results.json \
+            --selenium-js-json downloaded-artifacts/selenium-test-reports/selenium-web-results.json \
             --e2e-json downloaded-artifacts/selenium-test-reports/e2e-results.json \
             --security-json downloaded-artifacts/security-test-reports/security-policy-report.json \
             --sast-json downloaded-artifacts/sast-reports/sast-report.json \
             --dast-json downloaded-artifacts/dast-reports/dast-report.json \
-            --load-json downloaded-artifacts/load-test-reports/load-test-results.json \
+            --load-json downloaded-artifacts/load-test-reports/PolyDrugAI_400_Load_Test_Report.json \
             --build-json downloaded-artifacts/build-reports/build-results.json \
             --job-status backend=${{ needs.backend-tests.result }} \
             --job-status frontend=${{ needs.frontend-tests.result }} \

@@ -243,4 +243,15 @@ class PolyDrugValidationTest {
         assertEquals("free", profile.tier)
         assertTrue(profile.cloudSynced)
     }
+
+    @Test
+    fun googleWebClientIdValidatorRejectsBlankAndAcceptsGoogleOAuthClient() {
+        assertFalse(FirebaseErrorHandler.isValidGoogleWebClientId(""))
+        assertFalse(FirebaseErrorHandler.isValidGoogleWebClientId("invalid-id"))
+        assertTrue(
+            FirebaseErrorHandler.isValidGoogleWebClientId(
+                "1234567890-samplewebclient.apps.googleusercontent.com"
+            )
+        )
+    }
 }

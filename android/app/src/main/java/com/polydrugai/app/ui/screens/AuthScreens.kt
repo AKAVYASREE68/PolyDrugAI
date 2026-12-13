@@ -1,5 +1,8 @@
 package com.polydrugai.app.ui.screens
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,9 +39,13 @@ import androidx.compose.ui.unit.sp
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.polydrugai.app.BuildConfig
+import com.polydrugai.app.data.firebase.FirebaseErrorHandler
 import com.polydrugai.app.ui.components.DomainNoticeCard
 import com.polydrugai.app.ui.components.GlassCard
 import com.polydrugai.app.ui.components.GradientButton
@@ -120,30 +127,43 @@ fun AuthScreen(
             // Native Google Sign-In via Android Credential Manager
             OutlinedButton(
                 onClick = {
+                    val webClientId = resolveGoogleWebClientId(context)
+                    if (!FirebaseErrorHandler.isValidGoogleWebClientId(webClientId)) {
+                        viewModel.authError = "Google Sign-In requires SHA-1 + Web Client ID in Firebase Console & google-services.json."
+                        return@OutlinedButton
+                    }
+                    val activity = context.findActivity()
+                    if (activity == null) {
+                        viewModel.authError = "Unable to resolve hosting Activity for Google account picker."
+                        return@OutlinedButton
+                    }
                     scope.launch {
-                        val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
-                        val webClientId = if (resId != 0) context.getString(resId) else BuildConfig.GOOGLE_WEB_CLIENT_ID
-                        if (webClientId.isBlank()) {
-                            viewModel.authError = "Google Sign-In requires SHA-1 + Web Client ID in Firebase Console & google-services.json."
-                            return@launch
-                        }
                         try {
-                            val cm = CredentialManager.create(context)
+                            viewModel.authError = null
+                            viewModel.authMessage = null
+                            val cm = CredentialManager.create(activity)
                             val option = GetGoogleIdOption.Builder()
                                 .setFilterByAuthorizedAccounts(false)
+                                .setAutoSelectEnabled(false)
                                 .setServerClientId(webClientId)
                                 .build()
                             val req = GetCredentialRequest.Builder().addCredentialOption(option).build()
-                            val result = cm.getCredential(context, req)
+                            val result = cm.getCredential(activity, req)
                             val cred = result.credential
                             if (cred is CustomCredential && cred.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                                 val gCred = GoogleIdTokenCredential.createFrom(cred.data)
                                 viewModel.signInWithGoogleIdToken(gCred.idToken, onAuthenticated)
                             } else {
-                                viewModel.authError = "Unsupported credential returned by Credential Manager."
+                                viewModel.authError = "Unsupported credential type returned by Google Credential Manager."
                             }
+                        } catch (_: GetCredentialCancellationException) {
+                            viewModel.authError = "Google account selection was cancelled."
+                        } catch (_: NoCredentialException) {
+                            viewModel.authError = "No Google account available for this app on device (verify Google account & Play Services)."
+                        } catch (e: GetCredentialException) {
+                            viewModel.authError = "Google Credential Manager error: ${e.errorMessage ?: e.localizedMessage ?: "unknown error"}"
                         } catch (e: Exception) {
-                            viewModel.authError = e.localizedMessage ?: "Google Sign-In cancelled or failed."
+                            viewModel.authError = e.localizedMessage ?: "Google Sign-In failed."
                         }
                     }
                 },
@@ -252,4 +272,16 @@ fun AuthScreen(
             }
         }
     }
+}
+
+private fun resolveGoogleWebClientId(context: Context): String {
+    val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+    val fromRes = if (resId != 0) context.getString(resId) else ""
+    return fromRes.ifBlank { BuildConfig.GOOGLE_WEB_CLIENT_ID }.trim()
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }

@@ -222,7 +222,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 refreshQuota()
                 onSuccess()
             } catch (e: Exception) {
-                authError = e.localizedMessage ?: "Sign in failed."
+                authError = com.polydrugai.app.data.firebase.FirebaseErrorHandler.formatAuthError(e)
             } finally {
                 isBusy = false
             }
@@ -230,6 +230,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun signInWithGoogleIdToken(googleIdToken: String, onSuccess: () -> Unit) {
+        if (googleIdToken.isBlank()) {
+            authError = "Received empty Google ID token from account selector."
+            return
+        }
         viewModelScope.launch {
             isBusy = true
             authError = null
@@ -245,7 +249,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 refreshQuota()
                 onSuccess()
             } catch (e: Exception) {
-                authError = e.localizedMessage ?: "Google Sign-In failed."
+                authError = com.polydrugai.app.data.firebase.FirebaseErrorHandler.formatAuthError(e)
             } finally {
                 isBusy = false
             }

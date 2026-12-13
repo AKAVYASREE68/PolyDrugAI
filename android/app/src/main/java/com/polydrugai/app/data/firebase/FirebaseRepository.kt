@@ -2,7 +2,9 @@ package com.polydrugai.app.data.firebase
 
 import android.content.Context
 import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
@@ -66,6 +68,22 @@ object FirebaseErrorHandler {
             createdAtLabel = nowIso
         )
     }
+
+    fun isValidGoogleWebClientId(clientId: String?): Boolean {
+        val cleaned = clientId?.trim().orEmpty()
+        return cleaned.isNotBlank() && cleaned.endsWith(".apps.googleusercontent.com")
+    }
+
+    fun formatAuthError(exc: Throwable): String = when (exc) {
+        is FirebaseNetworkException -> "Network connection error while contacting Firebase Authentication."
+        is FirebaseAuthException -> when (exc.errorCode) {
+            "ERROR_INVALID_CREDENTIAL" -> "Invalid or expired Google/Firebase authentication credential."
+            "ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL" -> "An account with this email already exists using a different sign-in provider."
+            "ERROR_OPERATION_NOT_ALLOWED" -> "Google Sign-In provider is disabled in Firebase Authentication Console."
+            else -> exc.localizedMessage ?: "Firebase Authentication failed (${exc.errorCode})."
+        }
+        else -> exc.localizedMessage ?: "Authentication failed."
+    }
 }
 
 class FirebaseRepository(context: Context) {
@@ -119,6 +137,11 @@ class FirebaseRepository(context: Context) {
 
         val existing = runCatching { fetchProfile(uid) }.getOrNull()
         if (existing != null) {
+            runCatching {
+                firestore?.collection("users")?.document(uid)
+                    ?.update("lastLoginAt", com.google.firebase.Timestamp.now())
+                    ?.await()
+            }
             return CloudSaveResult(value = existing, syncedToCloud = true)
         }
 

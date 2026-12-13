@@ -1,0 +1,14 @@
+{
+  "name": "polydrug-ai-appium-android",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone Node.js Appium UiAutomator2 11-Category Native Android E2E Suite & Excel Analyzer for PolyDrug AI",
+  "scripts": {
+    "test": "node run-appium-tests.mjs"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "webdriverio": "^9.12.0"
+  }
+}

@@ -210,12 +210,14 @@ def parse_appium_json(path: Path | None) -> list[dict[str, Any]]:
     data = json.loads(path.read_text(encoding="utf-8"))
     rows: list[dict[str, Any]] = []
     for c in data.get("cases", []):
+        dur_s = float(c.get("duration_s") if "duration_s" in c else float(c.get("durationMs", 0.0) or 0.0) / 1000.0)
+        cat = str(c.get("category") or c.get("suite") or "Appium Native Android UI")
         rows.append(
             _make_record(
                 name=str(c.get("test_name") or c.get("name") or "Appium Case"),
-                suite="Appium Native Android UI",
+                suite=cat,
                 status=str(c.get("status", "NOT EXECUTED")),
-                duration_s=float(c.get("duration_s", 0.0) or 0.0),
+                duration_s=dur_s,
                 expected=str(c.get("expected", "")),
                 actual=str(c.get("actual", "")),
                 failure_reason=str(c.get("failure_reason", "")),
@@ -234,8 +236,26 @@ def parse_appium_json(path: Path | None) -> list[dict[str, Any]]:
     return rows
 
 
-def parse_e2e_and_selenium(e2e_path: Path | None) -> list[dict[str, Any]]:
+def parse_e2e_and_selenium(e2e_path: Path | None, selenium_js_path: Path | None = None) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
+    has_selenium = False
+    if selenium_js_path and selenium_js_path.exists():
+        sel_data = json.loads(selenium_js_path.read_text(encoding="utf-8"))
+        for c in sel_data.get("cases", []):
+            has_selenium = True
+            status = str(c.get("status", "FAILED")).upper()
+            rows.append(
+                _make_record(
+                    name=f"[{c.get('id', 'SEL')}] {c.get('name', 'Selenium Case')}",
+                    suite=f"Node.js Selenium ({c.get('category', 'E2E')})",
+                    status=status,
+                    duration_s=round(float(c.get("durationMs", 0.0) or 0.0) / 1000.0, 4),
+                    expected=str(c.get("expected", "")),
+                    actual=str(c.get("actual", ""))[:350],
+                    failure_reason=str(c.get("failureReason", ""))[:500],
+                    reference=selenium_js_path.name,
+                )
+            )
     if e2e_path and e2e_path.exists():
         data = json.loads(e2e_path.read_text(encoding="utf-8"))
         for c in data.get("cases", []):
@@ -245,7 +265,7 @@ def parse_e2e_and_selenium(e2e_path: Path | None) -> list[dict[str, Any]]:
             rows.append(
                 _make_record(
                     name=str(c.get("name", "Playwright Case")),
-                    suite="Playwright Chromium E2E (Selenium Alternative)",
+                    suite="Playwright Chromium E2E",
                     status=status,
                     duration_s=float(c.get("duration_s", 0.0) or 0.0),
                     expected="Built React frontend + Flask API user flow completes without console errors",
@@ -254,18 +274,19 @@ def parse_e2e_and_selenium(e2e_path: Path | None) -> list[dict[str, Any]]:
                     reference=e2e_path.name,
                 )
             )
-    rows.append(
-        _make_record(
-            name="Selenium WebDriver Browser Suite",
-            suite="Selenium WebDriver",
-            status="NOT EXECUTED",
-            duration_s=0.0,
-            expected="Selenium WebDriver browser automation execution",
-            actual="NOT EXECUTED — Browser E2E executed with Playwright Chromium engine instead; Selenium WebDriver Grid not configured.",
-            failure_reason="",
-            reference="tests/e2e/test_browser_e2e.py",
+    if not has_selenium:
+        rows.append(
+            _make_record(
+                name="Selenium WebDriver Browser Suite",
+                suite="Selenium WebDriver",
+                status="NOT EXECUTED",
+                duration_s=0.0,
+                expected="Selenium WebDriver browser automation execution",
+                actual="NOT EXECUTED — Node.js Selenium WebDriver results not supplied.",
+                failure_reason="",
+                reference="tests/selenium-web-js/run-selenium-tests.mjs",
+            )
         )
-    )
     return rows
 
 
@@ -359,18 +380,58 @@ def parse_load_json(path: Path | None) -> tuple[dict[str, Any], list[dict[str, A
             "Controlled Local Load Benchmark",
             "Load Test",
             "Load benchmark artifact was not generated in this run.",
-            "load-test-results.json",
+            "PolyDrugAI_400_Load_Test_Report.json",
         )
         return raw, [rec]
     raw = json.loads(path.read_text(encoding="utf-8"))
     if not raw.get("executed"):
         return raw, [_not_executed_row("Controlled Local Load Benchmark", "Load Test", "Load test skipped.", path.name)]
-    fail_cnt = int(raw.get("failure_count", 0) or 0)
-    ok_cnt = int(raw.get("success_count", 0) or 0)
-    total = int(raw.get("request_count", 0) or 0)
+
+    # Normalize both 400-case JSON schema and legacy load-test-results.json schema
+    if "total_cases" in raw and "request_count" not in raw:
+        total = int(raw.get("total_cases", 0) or 0)
+        ok_cnt = int(raw.get("passed", 0) or 0)
+        fail_cnt = int(raw.get("failed", 0) or 0)
+        raw["request_count"] = total
+        raw["success_count"] = ok_cnt
+        raw["failure_count"] = fail_cnt
+        raw["avg_response_ms"] = raw.get("avg_ms", 0.0)
+        raw["median_response_ms"] = raw.get("median_ms", 0.0)
+        raw["p95_response_ms"] = raw.get("p95_ms", 0.0)
+        raw["p99_response_ms"] = raw.get("p99_ms", 0.0)
+        raw["error_rate_percent"] = round((fail_cnt / total) * 100.0, 2) if total else 0.0
+        if "endpoints" not in raw and raw.get("cases"):
+            grouped: dict[str, list[dict[str, Any]]] = {}
+            for item in raw["cases"]:
+                grouped.setdefault(item["profile"], []).append(item)
+            endpoints = {}
+            for prof, grp in grouped.items():
+                lats = sorted(float(x.get("latency_ms", 0.0) or 0.0) for x in grp)
+                ok_g = sum(1 for x in grp if x.get("status") == "PASSED")
+                fail_g = len(grp) - ok_g
+                n_g = len(grp)
+                p95_i = min(n_g - 1, max(0, int(0.95 * (n_g - 1))))
+                p99_i = min(n_g - 1, max(0, int(0.99 * (n_g - 1))))
+                med_val = lats[n_g // 2] if n_g % 2 == 1 else (lats[n_g // 2 - 1] + lats[n_g // 2]) / 2.0
+                endpoints[prof] = {
+                    "count": n_g,
+                    "success_count": ok_g,
+                    "failure_count": fail_g,
+                    "avg_ms": round(sum(lats) / n_g, 3),
+                    "median_ms": round(med_val, 3),
+                    "p95_ms": round(lats[p95_i], 3),
+                    "p99_ms": round(lats[p99_i], 3),
+                    "error_rate_percent": round((fail_g / n_g) * 100.0, 2),
+                }
+            raw["endpoints"] = endpoints
+    else:
+        fail_cnt = int(raw.get("failure_count", 0) or 0)
+        ok_cnt = int(raw.get("success_count", 0) or 0)
+        total = int(raw.get("request_count", 0) or 0)
+
     status = "PASSED" if (total > 0 and fail_cnt == 0) else "FAILED"
     rec = _make_record(
-        name=f"Local WSGI Concurrency Load Benchmark (c={raw.get('concurrency', 1)})",
+        name=f"Local WSGI Concurrency Load Suite ({total} cases, c={raw.get('concurrency', 1)})",
         suite="Load Test",
         status=status,
         duration_s=float(raw.get("wall_seconds", 0.0) or 0.0),
@@ -516,6 +577,7 @@ def generate_reports(
     android_xmls: list[Path],
     appium_json: Path | None,
     e2e_json: Path | None,
+    selenium_js_json: Path | None = None,
     security_json: Path | None,
     sast_json: Path | None,
     dast_json: Path | None,
@@ -538,7 +600,7 @@ def generate_reports(
         android_cases.extend(cases)
 
     appium_cases = parse_appium_json(appium_json)
-    selenium_cases = parse_e2e_and_selenium(e2e_json)
+    selenium_cases = parse_e2e_and_selenium(e2e_json, selenium_js_json)
     security_cases = parse_security_policy_json(security_json, security_pytests)
     sast_cases = parse_sast_json(sast_json)
     dast_cases = parse_dast_json(dast_json)
@@ -988,6 +1050,7 @@ def main() -> int:
     parser.add_argument("--android-xml", type=Path, action="append", default=[])
     parser.add_argument("--appium-json", type=Path, default=None)
     parser.add_argument("--e2e-json", type=Path, default=None)
+    parser.add_argument("--selenium-js-json", type=Path, default=None)
     parser.add_argument("--security-json", type=Path, default=None)
     parser.add_argument("--sast-json", type=Path, default=None)
     parser.add_argument("--dast-json", type=Path, default=None)
@@ -1007,6 +1070,7 @@ def main() -> int:
         android_xmls=args.android_xml,
         appium_json=args.appium_json,
         e2e_json=args.e2e_json,
+        selenium_js_json=args.selenium_js_json,
         security_json=args.security_json,
         sast_json=args.sast_json,
         dast_json=args.dast_json,
