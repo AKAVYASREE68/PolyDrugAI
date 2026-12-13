@@ -14,16 +14,16 @@ permissions:
 
 jobs:
   backend-tests:
-    name: Backend, ML Parity & Load Tests (Pytest)
+    name: Backend Pytest Suite (API, 7 Models & Quotas)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository with original_source submodule
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
 
       - name: Setup Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: "pip"
@@ -36,53 +36,43 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r backend/requirements-dev.txt
 
-      - name: Run full Pytest suite with JUnit XML
+      - name: Run full Pytest suite & generate Markdown summary
         run: |
-          mkdir -p test-results
-          pytest tests -v --junitxml=test-results/pytest-results.xml
+          mkdir -p test-results/backend
+          pytest tests -v --ignore=tests/mobile_appium --ignore=tests/e2e --junitxml=test-results/backend/pytest-results.xml
+          python scripts/export_suite_md.py junit --input test-results/backend/pytest-results.xml --output test-results/backend/backend-test-report.md --title "PolyDrug AI — Backend Pytest Suite"
 
-      - name: Run controlled local API load benchmark
+      - name: Upload backend-test-reports (90 days)
         if: always()
-        run: |
-          mkdir -p test-results
-          python tests/load/run_load_test.py --requests 40 --concurrency 4 --output test-results/load-test-results.json
-
-      - name: Upload backend & load artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: backend-results
+          name: backend-test-reports
           path: |
-            test-results/pytest-results.xml
-            test-results/load-test-results.json
+            test-results/backend/pytest-results.xml
+            test-results/backend/backend-test-report.md
+          if-no-files-found: warn
           retention-days: 90
 
   frontend-tests:
-    name: React Vitest, Production Build & Browser E2E
+    name: Frontend React Vitest & Production Build
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository with original_source submodule
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+      - name: Setup Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "20"
+          node-version: "24"
           cache: "npm"
           cache-dependency-path: web/package-lock.json
 
-      - name: Setup Python 3.11 for Playwright & local Flask API
-        uses: actions/setup-python@v5
+      - name: Setup Python 3.11 for Markdown report export
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
-          cache: "pip"
-          cache-dependency-path: |
-            backend/requirements.txt
-            backend/requirements-dev.txt
 
-      - name: Install web packages and run Vitest unit/component tests
+      - name: Install web dependencies & run Vitest suite
         working-directory: web
         run: |
           npm ci
@@ -100,22 +90,23 @@ jobs:
           VITE_FIREBASE_APP_ID: ""
         run: npm run build
 
-      - name: Install Playwright Chromium & run E2E suite
-        if: inputs.run-e2e
-        run: |
-          pip install -r backend/requirements-dev.txt
-          python -m playwright install --with-deps chromium
-          mkdir -p test-results
-          python tests/e2e/test_browser_e2e.py --output test-results/e2e-results.json
-
-      - name: Upload frontend & E2E artifacts
+      - name: Export frontend Markdown summary
         if: always()
-        uses: actions/upload-artifact@v4
+        run: |
+          mkdir -p test-results/frontend
+          if [ -f web/test-results/vitest-results.json ]; then
+            cp web/test-results/vitest-results.json test-results/frontend/vitest-results.json
+            python scripts/export_suite_md.py vitest --input test-results/frontend/vitest-results.json --output test-results/frontend/frontend-test-report.md
+          fi
+
+      - name: Upload frontend-test-reports (90 days)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: frontend-results
+          name: frontend-test-reports
           path: |
-            web/test-results/vitest-results.json
-            test-results/e2e-results.json
+            test-results/frontend/vitest-results.json
+            test-results/frontend/frontend-test-report.md
           if-no-files-found: warn
           retention-days: 90
 
@@ -124,89 +115,367 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: "temurin"
           java-version: "17"
-          cache: "gradle"
 
-      - name: Make gradlew executable
-        working-directory: android
-        run: chmod +x gradlew
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
-      - name: Verify Gradle Wrapper and run unit tests + assembleDebug
-        working-directory: android
-        run: |
-          ./gradlew --version --no-daemon
-          ./gradlew testDebugUnitTest assembleDebug --no-daemon
-
-      - name: Upload Android JUnit XML & debug APK
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-results
-          path: |
-            android/app/build/test-results/testDebugUnitTest/TEST-*.xml
-            android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 90
-
-  security-checks:
-    name: Repository Secret & Asset Hygiene Scan
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Python 3.11
-        uses: actions/setup-python@v5
+      - name: Setup Python 3.11 for report summary
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
 
-      - name: Scan Git index for leaked credentials or restricted files
+      - name: Run Gradle Wrapper check, testDebugUnitTest & assembleDebug
+        working-directory: android
         run: |
-          python - << 'PY'
-          import re, subprocess
-          from pathlib import Path
+          chmod +x gradlew
+          ./gradlew --version --no-daemon
+          ./gradlew testDebugUnitTest assembleDebug --no-daemon --max-workers=2 --console=plain
 
-          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
-          forbidden_re = re.compile(r"((^|/)\.env$|(google-services\.json|keystore\.properties)$|\.(jks|keystore|p12|pem|key)$)")
-          bad = [f for f in tracked if forbidden_re.search(f)]
-          assert not bad, f"Forbidden sensitive files tracked: {bad}"
+      - name: Stage verified Android XML, Markdown & APK outputs
+        if: always()
+        run: |
+          mkdir -p test-results/android
+          XML_ARGS=""
+          for f in android/app/build/test-results/testDebugUnitTest/TEST-*.xml; do
+            if [ -f "$f" ]; then
+              cp "$f" test-results/android/
+              XML_ARGS="$XML_ARGS --input $f"
+            fi
+          done
+          if [ -n "$XML_ARGS" ]; then
+            python scripts/export_suite_md.py junit $XML_ARGS --output test-results/android/android-test-report.md --title "PolyDrug AI — Native Kotlin Android Unit Tests"
+          else
+            printf "# PolyDrug AI — Native Android Unit Tests\n\n- **Status:** FAILED — No TEST-*.xml generated by Gradle.\n" > test-results/android/android-test-report.md
+          fi
+          if [ -f android/app/build/outputs/apk/debug/app-debug.apk ]; then
+            cp android/app/build/outputs/apk/debug/app-debug.apk test-results/android/app-debug.apk
+          fi
+          if [ -f android/app/build/outputs/apk/debug/output-metadata.json ]; then
+            cp android/app/build/outputs/apk/debug/output-metadata.json test-results/android/output-metadata.json
+          fi
 
-          env_ex = Path("backend/.env.example").read_text(encoding="utf-8-sig")
-          for line in env_ex.splitlines():
-              if line.strip().startswith("SUPABASE_SECRET_KEY="):
-                  val = line.split("=", 1)[1].strip()
-                  assert val in ("", "your_supabase_secret_key_here"), "Non-placeholder SUPABASE_SECRET_KEY in .env.example"
+      - name: Upload android-test-reports (90 days)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-test-reports
+          path: test-results/android/*
+          if-no-files-found: warn
+          retention-days: 90
 
-          patterns = [
-              re.compile(r"sb_secret_[A-Za-z0-9_-]{10,}"),
-              re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
-          ]
-          for rel in tracked:
-              p = Path(rel)
-              if not p.is_file() or p.suffix.lower() in {".jar", ".pkl", ".png", ".jpg", ".apk", ".xlsx"}:
-                  continue
-              txt = p.read_text(encoding="utf-8", errors="ignore")
-              for pat in patterns:
-                  assert not pat.search(txt), f"Secret pattern found in {rel}"
-          print(f"Security scan passed across {len(tracked)} tracked files.")
-          PY
+  security-tests:
+    name: Security Policy, Authorization & Pytest Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with original_source submodule
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Install dependencies & run security suites
+        run: |
+          pip install -r backend/requirements-dev.txt
+          mkdir -p test-results/security
+          pytest tests/test_security_sprint1.py -v --junitxml=test-results/security/security-pytest-results.xml
+          python tests/security/run_security_policy.py --output-dir test-results/security
+
+      - name: Upload security-test-reports (90 days)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-test-reports
+          path: |
+            test-results/security/security-pytest-results.xml
+            test-results/security/security-policy-report.json
+            test-results/security/security-policy-report.md
+          if-no-files-found: warn
+          retention-days: 90
+
+  sast-scan:
+    name: SAST (Bandit, Dependency Audits & Secret Scan)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Install Python/Web deps, build dist & run SAST suite
+        run: |
+          pip install -r backend/requirements-dev.txt
+          npm --prefix web ci --ignore-scripts
+          VITE_API_BASE_URL=https://polydrug-ai-backend.onrender.com npm --prefix web run build
+          mkdir -p test-results/sast
+          python tests/security/run_sast.py --output-dir test-results/sast
+
+      - name: Upload sast-reports (90 days)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sast-reports
+          path: |
+            test-results/sast/sast-report.json
+            test-results/sast/sast-report.md
+          if-no-files-found: warn
+          retention-days: 90
+
+  dast-scan:
+    name: DAST (Isolated Local Flask Security Probes)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with original_source submodule
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Install dependencies & run isolated DAST probes
+        run: |
+          pip install -r backend/requirements-dev.txt
+          mkdir -p test-results/dast
+          python tests/security/run_dast_local.py --output-dir test-results/dast
+
+      - name: Upload dast-reports (90 days)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dast-reports
+          path: |
+            test-results/dast/dast-report.json
+            test-results/dast/dast-report.md
+          if-no-files-found: warn
+          retention-days: 90
+
+  browser-e2e-tests:
+    name: Browser E2E Automation (Playwright Chromium)
+    if: inputs.run-e2e
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with original_source submodule
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Build frontend bundle & run Playwright Chromium E2E
+        run: |
+          npm --prefix web ci
+          VITE_API_BASE_URL=https://polydrug-ai-backend.onrender.com npm --prefix web run build
+          pip install -r backend/requirements-dev.txt
+          python -m playwright install --with-deps chromium
+          mkdir -p test-results/selenium
+          python tests/e2e/test_browser_e2e.py --output test-results/selenium/e2e-results.json
+
+      - name: Upload selenium-test-reports (90 days)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: selenium-test-reports
+          path: |
+            test-results/selenium/e2e-results.json
+            test-results/selenium/selenium-e2e-report.md
+          if-no-files-found: warn
+          retention-days: 90
+
+  appium-check:
+    name: Appium Native Android UI Verification Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - name: Check Appium runtime & record honest diagnostic report
+        run: |
+          pip install Appium-Python-Client
+          mkdir -p test-results/appium
+          python tests/mobile_appium/run_appium_suite.py --output-dir test-results/appium
+
+      - name: Upload appium-test-reports (90 days)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: appium-test-reports
+          path: |
+            test-results/appium/appium-test-report.json
+            test-results/appium/appium-test-report.md
+          if-no-files-found: warn
+          retention-days: 90
+
+  load-tests:
+    name: Controlled Local API Load Benchmark
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with original_source submodule
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Install dependencies & execute controlled load benchmark
+        run: |
+          pip install -r backend/requirements-dev.txt
+          mkdir -p test-results/load
+          python tests/load/run_load_test.py --requests 40 --concurrency 4 --output test-results/load/load-test-results.json
+
+      - name: Upload load-test-reports (90 days)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: load-test-reports
+          path: |
+            test-results/load/load-test-results.json
+            test-results/load/load-test-report.md
+          if-no-files-found: warn
+          retention-days: 90
+
+  build-verification:
+    name: Build & Artifact Verification (Backend, Web, Android APK)
+    needs: [backend-tests, frontend-tests, android-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with original_source submodule
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Download android-test-reports artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-test-reports
+          path: downloaded-android
+        continue-on-error: true
+
+      - name: Verify builds and collect build-reports
+        run: |
+          pip install -r backend/requirements.txt
+          npm --prefix web ci --ignore-scripts
+          VITE_API_BASE_URL=https://polydrug-ai-backend.onrender.com npm --prefix web run build
+          mkdir -p test-results/build
+          python scripts/collect_build_results.py \
+            --web-dist web/dist \
+            --android-apk downloaded-android/app-debug.apk \
+            --android-xml-dir downloaded-android \
+            --output-dir test-results/build
+          if [ -f downloaded-android/app-debug.apk ]; then
+            cp downloaded-android/app-debug.apk test-results/build/app-debug.apk
+          fi
+          if [ -f downloaded-android/output-metadata.json ]; then
+            cp downloaded-android/output-metadata.json test-results/build/output-metadata.json
+          fi
+
+      - name: Upload build-reports (90 days)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-reports
+          path: test-results/build/*
+          if-no-files-found: warn
+          retention-days: 90
 
   generate-report:
-    name: Generate PolyDrugAI Excel, JSON & Markdown Reports
+    name: Generate 13-Sheet Excel, JSON & Markdown Complete Report
     runs-on: ubuntu-latest
-    needs: [backend-tests, frontend-tests, android-tests, security-checks]
+    needs:
+      - backend-tests
+      - frontend-tests
+      - android-tests
+      - security-tests
+      - sast-scan
+      - dast-scan
+      - browser-e2e-tests
+      - appium-check
+      - load-tests
+      - build-verification
     if: always()
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
           cache: "pip"
@@ -215,48 +484,76 @@ jobs:
       - name: Install openpyxl
         run: pip install openpyxl
 
-      - name: Download all job artifacts
-        uses: actions/download-artifact@v4
+      - name: Download all individual suite artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: downloaded-artifacts
 
-      - name: Build PolyDrugAI_Test_Report (.xlsx, .json, .md)
+      - name: Generate PolyDrugAI_Complete_Test_Report (.xlsx, .json, .md)
         run: |
           mkdir -p report-out
           ANDROID_ARGS=""
-          for f in $(find downloaded-artifacts -name "TEST-*.xml" 2>/dev/null); do
+          for f in $(find downloaded-artifacts/android-test-reports -name "TEST-*.xml" 2>/dev/null); do
             ANDROID_ARGS="$ANDROID_ARGS --android-xml $f"
           done
           python scripts/generate_test_report.py \
-            --pytest-xml downloaded-artifacts/backend-results/pytest-results.xml \
-            --vitest-json downloaded-artifacts/frontend-results/vitest-results.json \
+            --pytest-xml downloaded-artifacts/backend-test-reports/pytest-results.xml \
+            --vitest-json downloaded-artifacts/frontend-test-reports/vitest-results.json \
             $ANDROID_ARGS \
-            --load-json downloaded-artifacts/backend-results/load-test-results.json \
-            --e2e-json downloaded-artifacts/frontend-results/e2e-results.json \
+            --appium-json downloaded-artifacts/appium-test-reports/appium-test-report.json \
+            --e2e-json downloaded-artifacts/selenium-test-reports/e2e-results.json \
+            --security-json downloaded-artifacts/security-test-reports/security-policy-report.json \
+            --sast-json downloaded-artifacts/sast-reports/sast-report.json \
+            --dast-json downloaded-artifacts/dast-reports/dast-report.json \
+            --load-json downloaded-artifacts/load-test-reports/load-test-results.json \
+            --build-json downloaded-artifacts/build-reports/build-results.json \
+            --job-status backend=${{ needs.backend-tests.result }} \
+            --job-status frontend=${{ needs.frontend-tests.result }} \
+            --job-status android=${{ needs.android-tests.result }} \
+            --job-status security=${{ needs.security-tests.result }} \
+            --job-status sast=${{ needs.sast-scan.result }} \
+            --job-status dast=${{ needs.dast-scan.result }} \
+            --job-status e2e=${{ needs.browser-e2e-tests.result }} \
+            --job-status appium=${{ needs.appium-check.result }} \
+            --job-status load=${{ needs.load-tests.result }} \
+            --job-status build=${{ needs.build-verification.result }} \
             --repository "${{ github.repository }}" \
             --branch "${{ github.ref_name }}" \
             --commit-sha "${{ github.sha }}" \
             --run-id "${{ github.run_id }}" \
             --output-dir report-out
+          python scripts/validate_release_assets.py report-out
 
-      - name: Upload consolidated Excel, JSON & Markdown reports (90 days)
+      - name: Upload PolyDrugAI-Complete-Test-Report (90 days)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: PolyDrugAI_Test_Report
+          name: PolyDrugAI-Complete-Test-Report
           path: |
-            report-out/PolyDrugAI_Test_Report.xlsx
-            report-out/PolyDrugAI_Test_Report.json
-            report-out/PolyDrugAI_Test_Report.md
+            report-out/PolyDrugAI_Complete_Test_Report.xlsx
+            report-out/PolyDrugAI_Complete_Test_Report.json
+            report-out/PolyDrugAI_Complete_Test_Report.md
+            report-out/SHA256SUMS.txt
           retention-days: 90
 
-      - name: Fail if any required test suite failed
+      - name: Enforce required test gate before release
         run: |
-          echo "backend=${{ needs.backend-tests.result }} frontend=${{ needs.frontend-tests.result }} android=${{ needs.android-tests.result }} security=${{ needs.security-checks.result }}"
-          if [ "${{ needs.backend-tests.result }}" != "success" ] || \
-             [ "${{ needs.frontend-tests.result }}" != "success" ] || \
-             [ "${{ needs.android-tests.result }}" != "success" ] || \
-             [ "${{ needs.security-checks.result }}" != "success" ]; then
-            echo "Required test suite failed. Release blocked."
+          echo "backend=${{ needs.backend-tests.result }} frontend=${{ needs.frontend-tests.result }} android=${{ needs.android-tests.result }} security=${{ needs.security-tests.result }} sast=${{ needs.sast-scan.result }} dast=${{ needs.dast-scan.result }} e2e=${{ needs.browser-e2e-tests.result }} load=${{ needs.load-tests.result }} build=${{ needs.build-verification.result }}"
+          for st in \
+            "${{ needs.backend-tests.result }}" \
+            "${{ needs.frontend-tests.result }}" \
+            "${{ needs.android-tests.result }}" \
+            "${{ needs.security-tests.result }}" \
+            "${{ needs.sast-scan.result }}" \
+            "${{ needs.dast-scan.result }}" \
+            "${{ needs.load-tests.result }}" \
+            "${{ needs.build-verification.result }}"; do
+            if [ "$st" != "success" ]; then
+              echo "Required verification job failed ($st). Blocking automatic release."
+              exit 1
+            fi
+          done
+          if [ "${{ inputs.run-e2e }}" = "true" ] && [ "${{ needs.browser-e2e-tests.result }}" != "success" ]; then
+            echo "Browser E2E suite failed (${{ needs.browser-e2e-tests.result }}). Blocking automatic release."
             exit 1
           fi

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import math
+import re
 from typing import Any, Mapping, Sequence
 
 import numpy as np
@@ -23,6 +24,12 @@ class ValidationError(ValueError):
 
 class ModelNotFoundError(KeyError):
     """Raised when a requested model name does not exist."""
+
+
+def _sanitize_label(raw: str, max_len: int = 40) -> str:
+    """Strip unsafe markup characters before echoing an invalid identifier in JSON errors."""
+    cleaned = re.sub(r"[^A-Za-z0-9 _.-]+", "", raw or "")
+    return cleaned[:max_len] or "<invalid>"
 
 
 NON_NEGATIVE_FIELDS = {
@@ -196,7 +203,7 @@ class PredictionService:
             primary_model = model_name.strip()
 
         if not self.registry.has_model(primary_model):
-            raise ModelNotFoundError(f"Unknown model '{primary_model}'.")
+            raise ModelNotFoundError(f"Unknown model '{_sanitize_label(primary_model)}'.")
 
         overlay_models: list[Any] = list(additional_models) if additional_models is not None else []
         if additional_models is not None and not isinstance(additional_models, list):
@@ -207,7 +214,7 @@ class PredictionService:
                 raise ValidationError("Each entry in 'additional_models' must be a non-empty string.")
             candidate = m.strip()
             if not self.registry.has_model(candidate):
-                raise ModelNotFoundError(f"Unknown overlay model '{candidate}'.")
+                raise ModelNotFoundError(f"Unknown overlay model '{_sanitize_label(candidate)}'.")
             if candidate != primary_model and candidate not in cleaned_overlays:
                 cleaned_overlays.append(candidate)
 

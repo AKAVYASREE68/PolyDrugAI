@@ -1,8 +1,12 @@
 package com.polydrugai.app
 
 import com.polydrugai.app.BuildConfig
+import com.polydrugai.app.PolyDrugRoutes
 import com.polydrugai.app.data.firebase.FirebaseErrorHandler
+import com.polydrugai.app.data.firebase.ResearcherProfile
 import com.polydrugai.app.data.model.AccessQuotaResponse
+import com.polydrugai.app.data.model.CompareEntryRequest
+import com.polydrugai.app.data.model.CompareRequest
 import com.polydrugai.app.data.model.FormulationPayload
 import com.polydrugai.app.data.model.ModelInfoSummaryDto
 import com.polydrugai.app.data.model.PredictRequest
@@ -10,6 +14,7 @@ import com.polydrugai.app.data.model.PredictResponse
 import com.polydrugai.app.data.model.ReleasePointDto
 import com.polydrugai.app.data.model.ReportRecord
 import com.polydrugai.app.data.remote.RetrofitClient
+import com.polydrugai.app.ui.components.ReleaseCurveMath
 import com.polydrugai.app.ui.theme.ThemePreference
 import com.polydrugai.app.ui.viewmodel.MainViewModel
 import kotlinx.coroutines.delay
@@ -180,5 +185,62 @@ class PolyDrugValidationTest {
         assertTrue(BuildConfig.DEFAULT_API_BASE_URL.startsWith("https://"))
         assertFalse(BuildConfig.DEFAULT_API_BASE_URL.contains("10.0.2.2"))
         assertFalse(BuildConfig.DEFAULT_API_BASE_URL.contains("localhost"))
+    }
+
+    @Test
+    fun navigationRoutesResolveStartDestinationForAuthGuestAndSignedIn() {
+        assertEquals(PolyDrugRoutes.AUTH, PolyDrugRoutes.initialRoute(isSignedIn = false, guestMode = false))
+        assertEquals(PolyDrugRoutes.DASHBOARD, PolyDrugRoutes.initialRoute(isSignedIn = false, guestMode = true))
+        assertEquals(PolyDrugRoutes.DASHBOARD, PolyDrugRoutes.initialRoute(isSignedIn = true, guestMode = false))
+        assertEquals(4, PolyDrugRoutes.BOTTOM_TABS.size)
+        assertTrue(PolyDrugRoutes.ALL.containsAll(listOf("auth", "dashboard", "predict", "results", "history")))
+    }
+
+    @Test
+    fun releaseCurveMathComputesClippedAndRawCoordinateBounds() {
+        val points = listOf(
+            ReleasePointDto(timeDays = 2.0, releaseFractionRaw = -0.05, releaseFractionClipped = 0.0, releasePercent = 0.0),
+            ReleasePointDto(timeDays = 10.0, releaseFractionRaw = 1.08, releaseFractionClipped = 1.0, releasePercent = 100.0)
+        )
+        val clippedBounds = ReleaseCurveMath.computeBounds(points, showRaw = false)
+        assertEquals(0.0, clippedBounds.minY, 1e-6)
+        assertEquals(1.0, clippedBounds.maxY, 1e-6)
+        val (x0, y0) = ReleaseCurveMath.normalizePoint(points[0], clippedBounds, showRaw = false)
+        val (x1, y1) = ReleaseCurveMath.normalizePoint(points[1], clippedBounds, showRaw = false)
+        assertEquals(0f, x0, 1e-4f)
+        assertEquals(0f, y0, 1e-4f)
+        assertEquals(1f, x1, 1e-4f)
+        assertEquals(1f, y1, 1e-4f)
+
+        val rawBounds = ReleaseCurveMath.computeBounds(points, showRaw = true)
+        assertEquals(-0.05, rawBounds.minY, 1e-6)
+        assertEquals(1.08, rawBounds.maxY, 1e-6)
+        val (_, yRaw0) = ReleaseCurveMath.normalizePoint(points[0], rawBounds, showRaw = true)
+        assertEquals(0f, yRaw0, 1e-4f)
+    }
+
+    @Test
+    fun compareRequestAndResearcherProfileEnforceSafeDefaults() {
+        val req = CompareRequest(
+            modelName = "CatBoost",
+            timePoints = listOf(2.0, 14.0, 28.0),
+            formulations = listOf(
+                CompareEntryRequest(label = "50:50 Low MW", formulation = FormulationPayload(laGa = 1.0)),
+                CompareEntryRequest(label = "75:25 High MW", formulation = FormulationPayload(laGa = 3.0))
+            )
+        )
+        assertEquals("CatBoost", req.modelName)
+        assertEquals(2, req.formulations.size)
+
+        val profile = ResearcherProfile(
+            uid = "uid_123",
+            email = "researcher@example.edu",
+            displayName = "Dr. A",
+            institution = "PolyLab",
+            role = "researcher"
+        )
+        assertEquals("researcher", profile.role)
+        assertEquals("free", profile.tier)
+        assertTrue(profile.cloudSynced)
     }
 }

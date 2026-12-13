@@ -98,6 +98,8 @@ def run_benchmark(
         success_count = 0
         failure_count = 0
         endpoint_stats: dict[str, list[float]] = {}
+        endpoint_ok: dict[str, int] = {}
+        endpoint_fail: dict[str, int] = {}
 
         def _exec_one(spec: tuple[str, str, dict[str, Any] | None]) -> tuple[str, bool, float]:
             method, path, payload = spec
@@ -122,8 +124,10 @@ def run_benchmark(
                 endpoint_stats.setdefault(label, []).append(elapsed_ms)
                 if ok:
                     success_count += 1
+                    endpoint_ok[label] = endpoint_ok.get(label, 0) + 1
                 else:
                     failure_count += 1
+                    endpoint_fail[label] = endpoint_fail.get(label, 0) + 1
         wall_seconds = max(time.perf_counter() - wall_start, 1e-6)
 
         sorted_lat = sorted(latencies_ms)
@@ -134,15 +138,22 @@ def run_benchmark(
         throughput_rps = round(total_requests / wall_seconds, 2)
         error_rate_pct = round((failure_count / total_requests) * 100.0, 2) if total_requests else 0.0
 
-        per_endpoint = {
-            ep: {
-                "count": len(vals),
-                "avg_ms": round(statistics.mean(vals), 3),
-                "median_ms": round(statistics.median(vals), 3),
-                "p95_ms": _percentile(sorted(vals), 95.0),
+        per_endpoint = {}
+        for ep, vals in sorted(endpoint_stats.items()):
+            s_vals = sorted(vals)
+            ok_cnt = endpoint_ok.get(ep, 0)
+            fail_cnt = endpoint_fail.get(ep, 0)
+            ep_total = len(vals)
+            per_endpoint[ep] = {
+                "count": ep_total,
+                "success_count": ok_cnt,
+                "failure_count": fail_cnt,
+                "avg_ms": round(statistics.mean(s_vals), 3),
+                "median_ms": round(statistics.median(s_vals), 3),
+                "p95_ms": _percentile(s_vals, 95.0),
+                "p99_ms": _percentile(s_vals, 99.0),
+                "error_rate_percent": round((fail_cnt / ep_total) * 100.0, 2) if ep_total else 0.0,
             }
-            for ep, vals in sorted(endpoint_stats.items())
-        }
 
         return {
             "executed": True,
@@ -181,6 +192,23 @@ def main() -> int:
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+
+    md = [
+        "# PolyDrug AI — Controlled Local Load & Performance Report",
+        "",
+        f"- **Target:** `{result['target']}` (`concurrency={result['concurrency']}`)",
+        f"- **Total Requests:** {result['request_count']} | **Success:** {result['success_count']} | **Failed:** {result['failure_count']} | **Error Rate:** {result['error_rate_percent']}%",
+        f"- **Latency (ms):** Avg `{result['avg_response_ms']}`, Median `{result['median_response_ms']}`, P95 `{result['p95_response_ms']}`, P99 `{result['p99_response_ms']}`",
+        f"- **Throughput:** `{result['throughput_rps']} RPS` ({result['wall_seconds']}s wall time)",
+        "",
+        "| Endpoint | Count | Success | Failed | Avg (ms) | Median (ms) | P95 (ms) | P99 (ms) | Error (%) |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for ep, st in sorted((result.get("endpoints") or {}).items()):
+        md.append(
+            f"| `{ep}` | {st['count']} | {st['success_count']} | {st['failure_count']} | {st['avg_ms']} | {st['median_ms']} | {st['p95_ms']} | {st['p99_ms']} | {st['error_rate_percent']} |"
+        )
+    (out_path.parent / "load-test-report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
     return 0 if result["failure_count"] == 0 else 1
 

@@ -21,7 +21,7 @@
 - `backend/`: `app.py` (app factory, size caps, rate limiting), `config/settings.py` (env loading & domain constants), `ml_engine/` (`feature_builder.py`, `model_registry.py`, `compat.py`), `services/` (`prediction_service.py`, `reference_service.py`, `quota_service.py`, `firebase_auth_service.py`, `supabase_storage_service.py`), `api/` (`routes.py`, `report_routes.py`).
 - `web/src/`: `context/` (`AuthContext.jsx`, `ResearchContext.jsx`, `ThemeContext.jsx`), `services/` (`api.js`, `firebase.js`), `pages/` (14 routes), `components/scientific/`, `test/` (Vitest suites).
 - `android/app/src/`: `data/` (`ApiModels.kt`, `RetrofitClient.kt`, `FirebaseRepository.kt`), `ui/` (`AuthScreens.kt`, `DashboardScreen.kt`, `PredictionScreen.kt`, `ResultsAndComparisonScreen.kt`, `CatalogAndHistoryScreen.kt`, `MainViewModel.kt`, `Theme.kt`), `utils/PdfReportGenerator.kt`, `test/` (`PolyDrugValidationTest.kt`).
-- `scripts/`: `generate_test_report.py` (8-sheet OpenPyXL Excel generator), `validate_release_assets.py` (asset secret gate + SHA-256 generator).
+- `scripts/`: `generate_test_report.py` (13-sheet OpenPyXL Excel generator), `collect_build_results.py`, `export_suite_md.py`, and `validate_release_assets.py` (asset secret gate + SHA-256 generator).
 
 ### 2. Local End-to-End Verification Commands
 ```powershell

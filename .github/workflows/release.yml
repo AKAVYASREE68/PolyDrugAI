@@ -36,29 +36,35 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
 
       - name: Download verified test reports and build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: downloaded-artifacts
 
       - name: Stage, validate, and checksum release assets
         run: |
           mkdir -p release-staging
-          cp downloaded-artifacts/PolyDrugAI_Test_Report/PolyDrugAI_Test_Report.xlsx release-staging/
-          cp downloaded-artifacts/PolyDrugAI_Test_Report/PolyDrugAI_Test_Report.json release-staging/
-          cp downloaded-artifacts/PolyDrugAI_Test_Report/PolyDrugAI_Test_Report.md release-staging/
-          cp downloaded-artifacts/backend-results/pytest-results.xml release-staging/
-          cp downloaded-artifacts/backend-results/load-test-results.json release-staging/
-          cp downloaded-artifacts/frontend-results/vitest-results.json release-staging/
-          cp downloaded-artifacts/frontend-results/e2e-results.json release-staging/
-          for f in $(find downloaded-artifacts/android-results -name "TEST-*.xml" 2>/dev/null); do
+          cp downloaded-artifacts/PolyDrugAI-Complete-Test-Report/PolyDrugAI_Complete_Test_Report.xlsx release-staging/
+          cp downloaded-artifacts/PolyDrugAI-Complete-Test-Report/PolyDrugAI_Complete_Test_Report.json release-staging/
+          cp downloaded-artifacts/PolyDrugAI-Complete-Test-Report/PolyDrugAI_Complete_Test_Report.md release-staging/
+          cp downloaded-artifacts/backend-test-reports/* release-staging/
+          cp downloaded-artifacts/frontend-test-reports/* release-staging/
+          cp downloaded-artifacts/appium-test-reports/* release-staging/
+          cp downloaded-artifacts/selenium-test-reports/* release-staging/
+          cp downloaded-artifacts/security-test-reports/* release-staging/
+          cp downloaded-artifacts/sast-reports/* release-staging/
+          cp downloaded-artifacts/dast-reports/* release-staging/
+          cp downloaded-artifacts/load-test-reports/* release-staging/
+          cp downloaded-artifacts/build-reports/build-results.json release-staging/
+          cp downloaded-artifacts/build-reports/build-report.md release-staging/
+          for f in $(find downloaded-artifacts/android-test-reports \( -name "TEST-*.xml" -o -name "*.md" \) 2>/dev/null); do
             cp "$f" release-staging/
           done
           python scripts/validate_release_assets.py release-staging

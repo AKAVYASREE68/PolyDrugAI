@@ -47,6 +47,33 @@ data class CurveSeries(
     val points: List<ReleasePointDto>
 )
 
+data class CurveBounds(
+    val minTime: Double,
+    val maxTime: Double,
+    val minY: Double,
+    val maxY: Double,
+    val ySpan: Double
+)
+
+object ReleaseCurveMath {
+    fun computeBounds(points: List<ReleasePointDto>, showRaw: Boolean): CurveBounds {
+        val minTime = points.minOfOrNull { it.timeDays } ?: 0.0
+        val maxTime = (points.maxOfOrNull { it.timeDays } ?: 1.0).coerceAtLeast(minTime + 1.0)
+        val minY = if (showRaw) minOf(0.0, points.minOfOrNull { it.releaseFractionRaw } ?: 0.0) else 0.0
+        val maxY = if (showRaw) maxOf(1.0, points.maxOfOrNull { it.releaseFractionRaw } ?: 1.0) else 1.0
+        val ySpan = (maxY - minY).coerceAtLeast(0.1)
+        return CurveBounds(minTime = minTime, maxTime = maxTime, minY = minY, maxY = maxY, ySpan = ySpan)
+    }
+
+    fun normalizePoint(point: ReleasePointDto, bounds: CurveBounds, showRaw: Boolean): Pair<Float, Float> {
+        val tSpan = (bounds.maxTime - bounds.minTime).coerceAtLeast(1e-6)
+        val xNorm = ((point.timeDays - bounds.minTime) / tSpan).toFloat().coerceIn(0f, 1f)
+        val yVal = if (showRaw) point.releaseFractionRaw else point.releaseFractionClipped.coerceIn(0.0, 1.0)
+        val yNorm = ((yVal - bounds.minY) / bounds.ySpan).toFloat().coerceIn(0f, 1f)
+        return xNorm to yNorm
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReleaseCurveCanvas(
@@ -61,11 +88,11 @@ fun ReleaseCurveCanvas(
     val allPoints = sortedSeries.flatMap { it.points }
     if (allPoints.isEmpty()) return
 
-    val minTime = allPoints.minOf { it.timeDays }
-    val maxTime = (allPoints.maxOf { it.timeDays }).coerceAtLeast(minTime + 1.0)
-    val minY = if (showRaw) minOf(0.0, allPoints.minOf { it.releaseFractionRaw }) else 0.0
-    val maxY = if (showRaw) maxOf(1.0, allPoints.maxOf { it.releaseFractionRaw }) else 1.0
-    val ySpan = (maxY - minY).coerceAtLeast(0.1)
+    val bounds = remember(allPoints, showRaw) { ReleaseCurveMath.computeBounds(allPoints, showRaw) }
+    val minTime = bounds.minTime
+    val maxTime = bounds.maxTime
+    val minY = bounds.minY
+    val ySpan = bounds.ySpan
 
     var selectedDay by remember(sortedSeries) { mutableStateOf<Double?>(null) }
     val textMeasurer = rememberTextMeasurer()
@@ -157,9 +184,7 @@ fun ReleaseCurveCanvas(
                 if (series.points.isEmpty()) return@forEach
                 val path = Path()
                 series.points.forEachIndexed { idx, pt ->
-                    val xNorm = ((pt.timeDays - minTime) / (maxTime - minTime)).toFloat()
-                    val yVal = if (showRaw) pt.releaseFractionRaw else pt.releaseFractionClipped.coerceIn(0.0, 1.0)
-                    val yNorm = ((yVal - minY) / ySpan).toFloat().coerceIn(0f, 1f)
+                    val (xNorm, yNorm) = ReleaseCurveMath.normalizePoint(pt, bounds, showRaw)
                     val x = leftPad + xNorm * plotW
                     val y = topPad + plotH * (1f - yNorm)
                     if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)

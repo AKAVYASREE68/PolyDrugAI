@@ -137,10 +137,11 @@ def run_e2e_suite() -> dict[str, Any]:
                 page.wait_for_selector("text=Create Free Researcher Account", timeout=10000)
                 return "Login and Register routes rendered Google and Email/Password forms"
 
-            def check_protected_redirect():
-                page.goto(f"{web_base}/reports", wait_until="networkidle")
-                page.wait_for_url("**/login", timeout=10000)
-                return "Unauthenticated /reports redirected cleanly to /login"
+            def check_protected_redirects():
+                for protected_route in ("/history", "/reports", "/compare"):
+                    page.goto(f"{web_base}{protected_route}", wait_until="networkidle")
+                    page.wait_for_url("**/login", timeout=10000)
+                return "Unauthenticated /history, /reports, /compare all redirected cleanly to /login"
 
             def check_guest_prediction_flow():
                 page.goto(f"{web_base}/login", wait_until="networkidle")
@@ -161,16 +162,18 @@ def run_e2e_suite() -> dict[str, Any]:
                 page.wait_for_selector("text=LightGBM", timeout=10000)
                 return f"Navigated to results page: {page.url}"
 
-            def check_dashboard_guest():
+            def check_dashboard_and_responsive():
+                page.set_viewport_size({"width": 390, "height": 844})
                 page.goto(f"{web_base}/dashboard", wait_until="networkidle")
                 page.wait_for_selector("text=PLGA", timeout=10000)
-                return "Guest Dashboard rendered cleanly"
+                page.set_viewport_size({"width": 1440, "height": 900})
+                return "Guest Dashboard rendered on desktop & mobile (390x844)"
 
             record("E2E Landing Page Render", check_landing)
             record("E2E Login & Register Screens", check_auth_screens)
-            record("E2E Protected Route Redirect (/reports -> /login)", check_protected_redirect)
+            record("E2E Protected Route Guards (/history, /reports, /compare -> /login)", check_protected_redirects)
             record("E2E Guest Explorer Prediction Wizard (#107 -> Results)", check_guest_prediction_flow)
-            record("E2E Guest Dashboard Render", check_dashboard_guest)
+            record("E2E Guest Dashboard & Responsive Viewport", check_dashboard_and_responsive)
 
             browser.close()
     finally:
@@ -181,6 +184,7 @@ def run_e2e_suite() -> dict[str, Any]:
     failed = sum(1 for c in cases if c["status"] == "failed")
     return {
         "executed": True,
+        "engine": "Playwright Chromium (Selenium WebDriver Grid not configured)",
         "total": len(cases),
         "passed": passed,
         "failed": failed,
@@ -198,6 +202,19 @@ def main() -> int:
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    md = [
+        "# PolyDrug AI — Browser Automation E2E Report",
+        "",
+        f"- **Execution Engine:** {result['engine']}",
+        f"- **Selenium WebDriver:** NOT EXECUTED (Playwright Chromium executed instead without impersonating Selenium)",
+        f"- **Total Playwright Cases:** {result['total']} | **Passed:** {result['passed']} | **Failed:** {result['failed']} | **Console Errors:** {result['console_error_count']}",
+        "",
+        "| Case | Status | Duration (s) | Details |",
+        "|---|---|---:|---|",
+    ]
+    for c in result["cases"]:
+        md.append(f"| {c['name']} | **{c['status'].upper()}** | {c['duration_s']} | {c['detail']} |")
+    (out_path.parent / "selenium-e2e-report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
     return 0 if result["failed"] == 0 else 1
 

@@ -1,0 +1,1152 @@
+{
+  "project_name": "PolyDrug AI",
+  "repository": "AKAVYASREE68/PolyDrugAI",
+  "branch": "main",
+  "commit_sha": "local-prepush",
+  "workflow_run_id": "local-verification",
+  "run_utc": "2026-12-13 12:47:16 UTC",
+  "overall_status": "PASSED",
+  "job_statuses": {
+    "backend": "success",
+    "frontend": "success",
+    "android": "success",
+    "security": "success",
+    "sast": "success",
+    "dast": "success",
+    "e2e": "success",
+    "appium": "success",
+    "load": "success",
+    "build": "success"
+  },
+  "totals": {
+    "total": 97,
+    "passed": 90,
+    "failed": 0,
+    "skipped": 0,
+    "not_executed": 7,
+    "pass_percentage": 100.0
+  },
+  "suites": {
+    "Backend Tests": {
+      "total": 24,
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "not_executed": 0
+    },
+    "Frontend Tests": {
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "not_executed": 0
+    },
+    "Android Tests": {
+      "total": 17,
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "not_executed": 0
+    },
+    "Appium Tests": {
+      "total": 5,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "not_executed": 5
+    },
+    "Selenium Tests": {
+      "total": 6,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "not_executed": 1
+    },
+    "Security Tests": {
+      "total": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "not_executed": 0
+    },
+    "SAST Results": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "not_executed": 0
+    },
+    "DAST Results": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "not_executed": 0
+    },
+    "Load Test Results": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "not_executed": 0
+    },
+    "Build Results": {
+      "total": 5,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "not_executed": 1
+    }
+  },
+  "load_test": {
+    "executed": true,
+    "target": "in_process_local_wsgi_server",
+    "concurrency": 4,
+    "request_count": 40,
+    "success_count": 40,
+    "failure_count": 0,
+    "wall_seconds": 0.252,
+    "avg_response_ms": 23.333,
+    "median_response_ms": 23.623,
+    "p95_response_ms": 32.066,
+    "p99_response_ms": 34.381,
+    "throughput_rps": 159.01,
+    "error_rate_percent": 0.0,
+    "endpoints": {
+      "GET /api/health": {
+        "count": 10,
+        "success_count": 10,
+        "failure_count": 0,
+        "avg_ms": 20.166,
+        "median_ms": 21.212,
+        "p95_ms": 25.48,
+        "p99_ms": 26.369,
+        "error_rate_percent": 0.0
+      },
+      "GET /api/models": {
+        "count": 10,
+        "success_count": 10,
+        "failure_count": 0,
+        "avg_ms": 21.082,
+        "median_ms": 19.899,
+        "p95_ms": 26.315,
+        "p99_ms": 26.434,
+        "error_rate_percent": 0.0
+      },
+      "GET /api/reference/datasets": {
+        "count": 10,
+        "success_count": 10,
+        "failure_count": 0,
+        "avg_ms": 23.942,
+        "median_ms": 23.033,
+        "p95_ms": 33.355,
+        "p99_ms": 35.1,
+        "error_rate_percent": 0.0
+      },
+      "POST /api/predict": {
+        "count": 10,
+        "success_count": 10,
+        "failure_count": 0,
+        "avg_ms": 28.143,
+        "median_ms": 27.962,
+        "p95_ms": 32.334,
+        "p99_ms": 32.526,
+        "error_rate_percent": 0.0
+      }
+    }
+  },
+  "failed_tests": [],
+  "skipped_tests": [],
+  "records": {
+    "Backend Tests": [
+      {
+        "name": "test_health_endpoint",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.963,
+        "expected": "Assertion passes cleanly in test_api",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_api"
+      },
+      {
+        "name": "test_models_endpoint_reports_model_card_metrics",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.001,
+        "expected": "Assertion passes cleanly in test_api",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_api"
+      },
+      {
+        "name": "test_reference_datasets_and_formulation_lookup",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.009,
+        "expected": "Assertion passes cleanly in test_api",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_api"
+      },
+      {
+        "name": "test_predict_and_overlay_models",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.058,
+        "expected": "Assertion passes cleanly in test_api",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_api"
+      },
+      {
+        "name": "test_compare_endpoint",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.032,
+        "expected": "Assertion passes cleanly in test_api",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_api"
+      },
+      {
+        "name": "test_validation_and_error_handling",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.017,
+        "expected": "Assertion passes cleanly in test_api",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_api"
+      },
+      {
+        "name": "test_feature_builder_exact_schema",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.225,
+        "expected": "Assertion passes cleanly in test_ml_parity",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_ml_parity"
+      },
+      {
+        "name": "test_api_matches_direct_original_model_prediction[LightGBM]",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.058,
+        "expected": "Assertion passes cleanly in test_ml_parity",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_ml_parity"
+      },
+      {
+        "name": "test_api_matches_direct_original_model_prediction[RandomForest]",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.106,
+        "expected": "Assertion passes cleanly in test_ml_parity",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_ml_parity"
+      },
+      {
+        "name": "test_api_matches_direct_original_model_prediction[CatBoost]",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.034,
+        "expected": "Assertion passes cleanly in test_ml_parity",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_ml_parity"
+      },
+      {
+        "name": "test_api_matches_direct_original_model_prediction[XGBoost]",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.086,
+        "expected": "Assertion passes cleanly in test_ml_parity",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_ml_parity"
+      },
+      {
+        "name": "test_api_matches_direct_original_model_prediction[DecisionTree]",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.017,
+        "expected": "Assertion passes cleanly in test_ml_parity",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_ml_parity"
+      },
+      {
+        "name": "test_api_matches_direct_original_model_prediction[NeuralNetwork]",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.019,
+        "expected": "Assertion passes cleanly in test_ml_parity",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_ml_parity"
+      },
+      {
+        "name": "test_api_matches_direct_original_model_prediction[LogisticRegression_TTR]",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.017,
+        "expected": "Assertion passes cleanly in test_ml_parity",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_ml_parity"
+      },
+      {
+        "name": "test_plga_ratio_labels_and_clean_error_messages",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.213,
+        "expected": "Assertion passes cleanly in test_scientific_and_quotas",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_scientific_and_quotas"
+      },
+      {
+        "name": "test_scientific_input_validation_and_overlay_warnings",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.253,
+        "expected": "Assertion passes cleanly in test_scientific_and_quotas",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_scientific_and_quotas"
+      },
+      {
+        "name": "test_guest_explorer_and_researcher_pro_server_quotas",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.222,
+        "expected": "Assertion passes cleanly in test_scientific_and_quotas",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_scientific_and_quotas"
+      },
+      {
+        "name": "test_upload_list_download_signed_url_and_delete_pdf",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.186,
+        "expected": "Assertion passes cleanly in test_supabase_reports",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_supabase_reports"
+      },
+      {
+        "name": "test_invalid_pdf_and_size_over_15mb_rejected",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.4,
+        "expected": "Assertion passes cleanly in test_supabase_reports",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_supabase_reports"
+      },
+      {
+        "name": "test_missing_and_invalid_firebase_tokens_rejected",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.215,
+        "expected": "Assertion passes cleanly in test_supabase_reports",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_supabase_reports"
+      },
+      {
+        "name": "test_cross_user_access_rejected_and_admin_allowed",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.201,
+        "expected": "Assertion passes cleanly in test_supabase_reports",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_supabase_reports"
+      },
+      {
+        "name": "test_supabase_timeout_unavailable_and_missing_secret",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.568,
+        "expected": "Assertion passes cleanly in test_supabase_reports",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_supabase_reports"
+      },
+      {
+        "name": "test_firestore_metadata_schema_consistency",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.185,
+        "expected": "Assertion passes cleanly in test_supabase_reports",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_supabase_reports"
+      },
+      {
+        "name": "test_storage_status_diagnostics_and_dotenv_bom_loading",
+        "suite": "Backend Pytest",
+        "status": "PASSED",
+        "duration_s": 0.194,
+        "expected": "Assertion passes cleanly in test_supabase_reports",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_supabase_reports"
+      }
+    ],
+    "Frontend Tests": [
+      {
+        "name": "serializeJsonPayload preserves valid zeros and rejects NaN/Infinity/undefined/circular",
+        "suite": "Vitest (apiAndValidation.test.js)",
+        "status": "PASSED",
+        "duration_s": 0.0067,
+        "expected": "React component/logic assertion passes",
+        "actual": "Passed",
+        "failure_reason": "",
+        "reference": "vitest-results.json::apiAndValidation.test.js"
+      },
+      {
+        "name": "apiClient.predict preserves Content-Type application/json alongside auth and guest headers",
+        "suite": "Vitest (apiAndValidation.test.js)",
+        "status": "PASSED",
+        "duration_s": 0.0023,
+        "expected": "React component/logic assertion passes",
+        "actual": "Passed",
+        "failure_reason": "",
+        "reference": "vitest-results.json::apiAndValidation.test.js"
+      },
+      {
+        "name": "apiClient surfaces HTTP 400, 401, 429, and 503 error payloads cleanly",
+        "suite": "Vitest (apiAndValidation.test.js)",
+        "status": "PASSED",
+        "duration_s": 0.0055,
+        "expected": "React component/logic assertion passes",
+        "actual": "Passed",
+        "failure_reason": "",
+        "reference": "vitest-results.json::apiAndValidation.test.js"
+      },
+      {
+        "name": "formatFirebaseAuthError maps required Google Sign-In error codes without exposing secrets",
+        "suite": "Vitest (apiAndValidation.test.js)",
+        "status": "PASSED",
+        "duration_s": 0.0014,
+        "expected": "React component/logic assertion passes",
+        "actual": "Passed",
+        "failure_reason": "",
+        "reference": "vitest-results.json::apiAndValidation.test.js"
+      },
+      {
+        "name": "buildValidatedFormulationPayload preserves valid 0s and rejects empty/boolean/NaN/Infinity",
+        "suite": "Vitest (apiAndValidation.test.js)",
+        "status": "PASSED",
+        "duration_s": 0.0015,
+        "expected": "React component/logic assertion passes",
+        "actual": "Passed",
+        "failure_reason": "",
+        "reference": "vitest-results.json::apiAndValidation.test.js"
+      },
+      {
+        "name": "ThemeProvider switches and persists Dark/Light preferences",
+        "suite": "Vitest (pagesAndFlows.test.jsx)",
+        "status": "PASSED",
+        "duration_s": 0.0412,
+        "expected": "React component/logic assertion passes",
+        "actual": "Passed",
+        "failure_reason": "",
+        "reference": "vitest-results.json::pagesAndFlows.test.jsx"
+      },
+      {
+        "name": "LandingPage renders PolyDrug AI scientific platform and navigation links",
+        "suite": "Vitest (pagesAndFlows.test.jsx)",
+        "status": "PASSED",
+        "duration_s": 0.0855,
+        "expected": "React component/logic assertion passes",
+        "actual": "Passed",
+        "failure_reason": "",
+        "reference": "vitest-results.json::pagesAndFlows.test.jsx"
+      },
+      {
+        "name": "LoginPage supports Remember Me persistence sync, Google Sign-In, and Guest Explorer",
+        "suite": "Vitest (pagesAndFlows.test.jsx)",
+        "status": "PASSED",
+        "duration_s": 0.1323,
+        "expected": "React component/logic assertion passes",
+        "actual": "Passed",
+        "failure_reason": "",
+        "reference": "vitest-results.json::pagesAndFlows.test.jsx"
+      },
+      {
+        "name": "RegisterPage redirects authenticated user to /dashboard without loop and renders signup form",
+        "suite": "Vitest (pagesAndFlows.test.jsx)",
+        "status": "PASSED",
+        "duration_s": 0.0316,
+        "expected": "React component/logic assertion passes",
+        "actual": "Passed",
+        "failure_reason": "",
+        "reference": "vitest-results.json::pagesAndFlows.test.jsx"
+      },
+      {
+        "name": "PredictionPage advances through 5-step wizard, selects 7 models for signed-in researcher, and calls predict API",
+        "suite": "Vitest (pagesAndFlows.test.jsx)",
+        "status": "PASSED",
+        "duration_s": 0.1145,
+        "expected": "React component/logic assertion passes",
+        "actual": "Passed",
+        "failure_reason": "",
+        "reference": "vitest-results.json::pagesAndFlows.test.jsx"
+      },
+      {
+        "name": "Dashboard, Comparison, Drug/Polymer, History, Reports, Results, Visualization, Profile, and Admin pages render cleanly",
+        "suite": "Vitest (pagesAndFlows.test.jsx)",
+        "status": "PASSED",
+        "duration_s": 0.1197,
+        "expected": "React component/logic assertion passes",
+        "actual": "Passed",
+        "failure_reason": "",
+        "reference": "vitest-results.json::pagesAndFlows.test.jsx"
+      },
+      {
+        "name": "App Router protects /admin with 403 Forbidden for non-admin researchers",
+        "suite": "Vitest (pagesAndFlows.test.jsx)",
+        "status": "PASSED",
+        "duration_s": 0.0391,
+        "expected": "React component/logic assertion passes",
+        "actual": "Passed",
+        "failure_reason": "",
+        "reference": "vitest-results.json::pagesAndFlows.test.jsx"
+      }
+    ],
+    "Android Tests": [
+      {
+        "name": "formulationRejectsNaNAndInfinity",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.033,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "formulationValidRejectsNegInfinityAndAllNonFiniteFields",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.001,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "reportMetadataMatchesSupabasePathAndSizeLimits",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.008,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "guestQuotaModelDefaultsEnforceTwoRunsAndLightGbmOnly",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.001,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "predictRequestSupportsMultiModelOverlaysAndZeroDescriptors",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.001,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "predictRequestUsesLightGbmDefaultAndValidTimes",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.001,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "plgaRatioFormattingMapsExpectedStoichiometry",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.005,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "releaseCurveMathComputesClippedAndRawCoordinateBounds",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.004,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "compareRequestAndResearcherProfileEnforceSafeDefaults",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.001,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "firestoreTimeoutFallsBackGracefully",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.182,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "navigationRoutesResolveStartDestinationForAuthGuestAndSignedIn",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.001,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "timeParserSortsAscendingAndRejectsInvalidOrLe1Values",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.012,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "themePreferenceSupportsDarkLightAndSystem",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.011,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "buildConfigDefaultsPointToProductionRenderApi",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.0,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "firestoreFailureFallsBackGracefullyWithoutLosingPrediction",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.025,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "retrofitUrlNormalizationEnforcesTrailingSlash",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.381,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      },
+      {
+        "name": "defaultFormulationRespectsPlgaDomainDefaults",
+        "suite": "Android Gradle Unit",
+        "status": "PASSED",
+        "duration_s": 0.0,
+        "expected": "Assertion passes cleanly in PolyDrugValidationTest",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "TEST-com.polydrugai.app.PolyDrugValidationTest.xml::com.polydrugai.app.PolyDrugValidationTest"
+      }
+    ],
+    "Appium Tests": [
+      {
+        "name": "test_appium_app_launch",
+        "suite": "Appium Native Android UI",
+        "status": "NOT EXECUTED",
+        "duration_s": 0.0,
+        "expected": "com.polydrugai.app launches MainActivity and renders PolyDrug AI title",
+        "actual": "No online Android emulator/physical device connected (adb error: Command '['C:\\\\Users\\\\kavya\\\\AppData\\\\Local\\\\Android\\\\Sdk\\\\platform-tools\\\\adb.exe', 'devices']' timed out after 10 seconds); Appium server not running (Server unreachable at http://127.0.0.1:4723: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>)",
+        "failure_reason": "",
+        "reference": "appium-test-report.json"
+      },
+      {
+        "name": "test_appium_login_screen_renders",
+        "suite": "Appium Native Android UI",
+        "status": "NOT EXECUTED",
+        "duration_s": 0.0,
+        "expected": "Email/Password, Google Sign-In, and Guest controls display",
+        "actual": "No online Android emulator/physical device connected (adb error: Command '['C:\\\\Users\\\\kavya\\\\AppData\\\\Local\\\\Android\\\\Sdk\\\\platform-tools\\\\adb.exe', 'devices']' timed out after 10 seconds); Appium server not running (Server unreachable at http://127.0.0.1:4723: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>)",
+        "failure_reason": "",
+        "reference": "appium-test-report.json"
+      },
+      {
+        "name": "test_appium_guest_explorer_navigation",
+        "suite": "Appium Native Android UI",
+        "status": "NOT EXECUTED",
+        "duration_s": 0.0,
+        "expected": "Guest Explorer transitions into workspace cleanly",
+        "actual": "No online Android emulator/physical device connected (adb error: Command '['C:\\\\Users\\\\kavya\\\\AppData\\\\Local\\\\Android\\\\Sdk\\\\platform-tools\\\\adb.exe', 'devices']' timed out after 10 seconds); Appium server not running (Server unreachable at http://127.0.0.1:4723: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>)",
+        "failure_reason": "",
+        "reference": "appium-test-report.json"
+      },
+      {
+        "name": "test_appium_navigation_tabs",
+        "suite": "Appium Native Android UI",
+        "status": "NOT EXECUTED",
+        "duration_s": 0.0,
+        "expected": "Predict tab opens formulation prediction controls",
+        "actual": "No online Android emulator/physical device connected (adb error: Command '['C:\\\\Users\\\\kavya\\\\AppData\\\\Local\\\\Android\\\\Sdk\\\\platform-tools\\\\adb.exe', 'devices']' timed out after 10 seconds); Appium server not running (Server unreachable at http://127.0.0.1:4723: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>)",
+        "failure_reason": "",
+        "reference": "appium-test-report.json"
+      },
+      {
+        "name": "test_appium_form_validation_and_prediction_workflow",
+        "suite": "Appium Native Android UI",
+        "status": "NOT EXECUTED",
+        "duration_s": 0.0,
+        "expected": "Preset/input validation submits to /api/predict and displays release results",
+        "actual": "No online Android emulator/physical device connected (adb error: Command '['C:\\\\Users\\\\kavya\\\\AppData\\\\Local\\\\Android\\\\Sdk\\\\platform-tools\\\\adb.exe', 'devices']' timed out after 10 seconds); Appium server not running (Server unreachable at http://127.0.0.1:4723: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>)",
+        "failure_reason": "",
+        "reference": "appium-test-report.json"
+      }
+    ],
+    "Selenium Tests": [
+      {
+        "name": "E2E Landing Page Render",
+        "suite": "Playwright Chromium E2E (Selenium Alternative)",
+        "status": "PASSED",
+        "duration_s": 1.517,
+        "expected": "Built React frontend + Flask API user flow completes without console errors",
+        "actual": "Title: PolyDrug AI \u2013 Polymer\u2013Drug Conjugate & Controlled Release Analytics",
+        "failure_reason": "",
+        "reference": "e2e-results.json"
+      },
+      {
+        "name": "E2E Login & Register Screens",
+        "suite": "Playwright Chromium E2E (Selenium Alternative)",
+        "status": "PASSED",
+        "duration_s": 1.645,
+        "expected": "Built React frontend + Flask API user flow completes without console errors",
+        "actual": "Login and Register routes rendered Google and Email/Password forms",
+        "failure_reason": "",
+        "reference": "e2e-results.json"
+      },
+      {
+        "name": "E2E Protected Route Guards (/history, /reports, /compare -> /login)",
+        "suite": "Playwright Chromium E2E (Selenium Alternative)",
+        "status": "PASSED",
+        "duration_s": 2.129,
+        "expected": "Built React frontend + Flask API user flow completes without console errors",
+        "actual": "Unauthenticated /history, /reports, /compare all redirected cleanly to /login",
+        "failure_reason": "",
+        "reference": "e2e-results.json"
+      },
+      {
+        "name": "E2E Guest Explorer Prediction Wizard (#107 -> Results)",
+        "suite": "Playwright Chromium E2E (Selenium Alternative)",
+        "status": "PASSED",
+        "duration_s": 1.171,
+        "expected": "Built React frontend + Flask API user flow completes without console errors",
+        "actual": "Navigated to results page: http://127.0.0.1:57086/results/local-1797165959363",
+        "failure_reason": "",
+        "reference": "e2e-results.json"
+      },
+      {
+        "name": "E2E Guest Dashboard & Responsive Viewport",
+        "suite": "Playwright Chromium E2E (Selenium Alternative)",
+        "status": "PASSED",
+        "duration_s": 0.751,
+        "expected": "Built React frontend + Flask API user flow completes without console errors",
+        "actual": "Guest Dashboard rendered on desktop & mobile (390x844)",
+        "failure_reason": "",
+        "reference": "e2e-results.json"
+      },
+      {
+        "name": "Selenium WebDriver Browser Suite",
+        "suite": "Selenium WebDriver",
+        "status": "NOT EXECUTED",
+        "duration_s": 0.0,
+        "expected": "Selenium WebDriver browser automation execution",
+        "actual": "NOT EXECUTED \u2014 Browser E2E executed with Playwright Chromium engine instead; Selenium WebDriver Grid not configured.",
+        "failure_reason": "",
+        "reference": "tests/e2e/test_browser_e2e.py"
+      }
+    ],
+    "Security Tests": [
+      {
+        "name": "test_empty_firebase_project_id_rejected",
+        "suite": "Security Tests (Pytest)",
+        "status": "PASSED",
+        "duration_s": 0.001,
+        "expected": "Assertion passes cleanly in test_security_sprint1",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_security_sprint1"
+      },
+      {
+        "name": "test_standardized_admin_authorization_and_cross_user_isolation",
+        "suite": "Security Tests (Pytest)",
+        "status": "PASSED",
+        "duration_s": 0.218,
+        "expected": "Assertion passes cleanly in test_security_sprint1",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_security_sprint1"
+      },
+      {
+        "name": "test_request_size_limits_and_streaming_upload_download",
+        "suite": "Security Tests (Pytest)",
+        "status": "PASSED",
+        "duration_s": 0.183,
+        "expected": "Assertion passes cleanly in test_security_sprint1",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_security_sprint1"
+      },
+      {
+        "name": "test_api_rate_limiting_enforced_with_headers_and_preflight_exempt",
+        "suite": "Security Tests (Pytest)",
+        "status": "PASSED",
+        "duration_s": 0.184,
+        "expected": "Assertion passes cleanly in test_security_sprint1",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_security_sprint1"
+      },
+      {
+        "name": "test_firestore_rules_harden_owner_uid_immutability_and_admin_standardization",
+        "suite": "Security Tests (Pytest)",
+        "status": "PASSED",
+        "duration_s": 0.002,
+        "expected": "Assertion passes cleanly in test_security_sprint1",
+        "actual": "Passed all assertions",
+        "failure_reason": "",
+        "reference": "pytest-results.xml::tests.test_security_sprint1"
+      },
+      {
+        "name": "Firestore Ownership, Immutability & Anti-Escalation Rules",
+        "suite": "Security Policy Audit",
+        "status": "PASSED",
+        "duration_s": 0.0002,
+        "expected": "All 6 collections enforce ownerUid immutability and block researcher->admin escalation",
+        "actual": "collections=6, immutable_ownerUid=True, role_escalation_guard=True",
+        "failure_reason": "",
+        "reference": "security-policy-report.json"
+      },
+      {
+        "name": "Client Bundle Supabase Secret Isolation",
+        "suite": "Security Policy Audit",
+        "status": "PASSED",
+        "duration_s": 0.0109,
+        "expected": "Zero Supabase secret/service_role credentials referenced in React or Android source",
+        "actual": "Scanned 46 prod client files; secret_hits=0",
+        "failure_reason": "",
+        "reference": "security-policy-report.json"
+      },
+      {
+        "name": "Flask API RBAC & Report Owner Verification",
+        "suite": "Security Policy Audit",
+        "status": "PASSED",
+        "duration_s": 0.0003,
+        "expected": "Protected routes verify Firebase Bearer token, admin role, and report ownerUid",
+        "actual": "admin_guard=True, report_token_verify=True, ownerUid_isolation=True",
+        "failure_reason": "",
+        "reference": "security-policy-report.json"
+      },
+      {
+        "name": "Backend Resource Caps & Rate-Limiting Policy",
+        "suite": "Security Policy Audit",
+        "status": "PASSED",
+        "duration_s": 0.0003,
+        "expected": "MAX_JSON_REQUEST_BYTES, 15MB PDF limit, HTTP 413, and HTTP 429 Retry-After configured",
+        "actual": "json_cap=True, pdf_cap=True, http_413=True, http_429_retry_after=True",
+        "failure_reason": "",
+        "reference": "security-policy-report.json"
+      },
+      {
+        "name": "Repository .gitignore Credential Rules",
+        "suite": "Security Policy Audit",
+        "status": "PASSED",
+        "duration_s": 0.0001,
+        "expected": ".gitignore excludes .env, google-services.json, keystore.properties, .jks, .keystore",
+        "actual": "Verified 5 ignore rules; missing=[]",
+        "failure_reason": "",
+        "reference": "security-policy-report.json"
+      },
+      {
+        "name": "Web Firebase Admin Credential Exclusion",
+        "suite": "Security Policy Audit",
+        "status": "PASSED",
+        "duration_s": 0.0002,
+        "expected": "web/src/services/firebase.js contains zero private_key or firebase-admin credentials",
+        "actual": "Client firebase.js uses public SDK config only; no_admin_key=True",
+        "failure_reason": "",
+        "reference": "security-policy-report.json"
+      }
+    ],
+    "SAST Results": [
+      {
+        "name": "Python Backend SAST (Bandit)",
+        "suite": "SAST (bandit)",
+        "status": "PASSED",
+        "duration_s": 0.815,
+        "expected": "Zero HIGH severity security findings in backend/",
+        "actual": "Scanned backend/: HIGH=0, MEDIUM=2, LOW=0",
+        "failure_reason": "",
+        "reference": "sast-report.json"
+      },
+      {
+        "name": "Python Dependency Vulnerability Audit (pip-audit)",
+        "suite": "SAST (pip-audit)",
+        "status": "PASSED",
+        "duration_s": 54.031,
+        "expected": "Zero known CVEs across backend/requirements.txt",
+        "actual": "Audited 43 packages; vulnerabilities=0",
+        "failure_reason": "",
+        "reference": "sast-report.json"
+      },
+      {
+        "name": "Frontend Dependency Audit (npm audit)",
+        "suite": "SAST (npm audit)",
+        "status": "PASSED",
+        "duration_s": 3.916,
+        "expected": "Zero critical runtime vulnerabilities in production web dependencies",
+        "actual": "Prod (--omit=dev): critical=0, high=4; Total incl. devDeps: critical=0, high=4, moderate=0, low=0",
+        "failure_reason": "",
+        "reference": "sast-report.json"
+      },
+      {
+        "name": "Frontend Static Sink Scan (XSS / eval / innerHTML)",
+        "suite": "SAST (static-regex-scanner)",
+        "status": "PASSED",
+        "duration_s": 0.023,
+        "expected": "Zero unsafe DOM XSS or eval sinks in web/src/",
+        "actual": "Scanned web/src/: findings=0",
+        "failure_reason": "",
+        "reference": "sast-report.json"
+      },
+      {
+        "name": "Repository Tracked Files & Secret Scan",
+        "suite": "SAST (git-ls-files-scanner)",
+        "status": "PASSED",
+        "duration_s": 0.097,
+        "expected": "Zero .env/keystores or secret patterns in tracked Git files",
+        "actual": "Scanned 174 tracked files; forbidden_files=0, secret_hits=0",
+        "failure_reason": "",
+        "reference": "sast-report.json"
+      },
+      {
+        "name": "Built Production Bundle Secret & Localhost Scan",
+        "suite": "SAST (bundle-static-scanner)",
+        "status": "PASSED",
+        "duration_s": 0.038,
+        "expected": "Zero backend secrets or local API URLs in web/dist/",
+        "actual": "Scanned web/dist/: findings=0",
+        "failure_reason": "",
+        "reference": "sast-report.json"
+      }
+    ],
+    "DAST Results": [
+      {
+        "name": "DAST-01 Unauthenticated Protected Endpoint Denial",
+        "suite": "DAST (Authentication)",
+        "status": "PASSED",
+        "duration_s": 0.0445,
+        "expected": "All protected endpoints return HTTP 401",
+        "actual": "HTTP codes={'/api/reports': 401, '/api/reports/storage-status': 401, '/api/reports/upload': 401, '/api/admin/status': 401}",
+        "failure_reason": "",
+        "reference": "dast-report.json"
+      },
+      {
+        "name": "DAST-02 Forged JWT Bearer Rejection",
+        "suite": "DAST (Authentication)",
+        "status": "PASSED",
+        "duration_s": 0.0065,
+        "expected": "Forged JWT rejected with HTTP 401",
+        "actual": "HTTP 401",
+        "failure_reason": "",
+        "reference": "dast-report.json"
+      },
+      {
+        "name": "DAST-03 Non-Admin Privilege Escalation Guard",
+        "suite": "DAST (Authorization)",
+        "status": "PASSED",
+        "duration_s": 0.0083,
+        "expected": "Researcher calling /api/admin/status gets HTTP 403",
+        "actual": "HTTP 403",
+        "failure_reason": "",
+        "reference": "dast-report.json"
+      },
+      {
+        "name": "DAST-04 Path Traversal Rejection",
+        "suite": "DAST (Path Traversal)",
+        "status": "PASSED",
+        "duration_s": 0.0074,
+        "expected": "Path traversal payload blocked (400/404, no 500)",
+        "actual": "HTTP 404",
+        "failure_reason": "",
+        "reference": "dast-report.json"
+      },
+      {
+        "name": "DAST-05 Oversized Payload (>1 MB) Rejection",
+        "suite": "DAST (Resource Protection)",
+        "status": "PASSED",
+        "duration_s": 0.0347,
+        "expected": "Oversized JSON rejected with HTTP 413",
+        "actual": "HTTP 413",
+        "failure_reason": "",
+        "reference": "dast-report.json"
+      },
+      {
+        "name": "DAST-06 XSS & SQLi Payload Rejection",
+        "suite": "DAST (Input Sanitization)",
+        "status": "PASSED",
+        "duration_s": 0.0313,
+        "expected": "Injection payloads rejected cleanly without 500/tracebacks",
+        "actual": "model_xss=404, sqli_route=404",
+        "failure_reason": "",
+        "reference": "dast-report.json"
+      },
+      {
+        "name": "DAST-07 Non-Finite JSON (NaN) Injection Rejection",
+        "suite": "DAST (JSON Integrity)",
+        "status": "PASSED",
+        "duration_s": 0.0068,
+        "expected": "Raw NaN token rejected with HTTP 400",
+        "actual": "HTTP 400 (invalid_json)",
+        "failure_reason": "",
+        "reference": "dast-report.json"
+      },
+      {
+        "name": "DAST-08 Guest Explorer Tier Restriction",
+        "suite": "DAST (Quota / Tier Isolation)",
+        "status": "PASSED",
+        "duration_s": 0.007,
+        "expected": "Guest attempting NeuralNetwork gets HTTP 403 tier_restricted",
+        "actual": "HTTP 403 (tier_restricted)",
+        "failure_reason": "",
+        "reference": "dast-report.json"
+      },
+      {
+        "name": "DAST-09 Rate Limiter Burst Enforcement",
+        "suite": "DAST (Abuse Protection)",
+        "status": "PASSED",
+        "duration_s": 0.0707,
+        "expected": "Burst hits HTTP 429 with Retry-After header",
+        "actual": "Statuses=[401, 401, 401, 429, 429, 429, 429, 429, 429, 429, 429, 429], Retry-After=60",
+        "failure_reason": "",
+        "reference": "dast-report.json"
+      },
+      {
+        "name": "DAST-10 CORS Preflight Verification",
+        "suite": "DAST (CORS Configuration)",
+        "status": "PASSED",
+        "duration_s": 0.005,
+        "expected": "Preflight succeeds with Access-Control-Allow-Origin",
+        "actual": "HTTP 200, ACAO=https://polydrugai.netlify.app",
+        "failure_reason": "",
+        "reference": "dast-report.json"
+      }
+    ],
+    "Load Test Results": [
+      {
+        "name": "Local WSGI Concurrency Load Benchmark (c=4)",
+        "suite": "Load Test",
+        "status": "PASSED",
+        "duration_s": 0.252,
+        "expected": "40 requests with 0 failures",
+        "actual": "40/40 ok | Avg=23.333 ms | Median=23.623 ms | P95=32.066 ms | P99=34.381 ms | RPS=159.01 | Error=0.0%",
+        "failure_reason": "",
+        "reference": "load-test-results.json"
+      }
+    ],
+    "Build Results": [
+      {
+        "name": "Backend Flask App & 7 Original ML Models Load",
+        "suite": "Build & Artifact Verification",
+        "status": "PASSED",
+        "duration_s": 6.5,
+        "expected": "HTTP 200 /api/health with models_loaded=7/7",
+        "actual": "HTTP 200, models_loaded=7/7, default=LightGBM",
+        "failure_reason": "",
+        "reference": "backend/app.py"
+      },
+      {
+        "name": "React + Vite Production Bundle (web/dist)",
+        "suite": "Build & Artifact Verification",
+        "status": "PASSED",
+        "duration_s": 0.0158,
+        "expected": "web/dist/index.html + asset chunks generated cleanly",
+        "actual": "index.html (1287 B), asset_files=28, total_bytes=2226689",
+        "failure_reason": "",
+        "reference": "web\\dist\\index.html"
+      },
+      {
+        "name": "Android Native Debug APK Build (assembleDebug)",
+        "suite": "Build & Artifact Verification",
+        "status": "PASSED",
+        "duration_s": 0.0612,
+        "expected": "Non-empty unsigned development APK + valid SHA-256",
+        "actual": "app-debug.apk (21,298,552 bytes), sha256=d0d83383fc4b210a...",
+        "failure_reason": "",
+        "reference": "android\\app\\build\\outputs\\apk\\debug\\app-debug.apk"
+      },
+      {
+        "name": "Android JUnit XML Test Report Generation",
+        "suite": "Build & Artifact Verification",
+        "status": "PASSED",
+        "duration_s": 0.0016,
+        "expected": "At least one TEST-*.xml generated by Gradle testDebugUnitTest",
+        "actual": "1 XML report(s): TEST-com.polydrugai.app.PolyDrugValidationTest.xml",
+        "failure_reason": "",
+        "reference": "test-results\\android"
+      },
+      {
+        "name": "Android Production Release Signing (APK/AAB)",
+        "suite": "Build & Artifact Verification",
+        "status": "NOT EXECUTED",
+        "duration_s": 0.0,
+        "expected": "Signed release APK/AAB using secure release keystore",
+        "actual": "Release signing keystore not configured; only unsigned development debug APK built",
+        "failure_reason": "",
+        "reference": "android/app/build.gradle.kts"
+      }
+    ]
+  }
+}

@@ -69,21 +69,35 @@ fun sharePdfUri(context: Context, uri: Uri, title: String = "PolyDrug AI Report"
     true
 }.getOrDefault(false)
 
+object PolyDrugRoutes {
+    const val AUTH = "auth"
+    const val DASHBOARD = "dashboard"
+    const val PREDICT = "predict"
+    const val RESULTS = "results"
+    const val HISTORY = "history"
+
+    val ALL = listOf(AUTH, DASHBOARD, PREDICT, RESULTS, HISTORY)
+    val BOTTOM_TABS = listOf(DASHBOARD, PREDICT, RESULTS, HISTORY)
+
+    fun initialRoute(isSignedIn: Boolean, guestMode: Boolean): String =
+        if (isSignedIn || guestMode) DASHBOARD else AUTH
+}
+
 @Composable
 private fun PolyDrugAppRoot(viewModel: MainViewModel) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
-    val currentRoute = backStack?.destination?.route ?: "auth"
+    val currentRoute = backStack?.destination?.route ?: PolyDrugRoutes.AUTH
     val palette = LocalPolyDrugPalette.current
     val context = LocalContext.current
 
-    val initialDestination = if (viewModel.isSignedIn || viewModel.guestMode) "dashboard" else "auth"
+    val initialDestination = PolyDrugRoutes.initialRoute(viewModel.isSignedIn, viewModel.guestMode)
 
     val tabs = listOf(
-        Triple("dashboard", "Home", Icons.Default.Dashboard),
-        Triple("predict", "Predict", Icons.Default.Science),
-        Triple("results", "Results", Icons.Default.Analytics),
-        Triple("history", "History", Icons.Default.History)
+        Triple(PolyDrugRoutes.DASHBOARD, "Home", Icons.Default.Dashboard),
+        Triple(PolyDrugRoutes.PREDICT, "Predict", Icons.Default.Science),
+        Triple(PolyDrugRoutes.RESULTS, "Results", Icons.Default.Analytics),
+        Triple(PolyDrugRoutes.HISTORY, "History", Icons.Default.History)
     )
 
     Scaffold(

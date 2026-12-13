@@ -1,7 +1,16 @@
-"""Generate genuine PolyDrugAI_Test_Report (.xlsx, .json, .md) from real test outputs.
+"""Generate PolyDrugAI_Complete_Test_Report (.xlsx, .json, .md) with 13 genuine sheets.
 
-Consumes JUnit XML (Pytest, Android Gradle), Vitest JSON, Playwright E2E JSON,
-and controlled local Load Test JSON without inventing or masking any results.
+Aggregates real artifacts from:
+- Backend Pytest (JUnit XML)
+- Frontend React Vitest (JSON)
+- Android Gradle Unit Tests (JUnit XML)
+- Appium Android UI Suite (JSON; NOT EXECUTED if device/Appium absent)
+- Browser E2E Playwright / Selenium (JSON; Selenium explicitly marked NOT EXECUTED if Playwright ran)
+- Security Policy Suite (JSON + security pytest cases)
+- SAST Results (Bandit, pip-audit, npm audit, XSS sink & repo hygiene JSON)
+- DAST Results (Isolated local HTTP probes JSON)
+- Load Test Results (Controlled local WSGI benchmark JSON)
+- Build Results (Backend model load, Vite dist, Android APK JSON)
 """
 
 from __future__ import annotations
@@ -24,18 +33,22 @@ NAVY_FILL = PatternFill("solid", fgColor="0B1528")
 SUBHEADER_FILL = PatternFill("solid", fgColor="13233F")
 HEADER_FILL = PatternFill("solid", fgColor="1E3A5F")
 ALT_ROW_FILL = PatternFill("solid", fgColor="F8FAFC")
+
 GREEN_FILL = PatternFill("solid", fgColor="DCFCE7")
 RED_FILL = PatternFill("solid", fgColor="FEE2E2")
 YELLOW_FILL = PatternFill("solid", fgColor="FEF9C3")
+GREY_FILL = PatternFill("solid", fgColor="E2E8F0")
 
-TITLE_FONT = Font(name="Calibri", size=15, bold=True, color="FFFFFF")
+TITLE_FONT = Font(name="Calibri", size=14, bold=True, color="FFFFFF")
 SUBTITLE_FONT = Font(name="Calibri", size=10, italic=True, color="CBD5E1")
-HEADER_FONT = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+HEADER_FONT = Font(name="Calibri", size=10, bold=True, color="FFFFFF")
 BODY_FONT = Font(name="Calibri", size=10, color="0F172A")
 BOLD_FONT = Font(name="Calibri", size=10, bold=True, color="0F172A")
+
 GREEN_FONT = Font(name="Calibri", size=10, bold=True, color="166534")
 RED_FONT = Font(name="Calibri", size=10, bold=True, color="991B1B")
 YELLOW_FONT = Font(name="Calibri", size=10, bold=True, color="854D0E")
+GREY_FONT = Font(name="Calibri", size=10, bold=True, color="334155")
 
 THIN_BORDER = Border(
     left=Side(style="thin", color="CBD5E1"),
@@ -44,103 +57,110 @@ THIN_BORDER = Border(
     bottom=Side(style="thin", color="CBD5E1"),
 )
 
-
-def _classify_backend_category(classname: str, name: str) -> str:
-    cls_l = classname.lower()
-    name_l = name.lower()
-    if "security" in cls_l or "token" in name_l or "cross_user" in name_l or "quota" in name_l:
-        return "Security & Authorization"
-    if "ml_parity" in cls_l:
-        return "ML Parity (7 Models)"
-    if "supabase" in cls_l:
-        return "Supabase Private Storage"
-    if "scientific" in cls_l:
-        return "Scientific Validation & Quotas"
-    return "API Contract"
+STANDARD_HEADERS = [
+    "Test Name",
+    "Test Suite",
+    "Actual Status",
+    "Execution Duration (s)",
+    "Expected Result",
+    "Actual Result",
+    "Failure Reason",
+    "Evidence / Report Reference",
+]
 
 
-def _infer_api_spec(name: str, classname: str) -> tuple[str, str, str]:
-    n = name.lower()
-    if "health" in n:
-        return ("/api/health", "GET", "200")
-    if "models_endpoint" in n:
-        return ("/api/models", "GET", "200")
-    if "reference" in n:
-        return ("/api/reference/datasets", "GET", "200 / 404")
-    if "compare" in n:
-        return ("/api/compare", "POST", "200")
-    if "predict" in n or "ml_parity" in classname.lower():
-        return ("/api/predict", "POST", "200")
-    if "validation" in n or "scientific_input" in n:
-        return ("/api/predict", "POST", "200 / 400")
-    if "upload" in n or "invalid_pdf" in n or "firestore_metadata" in n:
-        return ("/api/reports/upload", "POST", "201 / 400 / 413")
-    if "cross_user" in n:
-        return ("/api/reports/*", "GET/DELETE", "403 / 200")
-    if "missing_and_invalid" in n:
-        return ("/api/reports*", "GET/POST", "401")
-    if "storage_status" in n:
-        return ("/api/reports/storage-status", "GET", "200")
-    if "quota" in n:
-        return ("/api/access/quota", "GET/POST", "200 / 429 / 403")
-    if "rate_limit" in n:
-        return ("/api/*", "GET/POST", "429 + Retry-After")
-    if "admin" in n:
-        return ("/api/admin/status", "GET", "200 / 403")
-    return ("/api/*", "N/A", "200")
+def _make_record(
+    *,
+    name: str,
+    suite: str,
+    status: str,
+    duration_s: float = 0.0,
+    expected: str = "",
+    actual: str = "",
+    failure_reason: str = "",
+    reference: str = "",
+) -> dict[str, Any]:
+    norm = str(status or "NOT EXECUTED").upper()
+    if norm == "PASS":
+        norm = "PASSED"
+    elif norm == "FAIL":
+        norm = "FAILED"
+    elif norm not in {"PASSED", "FAILED", "ERROR", "SKIPPED", "NOT EXECUTED"}:
+        norm = "FAILED"
+    return {
+        "name": name,
+        "suite": suite,
+        "status": norm,
+        "duration_s": round(float(duration_s or 0.0), 4),
+        "expected": expected,
+        "actual": actual,
+        "failure_reason": failure_reason,
+        "reference": reference,
+    }
 
 
-def _security_risk_category(name: str) -> tuple[str, str]:
-    n = name.lower()
-    if "token" in n or "firebase_project_id" in n:
-        return ("Authentication & Token Integrity", "Reject missing/invalid Firebase ID tokens and empty project configuration.")
-    if "admin" in n or "cross_user" in n or "firestore_rules" in n:
-        return ("Authorization & Cross-User Isolation", "Enforce researcher isolation (403/404) and immutable ownerUid.")
-    if "size" in n or "invalid_pdf" in n:
-        return ("Input & File Upload Safety", "Enforce 1 MB JSON cap, 15 MB PDF limit, MIME type, and %PDF- signature.")
-    if "rate_limiting" in n:
-        return ("Abuse & DoS Protection", "Enforce HTTP 429 with Retry-After while exempting OPTIONS preflight.")
-    if "timeout" in n or "storage_status" in n:
-        return ("Storage Availability & Secret Protection", "Handle upstream failures safely without leaking secret keys.")
-    return ("Application Security", "Verify security invariant holds without credential leakage.")
+def _not_executed_row(name: str, suite: str, reason: str, reference: str) -> dict[str, Any]:
+    return _make_record(
+        name=name,
+        suite=suite,
+        status="NOT EXECUTED",
+        duration_s=0.0,
+        expected="Suite executed and reported real test assertions",
+        actual=reason,
+        failure_reason="",
+        reference=reference,
+    )
 
 
-def parse_junit_xml(path: Path | None, default_suite: str = "pytest") -> list[dict[str, Any]]:
+def parse_junit_xml(path: Path | None, suite_label: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Return (non_security_records, security_pytest_records)."""
     if not path or not path.exists():
-        return []
+        return [], []
     tree = ET.parse(path)
     root = tree.getroot()
-    cases: list[dict[str, Any]] = []
+    normal: list[dict[str, Any]] = []
+    security: list[dict[str, Any]] = []
+
     for tc in root.iter("testcase"):
         name = tc.attrib.get("name", "unknown")
-        classname = tc.attrib.get("classname", default_suite)
+        classname = tc.attrib.get("classname", suite_label)
         dur = float(tc.attrib.get("time", "0") or 0.0)
         failure_el = tc.find("failure")
         error_el = tc.find("error")
         skipped_el = tc.find("skipped")
         if failure_el is not None:
             status = "FAILED"
-            msg = (failure_el.attrib.get("message", "") or (failure_el.text or "")).strip()[:600]
+            msg = (failure_el.attrib.get("message", "") or (failure_el.text or "")).strip()[:500]
+            actual = f"Failed in {classname.split('.')[-1]}"
         elif error_el is not None:
             status = "ERROR"
-            msg = (error_el.attrib.get("message", "") or (error_el.text or "")).strip()[:600]
+            msg = (error_el.attrib.get("message", "") or (error_el.text or "")).strip()[:500]
+            actual = f"Error in {classname.split('.')[-1]}"
         elif skipped_el is not None:
             status = "SKIPPED"
             msg = (skipped_el.attrib.get("message", "") or "Skipped").strip()[:300]
+            actual = msg
         else:
             status = "PASSED"
             msg = ""
-        cases.append(
-            {
-                "name": name,
-                "classname": classname,
-                "module": classname.split(".")[-1],
-                "duration_s": round(dur, 4),
-                "status": status,
-                "message": msg,
-            }
+            actual = "Passed all assertions"
+
+        is_sec_pytest = "test_security" in classname.lower()
+        rec = _make_record(
+            name=name,
+            suite="Security Tests (Pytest)" if is_sec_pytest else suite_label,
+            status=status,
+            duration_s=dur,
+            expected=f"Assertion passes cleanly in {classname.split('.')[-1]}",
+            actual=actual,
+            failure_reason=msg if status in ("FAILED", "ERROR") else "",
+            reference=f"{path.name}::{classname}",
         )
-    return cases
+        if is_sec_pytest:
+            security.append(rec)
+        else:
+            normal.append(rec)
+    return normal, security
 
 
 def parse_vitest_json(path: Path | None) -> list[dict[str, Any]]:
@@ -161,45 +181,209 @@ def parse_vitest_json(path: Path | None) -> list[dict[str, Any]]:
             )
             dur_ms = float(assertion.get("duration") or 0.0)
             failures = assertion.get("failureMessages") or []
+            reason = str(failures[0])[:500] if failures else ""
             rows.append(
-                {
-                    "feature": suite_name,
-                    "title": assertion.get("title", "unknown"),
-                    "ancestors": " > ".join(assertion.get("ancestorTitles") or []),
-                    "expected": "Assertion passes without errors",
-                    "actual": failures[0][:400] if failures else ("Passed" if status == "PASSED" else status),
-                    "status": status,
-                    "duration_s": round(dur_ms / 1000.0, 4),
-                }
+                _make_record(
+                    name=str(assertion.get("title", "unknown")),
+                    suite=f"Vitest ({suite_name})",
+                    status=status,
+                    duration_s=dur_ms / 1000.0,
+                    expected="React component/logic assertion passes",
+                    actual=reason[:200] if reason else ("Passed" if status == "PASSED" else status),
+                    failure_reason=reason,
+                    reference=f"{path.name}::{suite_name}",
+                )
             )
     return rows
 
 
-def parse_e2e_json(path: Path | None) -> list[dict[str, Any]]:
+def parse_appium_json(path: Path | None) -> list[dict[str, Any]]:
     if not path or not path.exists():
-        return []
+        return [
+            _not_executed_row(
+                "Appium Native Android UI Suite",
+                "Appium Tests",
+                "NOT EXECUTED — appium-test-report.json not supplied (no Appium server/device attached).",
+                "appium-test-report.json",
+            )
+        ]
     data = json.loads(path.read_text(encoding="utf-8"))
     rows: list[dict[str, Any]] = []
-    for case in data.get("cases", []):
-        status = "PASSED" if str(case.get("status", "")).lower() == "passed" else "FAILED"
+    for c in data.get("cases", []):
         rows.append(
-            {
-                "feature": "Playwright Browser E2E",
-                "title": case.get("name", "E2E Case"),
-                "ancestors": "Chromium Headless E2E",
-                "expected": "Browser route, interaction, and backend integration succeed",
-                "actual": str(case.get("detail", ""))[:400],
-                "status": status,
-                "duration_s": round(float(case.get("duration_s", 0.0) or 0.0), 4),
-            }
+            _make_record(
+                name=str(c.get("test_name") or c.get("name") or "Appium Case"),
+                suite="Appium Native Android UI",
+                status=str(c.get("status", "NOT EXECUTED")),
+                duration_s=float(c.get("duration_s", 0.0) or 0.0),
+                expected=str(c.get("expected", "")),
+                actual=str(c.get("actual", "")),
+                failure_reason=str(c.get("failure_reason", "")),
+                reference=path.name,
+            )
+        )
+    if not rows:
+        rows.append(
+            _not_executed_row(
+                "Appium Native Android UI Suite",
+                "Appium Tests",
+                str(data.get("reason") or "Appium suite returned zero test records."),
+                path.name,
+            )
         )
     return rows
 
 
-def parse_load_json(path: Path | None) -> dict[str, Any]:
+def parse_e2e_and_selenium(e2e_path: Path | None) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    if e2e_path and e2e_path.exists():
+        data = json.loads(e2e_path.read_text(encoding="utf-8"))
+        for c in data.get("cases", []):
+            raw_status = str(c.get("status", "failed")).lower()
+            status = "PASSED" if raw_status == "passed" else "FAILED"
+            detail = str(c.get("detail", ""))
+            rows.append(
+                _make_record(
+                    name=str(c.get("name", "Playwright Case")),
+                    suite="Playwright Chromium E2E (Selenium Alternative)",
+                    status=status,
+                    duration_s=float(c.get("duration_s", 0.0) or 0.0),
+                    expected="Built React frontend + Flask API user flow completes without console errors",
+                    actual=detail[:350],
+                    failure_reason=detail[:500] if status == "FAILED" else "",
+                    reference=e2e_path.name,
+                )
+            )
+    rows.append(
+        _make_record(
+            name="Selenium WebDriver Browser Suite",
+            suite="Selenium WebDriver",
+            status="NOT EXECUTED",
+            duration_s=0.0,
+            expected="Selenium WebDriver browser automation execution",
+            actual="NOT EXECUTED — Browser E2E executed with Playwright Chromium engine instead; Selenium WebDriver Grid not configured.",
+            failure_reason="",
+            reference="tests/e2e/test_browser_e2e.py",
+        )
+    )
+    return rows
+
+
+def parse_security_policy_json(path: Path | None, security_pytests: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    rows = list(security_pytests)
+    if path and path.exists():
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for c in data.get("checks", []):
+            rows.append(
+                _make_record(
+                    name=str(c.get("check_name", "Security Policy Check")),
+                    suite="Security Policy Audit",
+                    status=str(c.get("status", "FAILED")),
+                    duration_s=float(c.get("duration_s", 0.0) or 0.0),
+                    expected=str(c.get("expected", "")),
+                    actual=str(c.get("actual", "")),
+                    failure_reason=str(c.get("failure_reason", "")),
+                    reference=path.name,
+                )
+            )
+    return rows
+
+
+def parse_sast_json(path: Path | None) -> list[dict[str, Any]]:
     if not path or not path.exists():
-        return {"executed": False}
-    return json.loads(path.read_text(encoding="utf-8"))
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    rows: list[dict[str, Any]] = []
+    for c in data.get("checks", []):
+        rows.append(
+            _make_record(
+                name=str(c.get("check_name", "SAST Check")),
+                suite=f"SAST ({c.get('tool', 'scanner')})",
+                status=str(c.get("status", "NOT EXECUTED")),
+                duration_s=float(c.get("duration_s", 0.0) or 0.0),
+                expected=str(c.get("expected", "")),
+                actual=str(c.get("actual", "")),
+                failure_reason=str(c.get("failure_reason", "")),
+                reference=path.name,
+            )
+        )
+    return rows
+
+
+def parse_dast_json(path: Path | None) -> list[dict[str, Any]]:
+    if not path or not path.exists():
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    rows: list[dict[str, Any]] = []
+    for p in data.get("probes", []):
+        rows.append(
+            _make_record(
+                name=str(p.get("name", "DAST Probe")),
+                suite=f"DAST ({p.get('risk', 'API')})",
+                status=str(p.get("status", "FAILED")),
+                duration_s=float(p.get("duration_s", 0.0) or 0.0),
+                expected=str(p.get("expected", "")),
+                actual=str(p.get("actual", "")),
+                failure_reason=str(p.get("failure_reason", "")),
+                reference=path.name,
+            )
+        )
+    return rows
+
+
+def parse_build_json(path: Path | None) -> list[dict[str, Any]]:
+    if not path or not path.exists():
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    rows: list[dict[str, Any]] = []
+    for b in data.get("builds", []):
+        rows.append(
+            _make_record(
+                name=str(b.get("name", "Build Target")),
+                suite="Build & Artifact Verification",
+                status=str(b.get("status", "NOT EXECUTED")),
+                duration_s=float(b.get("duration_s", 0.0) or 0.0),
+                expected=str(b.get("expected", "")),
+                actual=str(b.get("actual", "")),
+                failure_reason=str(b.get("failure_reason", "")),
+                reference=str(b.get("reference", path.name)),
+            )
+        )
+    return rows
+
+
+def parse_load_json(path: Path | None) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    if not path or not path.exists():
+        raw: dict[str, Any] = {"executed": False}
+        rec = _not_executed_row(
+            "Controlled Local Load Benchmark",
+            "Load Test",
+            "Load benchmark artifact was not generated in this run.",
+            "load-test-results.json",
+        )
+        return raw, [rec]
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if not raw.get("executed"):
+        return raw, [_not_executed_row("Controlled Local Load Benchmark", "Load Test", "Load test skipped.", path.name)]
+    fail_cnt = int(raw.get("failure_count", 0) or 0)
+    ok_cnt = int(raw.get("success_count", 0) or 0)
+    total = int(raw.get("request_count", 0) or 0)
+    status = "PASSED" if (total > 0 and fail_cnt == 0) else "FAILED"
+    rec = _make_record(
+        name=f"Local WSGI Concurrency Load Benchmark (c={raw.get('concurrency', 1)})",
+        suite="Load Test",
+        status=status,
+        duration_s=float(raw.get("wall_seconds", 0.0) or 0.0),
+        expected=f"{total} requests with 0 failures",
+        actual=(
+            f"{ok_cnt}/{total} ok | Avg={raw.get('avg_response_ms')} ms | Median={raw.get('median_response_ms')} ms | "
+            f"P95={raw.get('p95_response_ms')} ms | P99={raw.get('p99_response_ms')} ms | "
+            f"RPS={raw.get('throughput_rps')} | Error={raw.get('error_rate_percent')}%"
+        ),
+        failure_reason="" if status == "PASSED" else f"{fail_cnt} requests failed ({raw.get('error_rate_percent')}%)",
+        reference=path.name,
+    )
+    return raw, [rec]
 
 
 def _style_banner(ws, title: str, subtitle: str, col_count: int) -> None:
@@ -230,31 +414,23 @@ def _write_table_headers(ws, row_idx: int, headers: list[str]) -> None:
 def _apply_status_cf(ws, col_letter: str, start_row: int, end_row: int) -> None:
     if end_row < start_row:
         return
-    cell_range = f"{col_letter}{start_row}:{col_letter}{end_row}"
-    ws.conditional_formatting.add(
-        cell_range, CellIsRule(operator="equal", formula=['"PASSED"'], fill=GREEN_FILL, font=GREEN_FONT)
-    )
-    ws.conditional_formatting.add(
-        cell_range, CellIsRule(operator="equal", formula=['"PASS"'], fill=GREEN_FILL, font=GREEN_FONT)
-    )
-    ws.conditional_formatting.add(
-        cell_range, CellIsRule(operator="equal", formula=['"FAILED"'], fill=RED_FILL, font=RED_FONT)
-    )
-    ws.conditional_formatting.add(
-        cell_range, CellIsRule(operator="equal", formula=['"FAIL"'], fill=RED_FILL, font=RED_FONT)
-    )
-    ws.conditional_formatting.add(
-        cell_range, CellIsRule(operator="equal", formula=['"ERROR"'], fill=RED_FILL, font=RED_FONT)
-    )
-    ws.conditional_formatting.add(
-        cell_range, CellIsRule(operator="equal", formula=['"SKIPPED"'], fill=YELLOW_FILL, font=YELLOW_FONT)
-    )
-    ws.conditional_formatting.add(
-        cell_range, CellIsRule(operator="equal", formula=['"NOT EXECUTED"'], fill=YELLOW_FILL, font=YELLOW_FONT)
-    )
+    rng = f"{col_letter}{start_row}:{col_letter}{end_row}"
+    rules = [
+        ("PASSED", GREEN_FILL, GREEN_FONT),
+        ("SUCCESS", GREEN_FILL, GREEN_FONT),
+        ("FAILED", RED_FILL, RED_FONT),
+        ("FAILURE", RED_FILL, RED_FONT),
+        ("ERROR", RED_FILL, RED_FONT),
+        ("SKIPPED", YELLOW_FILL, YELLOW_FONT),
+        ("NOT EXECUTED", GREY_FILL, GREY_FONT),
+    ]
+    for label, fill, font in rules:
+        ws.conditional_formatting.add(
+            rng, CellIsRule(operator="equal", formula=[f'"{label}"'], fill=fill, font=font)
+        )
 
 
-def _style_data_cell(cell, row_offset: int, align: str = "left", num_format: str | None = None) -> None:
+def _style_cell(cell, row_offset: int, align: str = "left", num_format: str | None = None) -> None:
     cell.font = BODY_FONT
     if row_offset % 2 == 1:
         cell.fill = ALT_ROW_FILL
@@ -263,19 +439,22 @@ def _style_data_cell(cell, row_offset: int, align: str = "left", num_format: str
     if num_format:
         cell.number_format = num_format
 
-    val = str(cell.value or "")
-    if val in ("PASSED", "PASS"):
+    val = str(cell.value or "").upper()
+    if val in ("PASSED", "SUCCESS"):
         cell.fill = GREEN_FILL
         cell.font = GREEN_FONT
-    elif val in ("FAILED", "FAIL", "ERROR"):
+    elif val in ("FAILED", "FAILURE", "ERROR"):
         cell.fill = RED_FILL
         cell.font = RED_FONT
-    elif val in ("SKIPPED", "NOT EXECUTED"):
+    elif val == "SKIPPED":
         cell.fill = YELLOW_FILL
         cell.font = YELLOW_FONT
+    elif val == "NOT EXECUTED":
+        cell.fill = GREY_FILL
+        cell.font = GREY_FONT
 
 
-def _autosize_columns(ws, min_width: int = 12, max_width: int = 55) -> None:
+def _autosize_columns(ws, min_width: int = 12, max_width: int = 48) -> None:
     for col in ws.columns:
         col_idx = col[0].column
         letter = get_column_letter(col_idx)
@@ -292,12 +471,57 @@ def _autosize_columns(ws, min_width: int = 12, max_width: int = 55) -> None:
         ws.column_dimensions[letter].width = max(min_width, min(max_width, max_len + 4))
 
 
+def _write_standard_sheet(
+    wb: Workbook,
+    sheet_title: str,
+    banner_title: str,
+    banner_sub: str,
+    records: list[dict[str, Any]],
+    empty_note: str,
+) -> int:
+    ws = wb.create_sheet(sheet_title)
+    _style_banner(ws, banner_title, banner_sub, len(STANDARD_HEADERS))
+    _write_table_headers(ws, 4, STANDARD_HEADERS)
+
+    effective_rows = records if records else [_not_executed_row(sheet_title, sheet_title, empty_note, "N/A")]
+    for i, rec in enumerate(effective_rows):
+        r = 5 + i
+        vals = [
+            rec["name"],
+            rec["suite"],
+            rec["status"],
+            rec["duration_s"],
+            rec["expected"],
+            rec["actual"],
+            rec["failure_reason"],
+            rec["reference"],
+        ]
+        for col_i, val in enumerate(vals, 1):
+            cell = ws.cell(row=r, column=col_i, value=val)
+            align = "center" if col_i in (3, 4) else "left"
+            fmt = "0.0000" if col_i == 4 else None
+            _style_cell(cell, i, align=align, num_format=fmt)
+
+    end_row = 5 + len(effective_rows) - 1
+    ws.freeze_panes = "A5"
+    ws.auto_filter.ref = f"A4:H{end_row}"
+    _apply_status_cf(ws, "C", 5, end_row)
+    return end_row
+
+
 def generate_reports(
+    *,
     pytest_xml: Path | None,
     vitest_json: Path | None,
     android_xmls: list[Path],
-    load_json: Path | None,
+    appium_json: Path | None,
     e2e_json: Path | None,
+    security_json: Path | None,
+    sast_json: Path | None,
+    dast_json: Path | None,
+    load_json: Path | None,
+    build_json: Path | None,
+    job_statuses: dict[str, str],
     repository: str,
     branch: str,
     commit_sha: str,
@@ -306,406 +530,368 @@ def generate_reports(
 ) -> dict[str, Any]:
     run_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
-    backend_cases = parse_junit_xml(pytest_xml, default_suite="pytest")
-    vitest_cases = parse_vitest_json(vitest_json)
-    e2e_cases = parse_e2e_json(e2e_json)
-    frontend_cases = vitest_cases + e2e_cases
-
+    backend_cases, security_pytests = parse_junit_xml(pytest_xml, suite_label="Backend Pytest")
+    frontend_cases = parse_vitest_json(vitest_json)
     android_cases: list[dict[str, Any]] = []
     for ax in android_xmls:
-        android_cases.extend(parse_junit_xml(ax, default_suite="android"))
+        cases, _ = parse_junit_xml(ax, suite_label="Android Gradle Unit")
+        android_cases.extend(cases)
 
-    load_data = parse_load_json(load_json)
+    appium_cases = parse_appium_json(appium_json)
+    selenium_cases = parse_e2e_and_selenium(e2e_json)
+    security_cases = parse_security_policy_json(security_json, security_pytests)
+    sast_cases = parse_sast_json(sast_json)
+    dast_cases = parse_dast_json(dast_json)
+    load_raw, load_cases = parse_load_json(load_json)
+    build_cases = parse_build_json(build_json)
 
-    security_cases: list[dict[str, Any]] = []
-    api_cases: list[dict[str, Any]] = []
-    for c in backend_cases:
-        cls_l = c["classname"].lower()
-        if "test_security" in cls_l or "test_supabase" in cls_l:
-            risk, expected = _security_risk_category(c["name"])
-            security_cases.append(
-                {
-                    "test": c["name"],
-                    "risk": risk,
-                    "expected": expected,
-                    "actual": c["message"] or ("Verified: security assertion passed" if c["status"] == "PASSED" else c["status"]),
-                    "status": c["status"],
-                    "notes": f"Module: {c['module']} (no credentials logged)",
-                    "duration_s": c["duration_s"],
-                }
-            )
-        if any(tag in cls_l for tag in ("test_api", "test_ml_parity", "test_scientific", "test_supabase", "test_security")):
-            ep, method, expected_status = _infer_api_spec(c["name"], c["classname"])
-            api_cases.append(
-                {
-                    "endpoint": ep,
-                    "method": method,
-                    "test_case": c["name"],
-                    "expected_status": expected_status,
-                    "actual_status": expected_status if c["status"] == "PASSED" else "FAILED",
-                    "result": c["status"],
-                    "duration_s": c["duration_s"],
-                }
-            )
-
-    # Also record security check verified by frontend Vitest auth/route suites
-    for fc in frontend_cases:
-        if any(k in fc["title"].lower() for k in ("403", "protected route", "auth", "secret")):
-            security_cases.append(
-                {
-                    "test": fc["title"],
-                    "risk": "Client Access Control & Secret Safety",
-                    "expected": fc["expected"],
-                    "actual": fc["actual"],
-                    "status": fc["status"],
-                    "notes": f"Suite: {fc['feature']}",
-                    "duration_s": fc["duration_s"],
-                }
-            )
-
-    def _tally(items: list[dict[str, Any]], key: str = "status") -> dict[str, int]:
-        total = len(items)
-        passed = sum(1 for x in items if x.get(key) in ("PASSED", "PASS"))
-        failed = sum(1 for x in items if x.get(key) in ("FAILED", "FAIL"))
-        errors = sum(1 for x in items if x.get(key) == "ERROR")
-        skipped = sum(1 for x in items if x.get(key) == "SKIPPED")
-        return {"total": total, "passed": passed, "failed": failed, "errors": errors, "skipped": skipped}
-
-    t_backend = _tally(backend_cases)
-    t_frontend = _tally(frontend_cases)
-    t_android = _tally(android_cases)
-    t_security = _tally(security_cases)
-    t_api = _tally(api_cases, key="result")
-
-    # Core executed totals sum the independent executed suites (Backend Pytest + Frontend Vitest/E2E + Android Gradle)
-    core_total = t_backend["total"] + t_frontend["total"] + t_android["total"]
-    core_passed = t_backend["passed"] + t_frontend["passed"] + t_android["passed"]
-    core_failed = t_backend["failed"] + t_frontend["failed"] + t_android["failed"]
-    core_errors = t_backend["errors"] + t_frontend["errors"] + t_android["errors"]
-    core_skipped = t_backend["skipped"] + t_frontend["skipped"] + t_android["skipped"]
-    pass_pct = round((core_passed / core_total) * 100.0, 2) if core_total > 0 else 0.0
-    load_failed = int(load_data.get("failure_count", 0) or 0) if load_data.get("executed") else 0
-    overall_status = "PASSED" if (core_total > 0 and core_failed == 0 and core_errors == 0 and load_failed == 0) else "FAILED"
-
-    failed_rows: list[dict[str, Any]] = []
-    for suite_label, src, k in (
-        ("Backend Tests", backend_cases, "status"),
-        ("Frontend / E2E Tests", frontend_cases, "status"),
-        ("Android Tests", android_cases, "status"),
-    ):
-        for item in src:
-            if item.get(k) in ("FAILED", "FAIL", "ERROR"):
-                failed_rows.append(
-                    {
-                        "suite": suite_label,
-                        "name": item.get("name") or item.get("title"),
-                        "category": item.get("classname") or item.get("feature"),
-                        "status": item.get(k),
-                        "duration_s": item.get("duration_s", 0.0),
-                        "details": item.get("message") or item.get("actual") or "Test failed",
-                    }
+    # Inject honest NOT EXECUTED or FAILED record when a required upstream CI job crashed with 0 outputs
+    def _ensure_suite_presence(cases: list[dict[str, Any]], label: str, job_key: str) -> list[dict[str, Any]]:
+        if cases:
+            return cases
+        st = str(job_statuses.get(job_key, "not_reported")).lower()
+        if st in ("failure", "cancelled", "timed_out"):
+            return [
+                _make_record(
+                    name=f"{label} CI Job Execution",
+                    suite=label,
+                    status="FAILED",
+                    duration_s=0.0,
+                    expected=f"CI job '{job_key}' completes and produces test artifacts",
+                    actual=f"CI job '{job_key}' exited with status={st} before publishing results",
+                    failure_reason=f"Upstream CI job '{job_key}' failed ({st})",
+                    reference=f"github-run:{run_id}/{job_key}",
                 )
+            ]
+        return [
+            _not_executed_row(
+                f"{label} Suite",
+                label,
+                f"No report artifact provided for '{label}' (job status: {st}).",
+                f"{job_key}-artifact",
+            )
+        ]
 
-    # Build Excel Workbook with all 8 required sheets
+    backend_cases = _ensure_suite_presence(backend_cases, "Backend Tests", "backend")
+    frontend_cases = _ensure_suite_presence(frontend_cases, "Frontend Tests", "frontend")
+    android_cases = _ensure_suite_presence(android_cases, "Android Tests", "android")
+    security_cases = _ensure_suite_presence(security_cases, "Security Tests", "security")
+    sast_cases = _ensure_suite_presence(sast_cases, "SAST Results", "sast")
+    dast_cases = _ensure_suite_presence(dast_cases, "DAST Results", "dast")
+    build_cases = _ensure_suite_presence(build_cases, "Build Results", "build")
+
+    all_sheets_data: list[tuple[str, str, list[dict[str, Any]]]] = [
+        ("Backend Tests", "backend", backend_cases),
+        ("Frontend Tests", "frontend", frontend_cases),
+        ("Android Tests", "android", android_cases),
+        ("Appium Tests", "appium", appium_cases),
+        ("Selenium Tests", "e2e", selenium_cases),
+        ("Security Tests", "security", security_cases),
+        ("SAST Results", "sast", sast_cases),
+        ("DAST Results", "dast", dast_cases),
+        ("Load Test Results", "load", load_cases),
+        ("Build Results", "build", build_cases),
+    ]
+
+    def _tally(rows: list[dict[str, Any]]) -> dict[str, int]:
+        return {
+            "total": len(rows),
+            "passed": sum(1 for r in rows if r["status"] == "PASSED"),
+            "failed": sum(1 for r in rows if r["status"] in ("FAILED", "ERROR")),
+            "skipped": sum(1 for r in rows if r["status"] == "SKIPPED"),
+            "not_executed": sum(1 for r in rows if r["status"] == "NOT EXECUTED"),
+        }
+
+    suite_tallies = {title: _tally(rows) for title, _, rows in all_sheets_data}
+
+    all_records = [r for _, _, rows in all_sheets_data for r in rows]
+    failed_records = [r for r in all_records if r["status"] in ("FAILED", "ERROR")]
+    skipped_records = [r for r in all_records if r["status"] == "SKIPPED"]
+
+    tot_all = len(all_records)
+    tot_passed = sum(1 for r in all_records if r["status"] == "PASSED")
+    tot_failed = len(failed_records)
+    tot_skipped = len(skipped_records)
+    tot_not_exec = sum(1 for r in all_records if r["status"] == "NOT EXECUTED")
+    executed_denom = tot_passed + tot_failed + tot_skipped
+    pass_pct = round((tot_passed / executed_denom) * 100.0, 2) if executed_denom > 0 else 0.0
+
+    # Truthful workflow status gate
+    bad_ci_jobs = {k: v for k, v in job_statuses.items() if str(v).lower() in ("failure", "cancelled", "timed_out")}
+    load_failed = int(load_raw.get("failure_count", 0) or 0) if load_raw.get("executed") else 0
+    overall_status = (
+        "PASSED"
+        if (tot_passed > 0 and tot_failed == 0 and load_failed == 0 and not bad_ci_jobs)
+        else "FAILED"
+    )
+
     wb = Workbook()
     ws_exec = wb.active
     ws_exec.title = "Executive Summary"
 
+    # Write individual detail sheets first so end_rows are known for exact Executive Summary COUNTIF formulas
+    sheet_end_rows: dict[str, int] = {}
+    sheet_specs = [
+        ("Backend Tests", "PolyDrug AI — Backend Pytest Suite (API, 7 Models ML Parity, Quotas, Storage)", f"Source: {pytest_xml.name if pytest_xml else 'N/A'} | Run: {run_utc}", backend_cases),
+        ("Frontend Tests", "PolyDrug AI — React Vitest Unit & Component Suite", f"Source: {vitest_json.name if vitest_json else 'N/A'} | Run: {run_utc}", frontend_cases),
+        ("Android Tests", "PolyDrug AI — Native Kotlin Android Gradle Unit Tests", f"Variant: debugUnitTest | Run: {run_utc}", android_cases),
+        ("Appium Tests", "PolyDrug AI — Native Android Appium UI Automation Suite", "Marked NOT EXECUTED cleanly when emulator/Appium device server is absent", appium_cases),
+        ("Selenium Tests", "PolyDrug AI — Browser E2E Automation (Playwright Chromium + Selenium Status)", "Playwright Chromium runs functional browser E2E; Selenium WebDriver Grid tracked honestly", selenium_cases),
+        ("Security Tests", "PolyDrug AI — Security Policy, RBAC, Firestore Rules & Isolation Suite", "Firestore rules AST, Supabase ACL isolation & Pytest security assertions", security_cases),
+        ("SAST Results", "PolyDrug AI — Static Application Security Testing (Bandit, Audits, XSS & Hygiene)", "Static source, dependency CVEs, Git index & production bundle scans", sast_cases),
+        ("DAST Results", "PolyDrug AI — Dynamic Local API Security Probes (Isolated Flask WSGI)", "10 active HTTP attack probes (never executed against production hosting)", dast_cases),
+    ]
+    for title, b_title, b_sub, rows in sheet_specs:
+        sheet_end_rows[title] = _write_standard_sheet(wb, title, b_title, b_sub, rows, f"No records for {title}")
+
+    # Sheet 10 — Load Test Results (rich latency/throughput + status column H for COUNTIF)
+    ws_load = wb.create_sheet("Load Test Results")
     _style_banner(
-        ws_exec,
-        "PolyDrug AI — Automated Quality & Verification Executive Summary",
-        "Intelligent Polymer-Drug Conjugate Analytics & Controlled Drug Release Prediction System",
-        6,
+        ws_load,
+        "PolyDrug AI — Controlled Local Load & Latency Benchmark",
+        "Isolated local WSGI concurrency benchmark (never targets live Render/Netlify)",
+        10,
     )
-
-    meta_rows = [
-        ("Project Name", "PolyDrug AI"),
-        ("Repository", repository),
-        ("Branch", branch),
-        ("Commit SHA", commit_sha),
-        ("Workflow Run ID", run_id),
-        ("Run Date (UTC)", run_utc),
-        ("Overall Status", overall_status),
-    ]
-    _write_table_headers(ws_exec, 4, ["Metadata Field", "Value", "Suite Summary Metric", "Value (Formula)", "Notes", ""])
-    ws_exec.merge_cells("E4:F4")
-
-    summary_formula_rows = [
-        ("Total Tests (Core Executed)", "=SUM(B16:B18)", "Backend + Frontend/E2E + Android"),
-        ("Passed", "=SUM(C16:C18)", "Verified passing assertions"),
-        ("Failed", "=SUM(D16:D18)", "Must be 0 for release"),
-        ("Skipped", "=SUM(E16:E18)", "Skipped / pending checks"),
-        ("Error Count", "=SUM(F16:F18)", "Suite runtime/setup errors"),
-        ("Pass Percentage", "=IF(D5>0,D6/D5,0)", "Computed from executed totals"),
-        ("Load Benchmark Status", "PASSED" if (load_data.get("executed") and load_failed == 0) else ("FAILED" if load_failed else "NOT EXECUTED"), "Local WSGI concurrency benchmark"),
-    ]
-
-    for idx in range(7):
-        r = 5 + idx
-        m_label, m_val = meta_rows[idx]
-        s_label, s_val, s_note = summary_formula_rows[idx]
-        c_ml = ws_exec.cell(row=r, column=1, value=m_label)
-        c_mv = ws_exec.cell(row=r, column=2, value=m_val)
-        c_sl = ws_exec.cell(row=r, column=3, value=s_label)
-        c_sv = ws_exec.cell(row=r, column=4, value=s_val)
-        ws_exec.merge_cells(start_row=r, start_column=5, end_row=r, end_column=6)
-        c_sn = ws_exec.cell(row=r, column=5, value=s_note)
-        _style_data_cell(c_ml, idx, "left")
-        c_ml.font = BOLD_FONT
-        _style_data_cell(c_mv, idx, "left")
-        _style_data_cell(c_sl, idx, "left")
-        c_sl.font = BOLD_FONT
-        _style_data_cell(c_sv, idx, "center", "0.0%" if "Percentage" in s_label else ("0" if str(s_val).startswith("=") else None))
-        _style_data_cell(c_sn, idx, "left")
-        ws_exec.cell(row=r, column=6).border = THIN_BORDER
-
-    ws_exec.merge_cells("A14:F14")
-    c_bd = ws_exec.cell(row=14, column=1, value="Suite Breakdown (Formulas Linked to Individual Sheets)")
-    c_bd.font = BOLD_FONT
-    c_bd.alignment = Alignment(horizontal="left", vertical="center")
-    _write_table_headers(ws_exec, 15, ["Suite", "Total", "Passed", "Failed", "Skipped", "Errors"])
-
-    def _end_row(rows: list[Any], start: int = 5) -> int:
-        return start + max(len(rows), 1) - 1
-
-    b_end = _end_row(backend_cases)
-    f_end = _end_row(frontend_cases)
-    a_end = _end_row(android_cases)
-    s_end = _end_row(security_cases)
-    api_end = _end_row(api_cases)
-
-    breakdown_specs = [
-        ("Backend Tests", "Backend Tests", "D", backend_cases, b_end),
-        ("Frontend & E2E Tests", "Frontend Tests", "E", frontend_cases, f_end),
-        ("Android Unit Tests", "Android Tests", "D", android_cases, a_end),
-        ("Security Views (Subset)", "Security Tests", "E", security_cases, s_end),
-        ("API Endpoint Checks (Subset)", "API Tests", "F", api_cases, api_end),
-    ]
-    for idx, (label, sheet_ref, status_col, rows_list, end_r) in enumerate(breakdown_specs):
-        r = 16 + idx
-        if rows_list:
-            rng = f"'{sheet_ref}'!{status_col}5:{status_col}{end_r}"
-            f_passed = f'=COUNTIF({rng},"PASSED")'
-            f_failed = f'=COUNTIF({rng},"FAILED")'
-            f_skipped = f'=COUNTIF({rng},"SKIPPED")'
-            f_errors = f'=COUNTIF({rng},"ERROR")'
-            f_total = f"=SUM(C{r}:F{r})"
-        else:
-            f_total = f_passed = f_failed = f_skipped = f_errors = 0
-        vals = [label, f_total, f_passed, f_failed, f_skipped, f_errors]
-        for col_i, val in enumerate(vals, 1):
-            cell = ws_exec.cell(row=r, column=col_i, value=val)
-            _style_data_cell(cell, idx, "left" if col_i == 1 else "center", "0" if col_i > 1 else None)
-            if col_i == 1:
-                cell.font = BOLD_FONT
-
-    _apply_status_cf(ws_exec, "B", 11, 11)
-    _apply_status_cf(ws_exec, "D", 11, 11)
-
-    # Charts on Executive Summary
-    bar = BarChart()
-    bar.title = "Core Executed Suites — Passed vs Failed"
-    bar.y_axis.title = "Test Count"
-    data_ref = Reference(ws_exec, min_col=3, min_row=15, max_col=4, max_row=18)
-    cats_ref = Reference(ws_exec, min_col=1, min_row=16, max_row=18)
-    bar.add_data(data_ref, titles_from_data=True)
-    bar.set_categories(cats_ref)
-    bar.width = 14
-    bar.height = 8
-    ws_exec.add_chart(bar, "A22")
-
-    pie = PieChart()
-    pie.title = "Overall Test Outcome Share"
-    pie_labels = Reference(ws_exec, min_col=3, min_row=6, max_row=8)
-    pie_data = Reference(ws_exec, min_col=4, min_row=6, max_row=8)
-    pie.add_data(pie_data, titles_from_data=False)
-    pie.set_categories(pie_labels)
-    pie.width = 12
-    pie.height = 8
-    ws_exec.add_chart(pie, "E22")
-
-    # Sheet 2 — Backend Tests
-    ws_be = wb.create_sheet("Backend Tests")
-    _style_banner(ws_be, "PolyDrug AI — Backend Pytest Suite", f"Source: {pytest_xml.name if pytest_xml else 'N/A'} | Run: {run_utc}", 6)
-    _write_table_headers(ws_be, 4, ["Test Name", "Test Module", "Category", "Status", "Duration (s)", "Failure Message"])
-    if backend_cases:
-        for i, c in enumerate(backend_cases):
-            r = 5 + i
-            vals = [c["name"], c["module"], _classify_backend_category(c["classname"], c["name"]), c["status"], c["duration_s"], c["message"]]
-            for col_i, val in enumerate(vals, 1):
-                cell = ws_be.cell(row=r, column=col_i, value=val)
-                _style_data_cell(cell, i, "center" if col_i in (4, 5) else "left", "0.0000" if col_i == 5 else None)
-    else:
-        ws_be.cell(row=5, column=1, value="No backend pytest XML report provided").font = YELLOW_FONT
-    ws_be.freeze_panes = "A5"
-    ws_be.auto_filter.ref = f"A4:F{_end_row(backend_cases)}"
-    _apply_status_cf(ws_be, "D", 5, _end_row(backend_cases))
-
-    # Sheet 3 — Frontend Tests
-    ws_fe = wb.create_sheet("Frontend Tests")
-    _style_banner(ws_fe, "PolyDrug AI — React Vitest & Browser E2E Tests", f"Sources: Vitest + Playwright | Run: {run_utc}", 6)
-    _write_table_headers(ws_fe, 4, ["Component or Feature", "Test Case", "Expected Result", "Actual Result", "Status", "Duration (s)"])
-    if frontend_cases:
-        for i, c in enumerate(frontend_cases):
-            r = 5 + i
-            vals = [c["feature"], c["title"], c["expected"], c["actual"], c["status"], c["duration_s"]]
-            for col_i, val in enumerate(vals, 1):
-                cell = ws_fe.cell(row=r, column=col_i, value=val)
-                _style_data_cell(cell, i, "center" if col_i in (5, 6) else "left", "0.0000" if col_i == 6 else None)
-    else:
-        ws_fe.cell(row=5, column=1, value="No frontend test report provided").font = YELLOW_FONT
-    ws_fe.freeze_panes = "A5"
-    ws_fe.auto_filter.ref = f"A4:F{_end_row(frontend_cases)}"
-    _apply_status_cf(ws_fe, "E", 5, _end_row(frontend_cases))
-
-    # Sheet 4 — Android Tests
-    ws_an = wb.create_sheet("Android Tests")
-    _style_banner(ws_an, "PolyDrug AI — Native Android Unit Tests", f"Gradle testDebugUnitTest | Run: {run_utc}", 6)
-    _write_table_headers(ws_an, 4, ["Test Class", "Test Method", "Build Variant", "Status", "Duration (s)", "Failure Details"])
-    if android_cases:
-        for i, c in enumerate(android_cases):
-            r = 5 + i
-            vals = [c["module"], c["name"], "debugUnitTest", c["status"], c["duration_s"], c["message"]]
-            for col_i, val in enumerate(vals, 1):
-                cell = ws_an.cell(row=r, column=col_i, value=val)
-                _style_data_cell(cell, i, "center" if col_i in (3, 4, 5) else "left", "0.0000" if col_i == 5 else None)
-    else:
-        ws_an.cell(row=5, column=1, value="No Android JUnit XML report provided").font = YELLOW_FONT
-    ws_an.freeze_panes = "A5"
-    ws_an.auto_filter.ref = f"A4:F{_end_row(android_cases)}"
-    _apply_status_cf(ws_an, "D", 5, _end_row(android_cases))
-
-    # Sheet 5 — Security Tests
-    ws_sec = wb.create_sheet("Security Tests")
-    _style_banner(ws_sec, "PolyDrug AI — Automated Security & Isolation Checks", "Secret-safe verification summary (no credentials logged)", 6)
-    _write_table_headers(ws_sec, 4, ["Security Test", "Risk Category", "Expected Behavior", "Actual Result", "Status", "Notes"])
-    if security_cases:
-        for i, c in enumerate(security_cases):
-            r = 5 + i
-            vals = [c["test"], c["risk"], c["expected"], c["actual"], c["status"], c["notes"]]
-            for col_i, val in enumerate(vals, 1):
-                cell = ws_sec.cell(row=r, column=col_i, value=val)
-                _style_data_cell(cell, i, "center" if col_i == 5 else "left")
-    ws_sec.freeze_panes = "A5"
-    ws_sec.auto_filter.ref = f"A4:F{_end_row(security_cases)}"
-    _apply_status_cf(ws_sec, "E", 5, _end_row(security_cases))
-
-    # Sheet 6 — API Tests
-    ws_api = wb.create_sheet("API Tests")
-    _style_banner(ws_api, "PolyDrug AI — Flask REST API & ML Endpoint Tests", f"7 Ablation C Models + Auth/Reports | Run: {run_utc}", 7)
-    _write_table_headers(ws_api, 4, ["Endpoint", "HTTP Method", "Test Case", "Expected Status", "Actual Status", "Result", "Response Duration (s)"])
-    if api_cases:
-        for i, c in enumerate(api_cases):
-            r = 5 + i
-            vals = [c["endpoint"], c["method"], c["test_case"], c["expected_status"], c["actual_status"], c["result"], c["duration_s"]]
-            for col_i, val in enumerate(vals, 1):
-                cell = ws_api.cell(row=r, column=col_i, value=val)
-                _style_data_cell(cell, i, "center" if col_i in (2, 4, 5, 6, 7) else "left", "0.0000" if col_i == 7 else None)
-    ws_api.freeze_panes = "A5"
-    ws_api.auto_filter.ref = f"A4:G{_end_row(api_cases)}"
-    _apply_status_cf(ws_api, "F", 5, _end_row(api_cases))
-
-    # Sheet 7 — Performance
-    ws_perf = wb.create_sheet("Performance")
-    _style_banner(ws_perf, "PolyDrug AI — Controlled Local Load & Latency Metrics", "Measured against local isolated WSGI server (never production)", 10)
     _write_table_headers(
-        ws_perf,
+        ws_load,
         4,
         [
             "Scope / Endpoint",
             "Request Count",
             "Success Count",
             "Failure Count",
-            "Average Response Time (ms)",
-            "Median Response Time (ms)",
+            "Average (ms)",
+            "Median (ms)",
             "P95 (ms)",
             "P99 (ms)",
             "Throughput (RPS)",
-            "Error Percentage (%)",
+            "Status / Error (%)",
         ],
     )
-    if load_data.get("executed"):
-        overall_row = [
-            f"Overall ({load_data.get('target', 'local')}, c={load_data.get('concurrency', 1)})",
-            load_data.get("request_count", 0),
-            load_data.get("success_count", 0),
-            load_data.get("failure_count", 0),
-            load_data.get("avg_response_ms", 0.0),
-            load_data.get("median_response_ms", 0.0),
-            load_data.get("p95_response_ms", 0.0),
-            load_data.get("p99_response_ms", 0.0),
-            load_data.get("throughput_rps", 0.0),
-            load_data.get("error_rate_percent", 0.0),
+    if load_raw.get("executed"):
+        status_word = "PASSED" if int(load_raw.get("failure_count", 0) or 0) == 0 else "FAILED"
+        overall_load_row = [
+            f"Overall ({load_raw.get('target', 'local')}, c={load_raw.get('concurrency', 1)})",
+            load_raw.get("request_count", 0),
+            load_raw.get("success_count", 0),
+            load_raw.get("failure_count", 0),
+            load_raw.get("avg_response_ms", 0.0),
+            load_raw.get("median_response_ms", 0.0),
+            load_raw.get("p95_response_ms", 0.0),
+            load_raw.get("p99_response_ms", 0.0),
+            load_raw.get("throughput_rps", 0.0),
+            status_word,
         ]
-        for col_i, val in enumerate(overall_row, 1):
-            c = ws_perf.cell(row=5, column=col_i, value=val)
-            _style_data_cell(c, 0, "left" if col_i == 1 else "center", "0.00" if col_i >= 5 else "0")
-            c.font = BOLD_FONT
+        for col_i, val in enumerate(overall_load_row, 1):
+            c = ws_load.cell(row=5, column=col_i, value=val)
+            _style_cell(c, 0, align="left" if col_i == 1 else "center", num_format="0.00" if col_i in (5, 6, 7, 8, 9) else None)
+            if col_i == 1:
+                c.font = BOLD_FONT
 
         ep_idx = 1
-        for ep_name, stats in sorted((load_data.get("endpoints") or {}).items()):
+        for ep, st in sorted((load_raw.get("endpoints") or {}).items()):
             r = 5 + ep_idx
+            err_p = st.get("error_rate_percent", 0.0)
             row_vals = [
-                ep_name,
-                stats.get("count", 0),
+                ep,
+                st.get("count", 0),
+                st.get("success_count", st.get("count", 0)),
+                st.get("failure_count", 0),
+                st.get("avg_ms", 0.0),
+                st.get("median_ms", 0.0),
+                st.get("p95_ms", 0.0),
+                st.get("p99_ms", 0.0),
                 "N/A",
-                "N/A",
-                stats.get("avg_ms", 0.0),
-                stats.get("median_ms", 0.0),
-                stats.get("p95_ms", 0.0),
-                "N/A",
-                "N/A",
-                "N/A",
+                f"{err_p}% err",
             ]
             for col_i, val in enumerate(row_vals, 1):
-                c = ws_perf.cell(row=r, column=col_i, value=val)
-                _style_data_cell(c, ep_idx, "left" if col_i == 1 else "center", "0.00" if isinstance(val, float) else None)
+                c = ws_load.cell(row=r, column=col_i, value=val)
+                _style_cell(c, ep_idx, align="left" if col_i == 1 else "center", num_format="0.00" if isinstance(val, float) else None)
             ep_idx += 1
-        perf_end = 4 + ep_idx
+        load_end = 4 + ep_idx
     else:
-        c = ws_perf.cell(row=5, column=1, value="NOT EXECUTED — Load test output not supplied")
-        _style_data_cell(c, 0, "left")
-        c.fill = YELLOW_FILL
-        c.font = YELLOW_FONT
-        perf_end = 5
-    ws_perf.freeze_panes = "A5"
-    ws_perf.auto_filter.ref = f"A4:J{perf_end}"
+        c = ws_load.cell(row=5, column=1, value="Controlled Local Load Benchmark")
+        _style_cell(c, 0, "left")
+        c2 = ws_load.cell(row=5, column=10, value="NOT EXECUTED")
+        _style_cell(c2, 0, "center")
+        for col_i in range(2, 10):
+            _style_cell(ws_load.cell(row=5, column=col_i, value="-"), 0, "center")
+        load_end = 5
+    ws_load.freeze_panes = "A5"
+    ws_load.auto_filter.ref = f"A4:J{load_end}"
+    _apply_status_cf(ws_load, "J", 5, 5)
+    sheet_end_rows["Load Test Results"] = 5  # Row 5 summarizes load outcome cleanly
 
-    # Sheet 8 — Failed Tests
-    ws_fail = wb.create_sheet("Failed Tests")
-    _style_banner(ws_fail, "PolyDrug AI — Failed Tests & Diagnostics", f"Total Failed/Errored Tests: {len(failed_rows)}", 6)
-    _write_table_headers(ws_fail, 4, ["Suite", "Test Name", "Category / Module", "Status", "Duration (s)", "Failure Details"])
-    if failed_rows:
-        for i, fr in enumerate(failed_rows):
-            r = 5 + i
-            vals = [fr["suite"], fr["name"], fr["category"], fr["status"], fr["duration_s"], fr["details"]]
-            for col_i, val in enumerate(vals, 1):
-                cell = ws_fail.cell(row=r, column=col_i, value=val)
-                _style_data_cell(cell, i, "center" if col_i in (4, 5) else "left", "0.0000" if col_i == 5 else None)
-        fail_end = _end_row(failed_rows)
-    else:
-        ws_fail.merge_cells("A5:F5")
-        c = ws_fail.cell(row=5, column=1, value="PASSED — Zero failed or errored tests across all executed suites.")
-        c.fill = GREEN_FILL
-        c.font = GREEN_FONT
-        c.border = THIN_BORDER
-        c.alignment = Alignment(horizontal="center", vertical="center")
-        fail_end = 5
-    ws_fail.freeze_panes = "A5"
-    ws_fail.auto_filter.ref = f"A4:F{fail_end}"
-    _apply_status_cf(ws_fail, "D", 5, fail_end)
+    # Sheet 11 — Build Results
+    sheet_end_rows["Build Results"] = _write_standard_sheet(
+        wb,
+        "Build Results",
+        "PolyDrug AI — Build & Artifact Compilation Verification",
+        f"Backend ML Engine (7 models), Vite Production Bundle & Android APK | Run: {run_utc}",
+        build_cases,
+        "No build results recorded",
+    )
+
+    # Sheet 12 — Failed Tests
+    _write_standard_sheet(
+        wb,
+        "Failed Tests",
+        "PolyDrug AI — Consolidated Failed & Errored Tests",
+        f"Total Failed/Errored: {tot_failed}",
+        failed_records
+        if failed_records
+        else [
+            _make_record(
+                name="Zero Failed or Errored Tests",
+                suite="All Executed Suites",
+                status="PASSED",
+                duration_s=0.0,
+                expected="Zero failed tests",
+                actual="All executed tests passed without errors or exceptions",
+                failure_reason="",
+                reference=f"github-run:{run_id}",
+            )
+        ],
+        "Zero failures",
+    )
+
+    # Sheet 13 — Skipped Tests
+    _write_standard_sheet(
+        wb,
+        "Skipped Tests",
+        "PolyDrug AI — Consolidated Skipped Checks",
+        f"Total Explicitly Skipped Assertions: {tot_skipped}",
+        skipped_records
+        if skipped_records
+        else [
+            _make_record(
+                name="Zero Explicitly Skipped Tests",
+                suite="All Executed Suites",
+                status="PASSED",
+                duration_s=0.0,
+                expected="Zero skipped tests inside executed suites",
+                actual="See Appium/Selenium/Build sheets for infrastructure items marked NOT EXECUTED cleanly",
+                failure_reason="",
+                reference=f"github-run:{run_id}",
+            )
+        ],
+        "Zero skipped tests",
+    )
+
+    # Now populate Sheet 1 — Executive Summary cleanly
+    _style_banner(
+        ws_exec,
+        "PolyDrug AI — Complete Automated Verification & QA Executive Summary",
+        "Intelligent Polymer-Drug Conjugate Analytics and Controlled Drug Release Prediction System",
+        8,
+    )
+    _write_table_headers(ws_exec, 4, ["Metadata Field", "Value", "Aggregate Metric", "Excel Formula Value", "CI Job", "CI Status", "Notes", ""])
+    ws_exec.merge_cells("G4:H4")
+
+    meta_rows = [
+        ("Project Name", "PolyDrug AI"),
+        ("Repository", repository),
+        ("Branch", branch),
+        ("Commit SHA", commit_sha),
+        ("Workflow Run", run_id),
+        ("Date/Time (UTC)", run_utc),
+        ("Overall Workflow Status", overall_status),
+    ]
+    metric_rows = [
+        ("Total Tests", "=SUM(B15:B24)"),
+        ("Passed", "=SUM(C15:C24)"),
+        ("Failed", "=SUM(D15:D24)"),
+        ("Skipped", "=SUM(E15:E24)"),
+        ("Not Executed", "=SUM(F15:F24)"),
+        ("Pass Percentage", "=IF((D6+D7+D8)>0, D6/(D6+D7+D8), 0)"),
+        ("Executed Pass Check", '=IF(AND(D6>0, D7=0), "PASS GATE MET", "CHECK FAILURES")'),
+    ]
+    ci_display = [
+        ("backend", job_statuses.get("backend", "local"), "Pytest API + 7 ML Models"),
+        ("frontend", job_statuses.get("frontend", "local"), "Vitest + Vite Production Build"),
+        ("android", job_statuses.get("android", "local"), "Gradle Unit Tests + Debug APK"),
+        ("security", job_statuses.get("security", "local"), "Policy + SAST + DAST Probes"),
+        ("e2e", job_statuses.get("e2e", "local"), "Playwright Chromium Browser E2E"),
+        ("load", job_statuses.get("load", "local"), "Controlled Local WSGI Benchmark"),
+        ("build", job_statuses.get("build", "local"), "Bundle, APK & ML Artifacts"),
+    ]
+
+    for i in range(7):
+        r = 5 + i
+        ml, mv = meta_rows[i]
+        al, av = metric_rows[i]
+        ck, cst, cnote = ci_display[i]
+        ws_exec.merge_cells(start_row=r, start_column=7, end_row=r, end_column=8)
+        vals = [ml, mv, al, av, ck, str(cst).upper(), cnote]
+        for col_i, val in enumerate(vals, 1):
+            c = ws_exec.cell(row=r, column=col_i, value=val)
+            fmt = "0.0%" if al == "Pass Percentage" and col_i == 4 else ("0" if col_i == 4 and str(val).startswith("=") else None)
+            align = "center" if col_i in (4, 6) else "left"
+            _style_cell(c, i, align=align, num_format=fmt)
+            if col_i in (1, 3):
+                c.font = BOLD_FONT
+        ws_exec.cell(row=r, column=8).border = THIN_BORDER
+
+    _apply_status_cf(ws_exec, "B", 11, 11)
+    _apply_status_cf(ws_exec, "F", 5, 11)
+
+    ws_exec.merge_cells("A13:H13")
+    sec_hdr = ws_exec.cell(row=13, column=1, value="Suite Breakdown Table (Dynamic Formulas Linked to Individual Sheets)")
+    sec_hdr.font = BOLD_FONT
+    sec_hdr.alignment = Alignment(horizontal="left", vertical="center")
+    _write_table_headers(ws_exec, 14, ["Test Suite", "Total", "Passed", "Failed", "Skipped", "Not Executed", "Pass % (Executed)", "Evidence Sheet"])
+
+    for idx, (sheet_name, job_key, rows) in enumerate(all_sheets_data):
+        r = 15 + idx
+        end_r = sheet_end_rows[sheet_name]
+        status_col = "J" if sheet_name == "Load Test Results" else "C"
+        start_r = 5
+        rng = f"'{sheet_name}'!{status_col}{start_r}:{status_col}{end_r}"
+        f_passed = f'=COUNTIF({rng},"PASSED")'
+        f_failed = f'=COUNTIF({rng},"FAILED")+COUNTIF({rng},"ERROR")'
+        f_skipped = f'=COUNTIF({rng},"SKIPPED")'
+        f_not_exec = f'=COUNTIF({rng},"NOT EXECUTED")'
+        f_total = f"=SUM(C{r}:F{r})"
+        f_pct = f"=IF((C{r}+D{r}+E{r})>0, C{r}/(C{r}+D{r}+E{r}), 0)"
+        row_vals = [sheet_name, f_total, f_passed, f_failed, f_skipped, f_not_exec, f_pct, f"Sheet: {sheet_name}"]
+        for col_i, val in enumerate(row_vals, 1):
+            c = ws_exec.cell(row=r, column=col_i, value=val)
+            fmt = "0.0%" if col_i == 7 else ("0" if col_i in (2, 3, 4, 5, 6) else None)
+            align = "center" if 2 <= col_i <= 7 else "left"
+            _style_cell(c, idx, align=align, num_format=fmt)
+            if col_i == 1:
+                c.font = BOLD_FONT
+
+    # Charts on Executive Summary
+    bar = BarChart()
+    bar.title = "Suite Outcomes — Passed vs Failed vs Not Executed"
+    bar.y_axis.title = "Records"
+    bar.add_data(Reference(ws_exec, min_col=3, min_row=14, max_col=4, max_row=24), titles_from_data=True)
+    bar.add_data(Reference(ws_exec, min_col=6, min_row=14, max_col=6, max_row=24), titles_from_data=True)
+    bar.set_categories(Reference(ws_exec, min_col=1, min_row=15, max_row=24))
+    bar.width = 18
+    bar.height = 9
+    ws_exec.add_chart(bar, "A27")
+
+    pie = PieChart()
+    pie.title = "Overall Outcome Breakdown"
+    pie.add_data(Reference(ws_exec, min_col=4, min_row=6, max_row=9), titles_from_data=False)
+    pie.set_categories(Reference(ws_exec, min_col=3, min_row=6, max_row=9))
+    pie.width = 12
+    pie.height = 9
+    ws_exec.add_chart(pie, "F27")
 
     for ws in wb.worksheets:
         _autosize_columns(ws)
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    xlsx_path = output_dir / "PolyDrugAI_Test_Report.xlsx"
-    json_path = output_dir / "PolyDrugAI_Test_Report.json"
-    md_path = output_dir / "PolyDrugAI_Test_Report.md"
+    xlsx_path = output_dir / "PolyDrugAI_Complete_Test_Report.xlsx"
+    json_path = output_dir / "PolyDrugAI_Complete_Test_Report.json"
+    md_path = output_dir / "PolyDrugAI_Complete_Test_Report.md"
 
     wb.save(xlsx_path)
 
-    summary_payload = {
+    payload = {
         "project_name": "PolyDrug AI",
         "repository": repository,
         "branch": branch,
@@ -713,113 +899,131 @@ def generate_reports(
         "workflow_run_id": run_id,
         "run_utc": run_utc,
         "overall_status": overall_status,
+        "job_statuses": job_statuses,
         "totals": {
-            "total": core_total,
-            "passed": core_passed,
-            "failed": core_failed,
-            "errors": core_errors,
-            "skipped": core_skipped,
+            "total": tot_all,
+            "passed": tot_passed,
+            "failed": tot_failed,
+            "skipped": tot_skipped,
+            "not_executed": tot_not_exec,
             "pass_percentage": pass_pct,
         },
-        "suites": {
-            "backend": t_backend,
-            "frontend_and_e2e": t_frontend,
-            "android": t_android,
-            "security_subset": t_security,
-            "api_subset": t_api,
-        },
-        "performance": load_data,
-        "failed_tests": failed_rows,
-        "cases": {
-            "backend": backend_cases,
-            "frontend": frontend_cases,
-            "android": android_cases,
-        },
+        "suites": suite_tallies,
+        "load_test": load_raw,
+        "failed_tests": failed_records,
+        "skipped_tests": skipped_records,
+        "records": {title: rows for title, _, rows in all_sheets_data},
     }
-    json_path.write_text(json.dumps(summary_payload, indent=2), encoding="utf-8")
+    json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
-    md_lines = [
-        "# PolyDrug AI — Automated Test & Quality Report",
+    md = [
+        "# PolyDrug AI — Complete Automated Verification & Test Report",
         "",
         f"- **Repository:** `{repository}` (`{branch}` @ `{commit_sha}`)",
-        f"- **Workflow Run ID:** `{run_id}`",
-        f"- **Run Time (UTC):** {run_utc}",
-        f"- **Overall Status:** **{overall_status}**",
+        f"- **Workflow Run:** `{run_id}` | **Generated (UTC):** {run_utc}",
+        f"- **Overall Workflow Status:** **{overall_status}**",
         "",
-        "## Executive Summary",
+        "## Executive Totals",
         "",
-        f"| Metric | Value |",
-        f"|---|---|",
-        f"| Total Executed Tests (Backend + Frontend/E2E + Android) | {core_total} |",
-        f"| Passed | {core_passed} |",
-        f"| Failed | {core_failed} |",
-        f"| Errors | {core_errors} |",
-        f"| Skipped | {core_skipped} |",
-        f"| Pass Percentage | {pass_pct:.1f}% |",
+        "| Metric | Value |",
+        "|---|---:|",
+        f"| Total Test Records | {tot_all} |",
+        f"| Passed | {tot_passed} |",
+        f"| Failed | {tot_failed} |",
+        f"| Skipped | {tot_skipped} |",
+        f"| Not Executed | {tot_not_exec} |",
+        f"| Pass Percentage (of Executed) | {pass_pct:.2f}% |",
         "",
-        "## Suite Totals",
+        "## Suite Summary",
         "",
-        "| Suite | Total | Passed | Failed | Skipped | Errors |",
+        "| Suite | Total | Passed | Failed | Skipped | Not Executed |",
         "|---|---:|---:|---:|---:|---:|",
-        f"| Backend Pytest | {t_backend['total']} | {t_backend['passed']} | {t_backend['failed']} | {t_backend['skipped']} | {t_backend['errors']} |",
-        f"| Frontend Vitest + Playwright E2E | {t_frontend['total']} | {t_frontend['passed']} | {t_frontend['failed']} | {t_frontend['skipped']} | {t_frontend['errors']} |",
-        f"| Native Android Gradle Unit Tests | {t_android['total']} | {t_android['passed']} | {t_android['failed']} | {t_android['skipped']} | {t_android['errors']} |",
-        f"| Security Tests (Subset) | {t_security['total']} | {t_security['passed']} | {t_security['failed']} | {t_security['skipped']} | {t_security['errors']} |",
-        f"| API Contract & Parity (Subset) | {t_api['total']} | {t_api['passed']} | {t_api['failed']} | {t_api['skipped']} | {t_api['errors']} |",
-        "",
-        "## Controlled Local Load Benchmark",
-        "",
     ]
-    if load_data.get("executed"):
-        md_lines.extend(
-            [
-                f"- **Target:** `{load_data.get('target')}` (`concurrency={load_data.get('concurrency')}`)",
-                f"- **Requests:** {load_data.get('request_count')} ({load_data.get('success_count')} ok, {load_data.get('failure_count')} failed, {load_data.get('error_rate_percent')}% error)",
-                f"- **Latency (ms):** Avg `{load_data.get('avg_response_ms')}`, Median `{load_data.get('median_response_ms')}`, P95 `{load_data.get('p95_response_ms')}`, P99 `{load_data.get('p99_response_ms')}`",
-                f"- **Throughput:** `{load_data.get('throughput_rps')} RPS`",
-            ]
-        )
-    else:
-        md_lines.append("- **Status:** Not Executed in this run.")
+    for title, tally in suite_tallies.items():
+        md.append(f"| {title} | {tally['total']} | {tally['passed']} | {tally['failed']} | {tally['skipped']} | {tally['not_executed']} |")
 
-    md_lines.extend(["", "## Failed Tests", ""])
-    if failed_rows:
-        for fr in failed_rows:
-            md_lines.append(f"- **[{fr['suite']}] `{fr['name']}`**: {fr['details']}")
+    md.extend(["", "## Controlled Local Load Benchmark", ""])
+    if load_raw.get("executed"):
+        md.extend([
+            f"- **Target:** `{load_raw.get('target')}` (`concurrency={load_raw.get('concurrency')}`)",
+            f"- **Requests:** {load_raw.get('request_count')} ({load_raw.get('success_count')} ok, {load_raw.get('failure_count')} failed, {load_raw.get('error_rate_percent')}% err)",
+            f"- **Latency (ms):** Avg `{load_raw.get('avg_response_ms')}` | Median `{load_raw.get('median_response_ms')}` | P95 `{load_raw.get('p95_response_ms')}` | P99 `{load_raw.get('p99_response_ms')}`",
+            f"- **Throughput:** `{load_raw.get('throughput_rps')} RPS`",
+        ])
     else:
-        md_lines.append("- Zero failed or errored tests.")
+        md.append("- Status: NOT EXECUTED")
 
-    md_path.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
-    return summary_payload
+    md.extend(["", "## Failed Tests", ""])
+    if failed_records:
+        for fr in failed_records:
+            md.append(f"- **[{fr['suite']}] `{fr['name']}`:** {fr['failure_reason'] or fr['actual']}")
+    else:
+        md.append("- Zero failed or errored tests.")
+
+    md.extend(["", "## Infrastructure Items Marked NOT EXECUTED (Honest Reporting)", ""])
+    not_exec_rows = [r for r in all_records if r["status"] == "NOT EXECUTED"]
+    if not_exec_rows:
+        for nr in not_exec_rows:
+            md.append(f"- **[{nr['suite']}] `{nr['name']}`:** {nr['actual']}")
+    else:
+        md.append("- None.")
+
+    md_path.write_text("\n".join(md) + "\n", encoding="utf-8")
+    return payload
+
+
+def _parse_job_statuses(items: list[str]) -> dict[str, str]:
+    parsed: dict[str, str] = {}
+    for item in items:
+        if "=" in item:
+            k, v = item.split("=", 1)
+            parsed[k.strip()] = v.strip()
+    return parsed
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate PolyDrugAI_Test_Report (.xlsx, .json, .md).")
+    parser = argparse.ArgumentParser(description="Generate PolyDrugAI_Complete_Test_Report (.xlsx, .json, .md).")
     parser.add_argument("--pytest-xml", type=Path, default=None)
     parser.add_argument("--vitest-json", type=Path, default=None)
     parser.add_argument("--android-xml", type=Path, action="append", default=[])
-    parser.add_argument("--load-json", type=Path, default=None)
+    parser.add_argument("--appium-json", type=Path, default=None)
     parser.add_argument("--e2e-json", type=Path, default=None)
+    parser.add_argument("--security-json", type=Path, default=None)
+    parser.add_argument("--sast-json", type=Path, default=None)
+    parser.add_argument("--dast-json", type=Path, default=None)
+    parser.add_argument("--load-json", type=Path, default=None)
+    parser.add_argument("--build-json", type=Path, default=None)
+    parser.add_argument("--job-status", action="append", default=[])
     parser.add_argument("--repository", type=str, default="AKAVYASREE68/PolyDrugAI")
     parser.add_argument("--branch", type=str, default="main")
     parser.add_argument("--commit-sha", type=str, default="local")
     parser.add_argument("--run-id", type=str, default="local")
-    parser.add_argument("--output-dir", type=Path, default=Path("test-results"))
+    parser.add_argument("--output-dir", type=Path, default=Path("test-results/complete"))
     args = parser.parse_args()
 
-    summary = generate_reports(
+    res = generate_reports(
         pytest_xml=args.pytest_xml,
         vitest_json=args.vitest_json,
         android_xmls=args.android_xml,
-        load_json=args.load_json,
+        appium_json=args.appium_json,
         e2e_json=args.e2e_json,
+        security_json=args.security_json,
+        sast_json=args.sast_json,
+        dast_json=args.dast_json,
+        load_json=args.load_json,
+        build_json=args.build_json,
+        job_statuses=_parse_job_statuses(args.job_status),
         repository=args.repository,
         branch=args.branch,
         commit_sha=args.commit_sha,
         run_id=args.run_id,
         output_dir=args.output_dir,
     )
-    print(f"Generated Excel/JSON/MD reports -> overall_status={summary['overall_status']} ({summary['totals']['passed']}/{summary['totals']['total']} passed)")
+    print(
+        f"Generated PolyDrugAI_Complete_Test_Report -> overall_status={res['overall_status']} "
+        f"({res['totals']['passed']} passed, {res['totals']['failed']} failed, "
+        f"{res['totals']['skipped']} skipped, {res['totals']['not_executed']} not executed)"
+    )
     return 0
 
 
