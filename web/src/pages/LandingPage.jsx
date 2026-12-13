@@ -87,9 +87,9 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[#030812] text-slate-100 science-grid flex flex-col">
       {/* Top Cinematic Scientific Navigation */}
       <header className="sticky top-0 z-30 border-b border-teal-500/20 bg-[#081124]/85 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-2">
           <Link to="/" className="shrink-0">
-            <PolyDrugLogo size={38} subtitle="Polymer–Drug Conjugate & Controlled Release" />
+            <PolyDrugLogo size={36} subtitle="PLGA Release Analytics" />
           </Link>
 
           <nav aria-label="Landing Navigation" className="hidden lg:flex items-center gap-1 text-xs">
@@ -124,22 +124,22 @@ export default function LandingPage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5 text-xs">
+          <div className="flex items-center gap-2 text-xs shrink-0">
             <ThemeSelector compact />
             {user ? (
               <Link to="/dashboard">
-                <GradientButton>Open Workspace</GradientButton>
+                <GradientButton className="px-3.5 py-2 text-xs">Open Workspace</GradientButton>
               </Link>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="px-3 py-2 text-slate-300 hover:text-white font-semibold"
+                  className="px-2.5 py-2 text-slate-300 hover:text-white font-semibold whitespace-nowrap"
                 >
                   Sign In
                 </Link>
                 <Link to="/register">
-                  <GradientButton>Sign Up Free</GradientButton>
+                  <GradientButton className="px-3.5 py-2 text-xs whitespace-nowrap">Sign Up Free</GradientButton>
                 </Link>
               </>
             )}

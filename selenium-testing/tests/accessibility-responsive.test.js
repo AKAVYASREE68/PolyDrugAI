@@ -37,6 +37,7 @@ async function runAccessibilityResponsiveTests(driver, baseUrl, reporter) {
     name: 'Verify WCAG H1 heading hierarchy, accessible buttons, zero broken images & Tab focus navigation',
   }, async () => {
     await driver.get(`${baseUrl}/login`);
+    await driver.wait(until.elementLocated(By.tagName('h1')), 8000);
     const audit = await driver.executeScript(() => {
       const h1 = document.querySelectorAll('h1').length;
       const broken = [...document.querySelectorAll('img')].filter((i) => !i.complete || i.naturalWidth === 0).length;
