@@ -92,10 +92,10 @@ export default function LandingPage() {
             <PolyDrugLogo size={38} subtitle="Polymer–Drug Conjugate & Controlled Release" />
           </Link>
 
-          <nav aria-label="Landing Navigation" className="hidden md:flex items-center gap-1.5 text-xs">
+          <nav aria-label="Landing Navigation" className="hidden lg:flex items-center gap-1 text-xs">
             <a
               href="#discover"
-              className="px-3.5 py-2 rounded-xl pd-active-nav text-white font-semibold inline-flex items-center gap-1.5"
+              className="px-2.5 xl:px-3.5 py-2 rounded-xl pd-active-nav text-white font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Compass className="w-3.5 h-3.5 text-emerald-400" /> Discover
             </a>
@@ -105,20 +105,20 @@ export default function LandingPage() {
                 if (!user) enterGuestMode();
                 navigate('/dashboard');
               }}
-              className="px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/40 font-medium cursor-pointer transition"
+              className="px-2.5 xl:px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/40 font-medium cursor-pointer transition whitespace-nowrap"
             >
               Research
             </button>
             <button
               type="button"
               onClick={handleGuestExplore}
-              className="px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/40 font-medium inline-flex items-center gap-1.5 cursor-pointer transition"
+              className="px-2.5 xl:px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/40 font-medium inline-flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap"
             >
               <FlaskConical className="w-3.5 h-3.5 text-cyan-400" /> New Prediction
             </button>
             <a
               href="#formulations"
-              className="px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/40 font-medium inline-flex items-center gap-1.5"
+              className="px-2.5 xl:px-3.5 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/40 font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <Star className="w-3.5 h-3.5 text-amber-400" /> Favorites ({favorites.length})
             </a>
@@ -371,7 +371,7 @@ export default function LandingPage() {
             <code className="text-cyan-300">Time &gt; 1.0 day</code>. Reported MAE/RMSE metrics reflect the frozen 20% formulation hold-out split in upstream{' '}
             <code className="text-cyan-300">MODEL_CARD.md</code> and do not establish clinical efficacy. Original models and{' '}
             <code className="text-cyan-300">standardized_df.pkl</code> are preserved unmodified from{' '}
-            <code className="text-cyan-300">
+            <code className="text-cyan-300 break-all">
               Pharmaceutical-ML-lab/Predictive-Modelling-of-Drug-Release-from-PLGA-Microparticles-Using-AI
             </code>{' '}
             (commit <code className="text-cyan-300">e04529e</code>; upstream repo has no LICENSE file).

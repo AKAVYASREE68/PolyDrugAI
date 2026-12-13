@@ -9,7 +9,7 @@ async function runAccessibilityResponsiveTests(driver, baseUrl, reporter) {
     suite,
     name: 'Verify Desktop (1440x900) and Tablet (768x1024) layout compatibility with zero horizontal overflow',
   }, async () => {
-    for (const [w, h] of [[1440, 900], [768, 1024]]) {
+    for (const [w, h] of [[1440, 900], [1040, 900], [784, 1024], [768, 1024]]) {
       await driver.manage().window().setRect({ width: w, height: h });
       await driver.get(`${baseUrl}/`);
       await driver.wait(until.elementLocated(By.xpath("//*[contains(.,'PLGA')]")), 8000);
