@@ -1,5 +1,7 @@
 package com.polydrugai.app.data.remote
 
+import com.polydrugai.app.BuildConfig
+import com.polydrugai.app.data.model.AccessQuotaResponse
 import com.polydrugai.app.data.model.CompareRequest
 import com.polydrugai.app.data.model.CompareResponse
 import com.polydrugai.app.data.model.HealthResponse
@@ -38,11 +40,25 @@ interface PolyDrugApiService {
     @GET("/api/reference/datasets")
     suspend fun getReferenceDatasets(): ReferenceDatasetsResponse
 
+    @GET("/api/access/quota")
+    suspend fun getAccessQuota(
+        @Header("Authorization") authHeader: String? = null,
+        @Header("X-Guest-Token") guestToken: String? = null
+    ): AccessQuotaResponse
+
     @POST("/api/predict")
-    suspend fun predict(@Body request: PredictRequest): PredictResponse
+    suspend fun predict(
+        @Body request: PredictRequest,
+        @Header("Authorization") authHeader: String? = null,
+        @Header("X-Guest-Token") guestToken: String? = null
+    ): PredictResponse
 
     @POST("/api/compare")
-    suspend fun compare(@Body request: CompareRequest): CompareResponse
+    suspend fun compare(
+        @Body request: CompareRequest,
+        @Header("Authorization") authHeader: String? = null,
+        @Header("X-Guest-Token") guestToken: String? = null
+    ): CompareResponse
 
     @GET("/api/reports")
     suspend fun listReports(
@@ -73,38 +89,45 @@ interface PolyDrugApiService {
 }
 
 object RetrofitClient {
+    fun normalizeBaseUrl(rawUrl: String): String {
+        val trimmed = rawUrl.trim().ifBlank { BuildConfig.DEFAULT_API_BASE_URL }
+        return if (trimmed.endsWith("/")) trimmed else "$trimmed/"
+    }
+
     @Volatile
-    private var currentBaseUrl: String = "http://10.0.2.2:5000/"
+    private var currentBaseUrl: String = normalizeBaseUrl(BuildConfig.DEFAULT_API_BASE_URL)
 
     @Volatile
     private var service: PolyDrugApiService = buildService(currentBaseUrl)
 
-    private fun buildService(baseUrl: String): PolyDrugApiService {
-        val normalized = if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
-        val logging = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BASIC
+    private fun buildService(normalizedUrl: String): PolyDrugApiService {
+        val clientBuilder = OkHttpClient.Builder()
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(45, TimeUnit.SECONDS)
+
+        if (BuildConfig.DEBUG) {
+            val logging = HttpLoggingInterceptor().apply {
+                level = HttpLoggingInterceptor.Level.BASIC
+            }
+            clientBuilder.addInterceptor(logging)
         }
-        val client = OkHttpClient.Builder()
-            .addInterceptor(logging)
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
-            .build()
 
         return Retrofit.Builder()
-            .baseUrl(normalized)
-            .client(client)
+            .baseUrl(normalizedUrl)
+            .client(clientBuilder.build())
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(PolyDrugApiService::class.java)
     }
 
     fun getService(baseUrl: String = currentBaseUrl): PolyDrugApiService {
-        if (baseUrl != currentBaseUrl) {
+        val normalized = normalizeBaseUrl(baseUrl)
+        if (normalized != currentBaseUrl) {
             synchronized(this) {
-                if (baseUrl != currentBaseUrl) {
-                    currentBaseUrl = baseUrl
-                    service = buildService(baseUrl)
+                if (normalized != currentBaseUrl) {
+                    currentBaseUrl = normalized
+                    service = buildService(normalized)
                 }
             }
         }

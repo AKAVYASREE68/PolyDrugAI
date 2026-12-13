@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 from dataclasses import dataclass
+import inspect
 import logging
 import os
 import re
-from typing import Any
+from typing import Any, BinaryIO, Iterator
 from urllib.parse import quote
 import uuid
 
@@ -14,10 +15,12 @@ import requests
 from backend.config.settings import (
     ALLOWED_REPORT_MIME_TYPE,
     MAX_REPORT_FILE_BYTES,
+    PDF_STREAM_CHUNK_BYTES,
     SUPABASE_BUCKET,
     SUPABASE_SECRET_KEY,
     SUPABASE_TIMEOUT_SECONDS,
     SUPABASE_URL,
+    load_backend_env,
 )
 
 logger = logging.getLogger(__name__)
@@ -78,17 +81,35 @@ class SupabaseStorageService:
         timeout_seconds: float | None = None,
         http_session: requests.Session | None = None,
     ) -> None:
+        if supabase_url is None or secret_key is None or bucket is None:
+            load_backend_env()
         self.supabase_url = (
-            supabase_url if supabase_url is not None else os.getenv("SUPABASE_URL", SUPABASE_URL)
+            supabase_url if supabase_url is not None else (os.getenv("SUPABASE_URL", "").strip() or SUPABASE_URL)
         ).rstrip("/")
-        self.secret_key = secret_key if secret_key is not None else os.getenv("SUPABASE_SECRET_KEY", SUPABASE_SECRET_KEY)
-        self.bucket = bucket if bucket is not None else os.getenv("SUPABASE_BUCKET", SUPABASE_BUCKET)
+        self.secret_key = (
+            secret_key.strip()
+            if secret_key is not None
+            else (os.getenv("SUPABASE_SECRET_KEY", "").strip() or SUPABASE_SECRET_KEY.strip())
+        )
+        self.bucket = (
+            bucket.strip()
+            if bucket is not None
+            else (os.getenv("SUPABASE_BUCKET", "").strip() or SUPABASE_BUCKET.strip())
+        )
         self.timeout = timeout_seconds if timeout_seconds is not None else SUPABASE_TIMEOUT_SECONDS
         self.session = http_session or requests.Session()
 
     @property
     def is_configured(self) -> bool:
         return bool(self.supabase_url and self.secret_key and self.bucket)
+
+    def diagnostics(self) -> dict[str, bool]:
+        """Return safe non-secret configuration boolean flags (never logs or returns key material)."""
+        return {
+            "SUPABASE_URL_configured": bool(self.supabase_url),
+            "SUPABASE_SECRET_KEY_configured": bool(self.secret_key),
+            "SUPABASE_BUCKET_configured": bool(self.bucket),
+        }
 
     def _require_configured(self) -> None:
         if not self.is_configured:
@@ -118,13 +139,11 @@ class SupabaseStorageService:
         return candidate
 
     @staticmethod
-    def validate_pdf_upload(
-        raw_bytes: bytes,
+    def _validate_upload_metadata(
         filename: str | None,
         content_type: str | None,
         report_id: str | None = None,
-    ) -> ValidatedPdf:
-        """Enforce PDF extension, MIME type, %PDF- signature, and 15 MB limit."""
+    ) -> tuple[str, str]:
         safe_report_id = SupabaseStorageService.validate_report_id(report_id)
 
         clean_name = os.path.basename((filename or "").strip())
@@ -134,6 +153,22 @@ class SupabaseStorageService:
         normalized_mime = (content_type or "").split(";")[0].strip().lower()
         if normalized_mime != ALLOWED_REPORT_MIME_TYPE:
             raise StorageValidationError("Invalid MIME type. Only application/pdf is permitted.")
+
+        return safe_report_id, clean_name
+
+    @staticmethod
+    def validate_pdf_upload(
+        raw_bytes: bytes,
+        filename: str | None,
+        content_type: str | None,
+        report_id: str | None = None,
+    ) -> ValidatedPdf:
+        """Enforce PDF extension, MIME type, %PDF- signature, and 15 MB limit."""
+        safe_report_id, clean_name = SupabaseStorageService._validate_upload_metadata(
+            filename=filename,
+            content_type=content_type,
+            report_id=report_id,
+        )
 
         size = len(raw_bytes)
         if size == 0:
@@ -151,6 +186,53 @@ class SupabaseStorageService:
             file_name=clean_name,
             content_type=ALLOWED_REPORT_MIME_TYPE,
             file_size=size,
+            data=raw_bytes,
+        )
+
+    @staticmethod
+    def validate_pdf_stream(
+        stream: BinaryIO,
+        filename: str | None,
+        content_type: str | None,
+        report_id: str | None = None,
+        max_bytes: int = MAX_REPORT_FILE_BYTES,
+        chunk_size: int = PDF_STREAM_CHUNK_BYTES,
+    ) -> ValidatedPdf:
+        """Read uploaded stream in bounded chunks, aborting early on oversize or invalid PDF header."""
+        safe_report_id, clean_name = SupabaseStorageService._validate_upload_metadata(
+            filename=filename,
+            content_type=content_type,
+            report_id=report_id,
+        )
+
+        buf = bytearray()
+        header_checked = False
+        while True:
+            chunk = stream.read(chunk_size)
+            if not chunk:
+                break
+            if len(buf) + len(chunk) > max_bytes:
+                raise StorageValidationError(
+                    f"File size exceeds the {max_bytes // (1024 * 1024)} MB maximum limit.",
+                    status_code=413,
+                )
+            buf.extend(chunk)
+            if not header_checked and len(buf) >= len(PDF_MAGIC_HEADER):
+                if not bytes(buf[: len(PDF_MAGIC_HEADER)]).startswith(PDF_MAGIC_HEADER):
+                    raise StorageValidationError("Uploaded file does not have a valid PDF header (%PDF-).")
+                header_checked = True
+
+        if len(buf) == 0:
+            raise StorageValidationError("Uploaded PDF file is empty.")
+        if not bytes(buf).startswith(PDF_MAGIC_HEADER):
+            raise StorageValidationError("Uploaded file does not have a valid PDF header (%PDF-).")
+
+        raw_bytes = bytes(buf)
+        return ValidatedPdf(
+            report_id=safe_report_id,
+            file_name=clean_name,
+            content_type=ALLOWED_REPORT_MIME_TYPE,
+            file_size=len(raw_bytes),
             data=raw_bytes,
         )
 
@@ -285,15 +367,28 @@ class SupabaseStorageService:
             )
         return results
 
-    def download_pdf(self, uid: str, report_id: str) -> bytes:
-        """Download raw PDF bytes for {uid}/{report_id}.pdf through Flask."""
+    def _supports_stream_kwarg(self) -> bool:
+        try:
+            sig = inspect.signature(self.session.get)
+            return "stream" in sig.parameters or any(
+                p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+            )
+        except (TypeError, ValueError):
+            return False
+
+    def download_pdf_stream(self, uid: str, report_id: str) -> tuple[Iterator[bytes], int | None]:
+        """Stream private PDF chunks for {uid}/{report_id}.pdf without buffering unbounded payloads."""
         self._require_configured()
         object_path = self.build_object_path(uid, report_id)
         encoded = self._encode_object_path(object_path)
         url = f"{self.supabase_url}/storage/v1/object/authenticated/{quote(self.bucket, safe='')}/{encoded}"
 
+        get_kwargs: dict[str, Any] = {"headers": self._auth_headers(), "timeout": self.timeout}
+        if self._supports_stream_kwarg():
+            get_kwargs["stream"] = True
+
         try:
-            resp = self.session.get(url, headers=self._auth_headers(), timeout=self.timeout)
+            resp = self.session.get(url, **get_kwargs)
         except requests.Timeout as exc:
             raise StorageUpstreamError("Supabase download timed out.", status_code=504) from exc
         except requests.RequestException as exc:
@@ -301,11 +396,57 @@ class SupabaseStorageService:
             raise StorageUpstreamError("Supabase Storage unavailable during download.", status_code=502) from exc
 
         if resp.status_code == 404:
+            if hasattr(resp, "close"):
+                resp.close()
             raise StorageNotFoundError(f"Report '{report_id}' not found.")
         if not resp.ok:
+            if hasattr(resp, "close"):
+                resp.close()
             raise StorageUpstreamError(f"Supabase download failed (HTTP {resp.status_code}).", status_code=502)
 
-        return resp.content
+        resp_headers = getattr(resp, "headers", None) or {}
+        declared_length: int | None = None
+        raw_cl = resp_headers.get("Content-Length") or resp_headers.get("content-length")
+        if raw_cl is not None:
+            try:
+                declared_length = int(raw_cl)
+            except (TypeError, ValueError):
+                declared_length = None
+        if declared_length is not None and declared_length > MAX_REPORT_FILE_BYTES:
+            if hasattr(resp, "close"):
+                resp.close()
+            raise StorageValidationError(
+                f"Stored report exceeds the {MAX_REPORT_FILE_BYTES // (1024 * 1024)} MB download limit.",
+                status_code=413,
+            )
+
+        def _chunk_generator() -> Iterator[bytes]:
+            total = 0
+            try:
+                if hasattr(resp, "iter_content"):
+                    for chunk in resp.iter_content(chunk_size=PDF_STREAM_CHUNK_BYTES):
+                        if not chunk:
+                            continue
+                        total += len(chunk)
+                        if total > MAX_REPORT_FILE_BYTES:
+                            raise StorageValidationError("Downloaded stream exceeded 15 MB limit.", status_code=413)
+                        yield chunk
+                else:
+                    content = getattr(resp, "content", b"") or b""
+                    if len(content) > MAX_REPORT_FILE_BYTES:
+                        raise StorageValidationError("Downloaded stream exceeded 15 MB limit.", status_code=413)
+                    for i in range(0, len(content), PDF_STREAM_CHUNK_BYTES):
+                        yield content[i : i + PDF_STREAM_CHUNK_BYTES]
+            finally:
+                if hasattr(resp, "close"):
+                    resp.close()
+
+        return _chunk_generator(), declared_length
+
+    def download_pdf(self, uid: str, report_id: str) -> bytes:
+        """Download bounded PDF bytes for {uid}/{report_id}.pdf."""
+        chunks, _ = self.download_pdf_stream(uid, report_id)
+        return b"".join(chunks)
 
     def create_signed_url(self, uid: str, report_id: str, expires_in: int = 120) -> dict[str, Any]:
         """Generate a short-lived signed download URL for {uid}/{report_id}.pdf."""

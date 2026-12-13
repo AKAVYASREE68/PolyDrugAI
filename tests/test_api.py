@@ -139,6 +139,29 @@ def test_validation_and_error_handling(client):
     r_ee = client.post("/api/predict", json={"formulation": bad_ee, "time_points": [2.0]})
     assert r_ee.status_code == 400
 
-    # Non-JSON request returns 400
+    # Non-JSON request returns 400 with informative Content-Type error
     r_nonjson = client.post("/api/predict", data="not json", content_type="text/plain")
     assert r_nonjson.status_code == 400
+    assert "application/json" in r_nonjson.get_json()["message"]
+
+    # Raw NaN/Infinity JSON tokens rejected with 400
+    r_nan = client.post(
+        "/api/predict",
+        data='{"model_name": "LightGBM", "formulation": {"Drug_MW": NaN}, "time_points": [2.0]}',
+        content_type="application/json",
+    )
+    assert r_nan.status_code == 400
+    assert "NaN" in r_nan.get_json()["message"]
+
+    # Valid zero values are preserved cleanly on manually entered formulations
+    zero_valid = dict(valid_f)
+    zero_valid["Drug_TPSA"] = 0.0
+    zero_valid["Number_of_Heteroatoms"] = 0
+    zero_valid["Surfactant_Percent"] = 0.0
+    zero_valid["Initial_Drug_to_Polymer_Ratio"] = 0.0
+    r_zero = client.post(
+        "/api/predict",
+        json={"model_name": "LightGBM", "formulation": zero_valid, "time_points": [2.0, 7.0]},
+    )
+    assert r_zero.status_code == 200
+    assert len(r_zero.get_json()["predictions"]) == 2

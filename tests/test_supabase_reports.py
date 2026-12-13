@@ -3,6 +3,7 @@
 from __future__ import annotations
 import io
 import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -362,3 +363,32 @@ def test_firestore_metadata_schema_consistency(report_env):
     assert meta["storagePath"] == f"{meta['ownerUid']}/{meta['reportId']}.pdf"
     assert meta["contentType"] == "application/pdf"
     assert 0 < meta["fileSize"] <= 15 * 1024 * 1024
+
+
+def test_storage_status_diagnostics_and_dotenv_bom_loading(tmp_path, monkeypatch, report_env):
+    """Verify safe boolean diagnostics never leak secrets and UTF-8 BOM/quoted .env parses cleanly."""
+    from backend.config.settings import _parse_dotenv_file
+
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        '\ufeff# sample\nexport SUPABASE_BUCKET="custom-bucket"\nSUPABASE_SECRET_KEY=\'dummy-test-value\'\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("SUPABASE_SECRET_KEY", "  ")
+    monkeypatch.delenv("SUPABASE_BUCKET", raising=False)
+    _parse_dotenv_file(env_file)
+    assert os.environ["SUPABASE_BUCKET"] == "custom-bucket"
+    assert os.environ["SUPABASE_SECRET_KEY"] == "dummy-test-value"
+
+    res = report_env.client.get("/api/reports/storage-status", headers={"Authorization": "Bearer token-user-a"})
+    assert res.status_code == 200
+    payload = res.get_json()
+    assert payload["configured"] is True
+    assert payload["diagnostics"] == {
+        "SUPABASE_URL_configured": True,
+        "SUPABASE_SECRET_KEY_configured": True,
+        "SUPABASE_BUCKET_configured": True,
+    }
+    serialized = json.dumps(payload)
+    assert "test-secret" not in serialized
+    assert "dummy-test-value" not in serialized

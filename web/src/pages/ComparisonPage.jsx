@@ -12,15 +12,21 @@ import {
   YAxis,
 } from 'recharts';
 import { GitCompare } from 'lucide-react';
-import { apiClient } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { useResearch } from '../context/ResearchContext';
-import { GlassCard, GradientButton, SegmentedTabs } from '../components/ui/PolyDrugUI';
+import { useTheme } from '../context/ThemeContext';
+import { apiClient } from '../services/api';
+import ScientificGlassPanel from '../components/scientific/ScientificGlassPanel';
+import { GradientButton, SegmentedTabs } from '../components/ui/PolyDrugUI';
 
-const COLORS = ['#22D3EE', '#8B5CF6', '#10B981', '#F59E0B'];
+const COLORS = ['#14B8A6', '#22D3EE', '#8B5CF6', '#F59E0B'];
 
 export default function ComparisonPage() {
-  const { referenceData, modelsInfo } = useResearch();
+  const { user } = useAuth();
+  const { referenceData, modelsInfo, refreshQuota } = useResearch();
+  const { isDark } = useTheme();
   const [viewMode, setViewMode] = useState('curves');
+  const [unitMode, setUnitMode] = useState('percent');
   const [modelName, setModelName] = useState('LightGBM');
   const [timeText, setTimeText] = useState('2, 5, 7, 10, 14, 21, 28, 45, 60');
   const [comparison, setComparison] = useState(null);
@@ -33,24 +39,43 @@ export default function ComparisonPage() {
       setError('Reference presets not loaded yet.');
       return;
     }
-    const timePoints = timeText
+
+    const tokens = timeText
       .split(',')
-      .map((s) => Number(s.trim()))
-      .filter((n) => !Number.isNaN(n));
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const parsed = [];
+    for (const tok of tokens) {
+      const n = Number(tok);
+      if (!Number.isFinite(n) || n <= 1.0) {
+        setError(`Invalid time entry "${tok}". All time points must be finite numbers > 1.0.`);
+        return;
+      }
+      parsed.push(n);
+    }
+    if (parsed.length === 0) {
+      setError('Provide at least one valid time point > 1.0.');
+      return;
+    }
 
     setLoading(true);
     setError('');
     try {
-      const res = await apiClient.compare({
-        model_name: modelName,
-        time_points: timePoints,
-        formulations: presets.map((p) => ({
-          label: `${p.preset_name} (#${p.formulation_index})`,
-          formulation: p.formulation,
-        })),
-      });
+      const idToken = user ? await user.getIdToken() : null;
+      const res = await apiClient.compare(
+        {
+          model_name: modelName,
+          time_points: [...parsed].sort((a, b) => a - b),
+          formulations: presets.map((p) => ({
+            label: `${p.preset_name} (#${p.formulation_index})`,
+            formulation: p.formulation,
+          })),
+        },
+        { idToken }
+      );
       setComparison(res);
       setViewMode('curves');
+      refreshQuota();
     } catch (err) {
       setError(err.message || 'Comparison request failed.');
     } finally {
@@ -62,7 +87,12 @@ export default function ComparisonPage() {
     comparison?.time_points?.map((t, idx) => {
       const row = { time_days: t };
       comparison.comparisons.forEach((c) => {
-        row[c.label] = c.predictions[idx]?.release_fraction_clipped ?? null;
+        const pt = c.predictions[idx];
+        row[c.label] = pt
+          ? unitMode === 'percent'
+            ? pt.release_percent
+            : pt.release_fraction_clipped
+          : null;
       });
       return row;
     }) || [];
@@ -98,12 +128,26 @@ export default function ComparisonPage() {
           activeTab={viewMode}
           onChange={setViewMode}
         />
+
+        {viewMode === 'curves' && (
+          <SegmentedTabs
+            tabs={[
+              { id: 'percent', label: 'Percent (%)' },
+              { id: 'fraction', label: 'Fraction [0–1]' },
+            ]}
+            activeTab={unitMode}
+            onChange={setUnitMode}
+          />
+        )}
       </div>
 
-      <GlassCard className="p-6 grid md:grid-cols-2 gap-4">
+      <ScientificGlassPanel className="p-6 grid md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs text-slate-400 mb-1.5">Comparison Model</label>
+          <label htmlFor="cmp-model" className="block text-xs text-slate-400 mb-1.5">
+            Comparison Model
+          </label>
           <select
+            id="cmp-model"
             value={modelName}
             onChange={(e) => setModelName(e.target.value)}
             className="w-full px-3 py-2.5 rounded-xl bg-[#070F20] border border-slate-700/80 text-sm text-white"
@@ -116,15 +160,18 @@ export default function ComparisonPage() {
           </select>
         </div>
         <div>
-          <label className="block text-xs text-slate-400 mb-1.5">Shared Time Grid (days &gt; 1.0)</label>
+          <label htmlFor="cmp-times" className="block text-xs text-slate-400 mb-1.5">
+            Shared Time Grid (days &gt; 1.0)
+          </label>
           <input
+            id="cmp-times"
             type="text"
             value={timeText}
             onChange={(e) => setTimeText(e.target.value)}
             className="w-full px-3 py-2.5 rounded-xl bg-[#070F20] border border-slate-700/80 text-sm text-white"
           />
         </div>
-      </GlassCard>
+      </ScientificGlassPanel>
 
       {error && (
         <div className="p-4 rounded-xl bg-rose-950/60 border border-rose-500/40 text-sm text-rose-200">
@@ -133,42 +180,54 @@ export default function ComparisonPage() {
       )}
 
       {viewMode === 'benchmarks' && (
-        <GlassCard className="p-6 space-y-4">
+        <ScientificGlassPanel className="p-6 space-y-4">
           <h2 className="text-xs font-semibold text-cyan-300 uppercase tracking-wider">
             Upstream Hold-Out Test Metrics (MODEL_CARD.md)
           </h2>
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={benchmarkData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis dataKey="name" stroke="#94a3b8" fontSize={11} />
-                <YAxis stroke="#94a3b8" fontSize={11} domain={[0, 0.36]} />
+                <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e293b' : '#e2e8f0'} />
+                <XAxis dataKey="name" stroke={isDark ? '#94a3b8' : '#475569'} fontSize={11} />
+                <YAxis stroke={isDark ? '#94a3b8' : '#475569'} fontSize={11} domain={[0, 'auto']} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#050B18', borderColor: '#1E3A5F', color: '#f8fafc' }}
+                  contentStyle={{
+                    backgroundColor: isDark ? '#050B18' : '#ffffff',
+                    borderColor: isDark ? '#1E3A5F' : '#cbd5e1',
+                    color: isDark ? '#f8fafc' : '#0f172a',
+                  }}
                 />
                 <Legend />
-                <Bar dataKey="MAE" fill="#22D3EE" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="MAE" fill="#14B8A6" radius={[6, 6, 0, 0]} />
                 <Bar dataKey="RMSE" fill="#8B5CF6" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </GlassCard>
+        </ScientificGlassPanel>
       )}
 
       {viewMode === 'curves' && comparison && (
         <>
-          <GlassCard className="p-6 space-y-4">
+          <ScientificGlassPanel className="p-6 space-y-4">
             <h2 className="text-xs font-semibold text-cyan-300 uppercase tracking-wider">
               Multi-Formulation Release Overlay ({modelName})
             </h2>
             <div className="h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                  <XAxis dataKey="time_days" stroke="#94a3b8" fontSize={12} />
-                  <YAxis stroke="#94a3b8" fontSize={12} domain={[0, 1]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e293b' : '#e2e8f0'} />
+                  <XAxis dataKey="time_days" stroke={isDark ? '#94a3b8' : '#475569'} fontSize={12} />
+                  <YAxis
+                    stroke={isDark ? '#94a3b8' : '#475569'}
+                    fontSize={12}
+                    domain={unitMode === 'percent' ? [0, 100] : [0, 1]}
+                  />
                   <Tooltip
-                    contentStyle={{ backgroundColor: '#050B18', borderColor: '#1E3A5F', color: '#f8fafc' }}
+                    contentStyle={{
+                      backgroundColor: isDark ? '#050B18' : '#ffffff',
+                      borderColor: isDark ? '#1E3A5F' : '#cbd5e1',
+                      color: isDark ? '#f8fafc' : '#0f172a',
+                    }}
                   />
                   <Legend />
                   {comparison.comparisons.map((c, idx) => (
@@ -184,9 +243,9 @@ export default function ComparisonPage() {
                 </LineChart>
               </ResponsiveContainer>
             </div>
-          </GlassCard>
+          </ScientificGlassPanel>
 
-          <GlassCard className="p-6 overflow-x-auto">
+          <ScientificGlassPanel className="p-6 overflow-x-auto">
             <table className="w-full text-left text-xs tabular-nums">
               <thead className="border-b border-slate-800 text-slate-400">
                 <tr>
@@ -215,7 +274,7 @@ export default function ComparisonPage() {
                 })}
               </tbody>
             </table>
-          </GlassCard>
+          </ScientificGlassPanel>
         </>
       )}
     </div>

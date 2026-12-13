@@ -1,5 +1,8 @@
 package com.polydrugai.app
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -18,7 +21,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -28,11 +33,7 @@ import com.polydrugai.app.ui.screens.CatalogAndHistoryScreen
 import com.polydrugai.app.ui.screens.DashboardScreen
 import com.polydrugai.app.ui.screens.PredictionScreen
 import com.polydrugai.app.ui.screens.ResultsAndComparisonScreen
-import com.polydrugai.app.ui.theme.CyanAccent
-import com.polydrugai.app.ui.theme.MutedText
-import com.polydrugai.app.ui.theme.NavyBackground
-import com.polydrugai.app.ui.theme.NavySidebar
-import com.polydrugai.app.ui.theme.NavySurface
+import com.polydrugai.app.ui.theme.LocalPolyDrugPalette
 import com.polydrugai.app.ui.theme.PolyDrugAITheme
 import com.polydrugai.app.ui.viewmodel.MainViewModel
 
@@ -40,18 +41,43 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            PolyDrugAITheme {
-                PolyDrugAppRoot()
+            val vm: MainViewModel = viewModel()
+            PolyDrugAITheme(themePreference = vm.themePreference) {
+                PolyDrugAppRoot(viewModel = vm)
             }
         }
     }
 }
 
+fun openPdfUri(context: Context, uri: Uri): Boolean = runCatching {
+    val intent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, "application/pdf")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    context.startActivity(Intent.createChooser(intent, "Open PLGA Release PDF"))
+    true
+}.getOrDefault(false)
+
+fun sharePdfUri(context: Context, uri: Uri, title: String = "PolyDrug AI Report"): Boolean = runCatching {
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "application/pdf"
+        putExtra(Intent.EXTRA_STREAM, uri)
+        putExtra(Intent.EXTRA_SUBJECT, title)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(Intent.createChooser(intent, "Share PDF Report"))
+    true
+}.getOrDefault(false)
+
 @Composable
-private fun PolyDrugAppRoot(viewModel: MainViewModel = viewModel()) {
+private fun PolyDrugAppRoot(viewModel: MainViewModel) {
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route ?: "auth"
+    val palette = LocalPolyDrugPalette.current
+    val context = LocalContext.current
+
+    val initialDestination = if (viewModel.isSignedIn || viewModel.guestMode) "dashboard" else "auth"
 
     val tabs = listOf(
         Triple("dashboard", "Home", Icons.Default.Dashboard),
@@ -61,26 +87,30 @@ private fun PolyDrugAppRoot(viewModel: MainViewModel = viewModel()) {
     )
 
     Scaffold(
-        containerColor = NavyBackground,
+        containerColor = palette.background,
         bottomBar = {
             if (currentRoute != "auth") {
-                NavigationBar(containerColor = NavySidebar) {
+                NavigationBar(containerColor = palette.sidebar) {
                     tabs.forEach { (route, label, icon) ->
                         NavigationBarItem(
                             selected = currentRoute == route,
                             onClick = {
                                 navController.navigate(route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
                                     launchSingleTop = true
+                                    restoreState = true
                                 }
                             },
                             icon = { Icon(icon, contentDescription = label) },
                             label = { Text(label) },
                             colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = CyanAccent,
-                                selectedTextColor = CyanAccent,
-                                indicatorColor = NavySurface,
-                                unselectedIconColor = MutedText,
-                                unselectedTextColor = MutedText
+                                selectedIconColor = palette.cyanAccent,
+                                selectedTextColor = palette.cyanAccent,
+                                indicatorColor = palette.surface,
+                                unselectedIconColor = palette.mutedText,
+                                unselectedTextColor = palette.mutedText
                             )
                         )
                     }
@@ -90,7 +120,7 @@ private fun PolyDrugAppRoot(viewModel: MainViewModel = viewModel()) {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = "auth",
+            startDestination = initialDestination,
             modifier = Modifier.padding(innerPadding)
         ) {
             composable("auth") {
@@ -107,6 +137,9 @@ private fun PolyDrugAppRoot(viewModel: MainViewModel = viewModel()) {
                     onNavigateCompare = {
                         viewModel.runPresetComparison()
                         navController.navigate("results")
+                    },
+                    onOpenAuth = {
+                        navController.navigate("auth")
                     }
                 )
             }
@@ -116,14 +149,25 @@ private fun PolyDrugAppRoot(viewModel: MainViewModel = viewModel()) {
                 }
             }
             composable("results") {
-                ResultsAndComparisonScreen(viewModel = viewModel)
+                ResultsAndComparisonScreen(
+                    viewModel = viewModel,
+                    onOpenPdf = { uri -> openPdfUri(context, uri) },
+                    onSharePdf = { uri, title -> sharePdfUri(context, uri, title) }
+                )
             }
             composable("history") {
-                CatalogAndHistoryScreen(viewModel = viewModel) {
-                    navController.navigate("auth") {
-                        popUpTo("dashboard") { inclusive = true }
+                CatalogAndHistoryScreen(
+                    viewModel = viewModel,
+                    onOpenResults = { navController.navigate("results") },
+                    onOpenPredict = { navController.navigate("predict") },
+                    onOpenPdf = { uri -> openPdfUri(context, uri) },
+                    onSharePdf = { uri, title -> sharePdfUri(context, uri, title) },
+                    onSignedOut = {
+                        navController.navigate("auth") {
+                            popUpTo(0) { inclusive = true }
+                        }
                     }
-                }
+                )
             }
         }
     }

@@ -3,27 +3,39 @@ import { collection, doc, getDocs, updateDoc } from 'firebase/firestore';
 import { ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useResearch } from '../context/ResearchContext';
+import { apiClient } from '../services/api';
 import { db, isFirebaseConfigured } from '../services/firebase';
 import { DomainAlert, GlassCard } from '../components/ui/PolyDrugUI';
 
 export default function AdminDashboardPage() {
-  const { isAdmin } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { health, modelsInfo } = useResearch();
   const [users, setUsers] = useState([]);
+  const [backendAdminStatus, setBackendAdminStatus] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!isFirebaseConfigured || !db || !isAdmin) return;
+    if (!isFirebaseConfigured || !db || !isAdmin || !user) return;
     getDocs(collection(db, 'users'))
       .then((snap) => setUsers(snap.docs.map((d) => ({ id: d.id, ...d.data() }))))
       .catch((err) => setError(err.message));
-  }, [isAdmin]);
+
+    user
+      .getIdToken()
+      .then((idToken) => apiClient.getAdminStatus(idToken))
+      .then((status) => setBackendAdminStatus(status))
+      .catch(() => setBackendAdminStatus({ authorized: false }));
+  }, [isAdmin, user]);
 
   async function toggleRole(targetUser) {
-    if (!db || !isAdmin) return;
+    if (!db || !isAdmin || targetUser.id === user?.uid) return;
     const nextRole = targetUser.role === 'admin' ? 'researcher' : 'admin';
-    await updateDoc(doc(db, 'users', targetUser.id), { role: nextRole });
-    setUsers((prev) => prev.map((u) => (u.id === targetUser.id ? { ...u, role: nextRole } : u)));
+    try {
+      await updateDoc(doc(db, 'users', targetUser.id), { role: nextRole });
+      setUsers((prev) => prev.map((u) => (u.id === targetUser.id ? { ...u, role: nextRole } : u)));
+    } catch (err) {
+      setError(err.message || 'Unable to update user role.');
+    }
   }
 
   return (
@@ -43,9 +55,23 @@ export default function AdminDashboardPage() {
       {!isAdmin && (
         <DomainAlert title="Administrator Role Required">
           <p>
-            Administrator privileges (<code>role === &quot;admin&quot;</code> in Firestore <code>users/&#123;uid&#125;</code>) are required to manage user roles. Below is the read-only ML engine registry.
+            Administrator privileges (verified via Firebase Auth custom claims or Firestore <code>users/&#123;uid&#125;.role === &quot;admin&quot;</code>) are required to manage user roles.
           </p>
         </DomainAlert>
+      )}
+
+      {isAdmin && backendAdminStatus && (
+        <div
+          className={`p-3.5 rounded-xl border text-xs ${
+            backendAdminStatus.authorized
+              ? 'bg-emerald-950/45 border-emerald-500/35 text-emerald-200'
+              : 'bg-amber-950/45 border-amber-500/35 text-amber-200'
+          }`}
+        >
+          {backendAdminStatus.authorized
+            ? `Backend RBAC verified (${backendAdminStatus.role}, source: ${backendAdminStatus.role_source || 'token'}).`
+            : 'Firestore admin active; backend API admin verification unavailable or pending sync.'}
+        </div>
       )}
 
       {error && (
@@ -112,9 +138,11 @@ export default function AdminDashboardPage() {
                     <td className="py-2.5">
                       <button
                         onClick={() => toggleRole(u)}
-                        className="text-cyan-400 hover:underline font-semibold cursor-pointer"
+                        disabled={u.id === user?.uid}
+                        title={u.id === user?.uid ? 'Cannot demote your own active admin account' : 'Toggle researcher/admin role'}
+                        className="text-cyan-400 hover:underline font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        Toggle Role
+                        {u.id === user?.uid ? 'Current Admin' : 'Toggle Role'}
                       </button>
                     </td>
                   </tr>

@@ -18,26 +18,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.polydrugai.app.ui.components.CurveSeries
 import com.polydrugai.app.ui.components.DomainNoticeCard
 import com.polydrugai.app.ui.components.GlassCard
 import com.polydrugai.app.ui.components.GradientButton
 import com.polydrugai.app.ui.components.PolyDrugLogoMark
-import com.polydrugai.app.ui.theme.AmberWarning
-import com.polydrugai.app.ui.theme.BorderCyan
-import com.polydrugai.app.ui.theme.BorderSubtle
-import com.polydrugai.app.ui.theme.CyanAccent
-import com.polydrugai.app.ui.theme.EmeraldSuccess
-import com.polydrugai.app.ui.theme.MutedText
-import com.polydrugai.app.ui.theme.VioletAccent
-import com.polydrugai.app.ui.theme.WhiteText
+import com.polydrugai.app.ui.components.ReleaseCurveCanvas
+import com.polydrugai.app.ui.theme.LocalPolyDrugPalette
 import com.polydrugai.app.ui.viewmodel.MainViewModel
 
 @Composable
 fun DashboardScreen(
     viewModel: MainViewModel,
     onNavigatePredict: () -> Unit,
-    onNavigateCompare: () -> Unit
+    onNavigateCompare: () -> Unit,
+    onOpenAuth: () -> Unit
 ) {
+    val palette = LocalPolyDrugPalette.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -48,16 +46,30 @@ fun DashboardScreen(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            PolyDrugLogoMark(size = 40.dp)
-            Column {
-                Text("Dashboard", color = WhiteText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    "PLGA Microparticles • Ablation C (Time > 1.0d)",
-                    color = CyanAccent,
-                    fontSize = 11.sp
-                )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                PolyDrugLogoMark(size = 40.dp)
+                Column {
+                    Text("PolyDrug AI Studio", color = palette.primaryText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        "PLGA Microparticles · ${viewModel.quotaInfo?.tier?.uppercase() ?: "WORKSPACE"}",
+                        color = palette.tealAccent,
+                        fontSize = 11.sp
+                    )
+                }
+            }
+            if (!viewModel.isSignedIn) {
+                OutlinedButton(
+                    onClick = onOpenAuth,
+                    border = BorderStroke(1.dp, palette.borderAccent),
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Sign In", color = palette.cyanAccent, fontSize = 11.sp)
+                }
             }
         }
 
@@ -65,81 +77,96 @@ fun DashboardScreen(
             DomainNoticeCard(title = "Backend Connectivity", messages = listOf(it))
         }
 
-        // 3 Compact KPI Tiles matching Android Dashboard design
+        // Real Activity & Quota Strip
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GlassCard(modifier = Modifier.weight(1f), borderColor = BorderCyan) {
-                Text("Models", color = MutedText, fontSize = 10.sp)
+            GlassCard(modifier = Modifier.weight(1f), borderColor = palette.borderAccent) {
+                Text("Models", color = palette.mutedText, fontSize = 10.sp)
                 Text(
                     viewModel.health?.let { "${it.modelsLoaded}/${it.totalModels}" } ?: "0/7",
-                    color = if (viewModel.health != null) EmeraldSuccess else AmberWarning,
+                    color = if (viewModel.health != null) palette.emeraldSuccess else palette.amberWarning,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp
                 )
-                Text("Ready", color = MutedText, fontSize = 10.sp)
+                Text("Ready", color = palette.mutedText, fontSize = 10.sp)
             }
             GlassCard(modifier = Modifier.weight(1f)) {
-                Text("Dataset", color = MutedText, fontSize = 10.sp)
+                Text("Quota Left", color = palette.mutedText, fontSize = 10.sp)
+                Text(
+                    viewModel.quotaInfo?.let { "${it.dailyPredictionsRemaining}/${it.dailyPredictionLimit}" } ?: "—",
+                    color = palette.cyanAccent,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp
+                )
+                Text("Today", color = palette.mutedText, fontSize = 10.sp)
+            }
+            GlassCard(modifier = Modifier.weight(1f)) {
+                Text("Dataset", color = palette.mutedText, fontSize = 10.sp)
                 Text(
                     "${viewModel.datasetFormulations}",
-                    color = CyanAccent,
+                    color = palette.violetAccent,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp
                 )
-                Text("PLGA", color = MutedText, fontSize = 10.sp)
-            }
-            GlassCard(modifier = Modifier.weight(1f)) {
-                Text("History", color = MutedText, fontSize = 10.sp)
-                Text(
-                    "${viewModel.history.size}",
-                    color = VioletAccent,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
-                )
-                Text("Runs", color = MutedText, fontSize = 10.sp)
+                Text("PLGA", color = palette.mutedText, fontSize = 10.sp)
             }
         }
 
-        GradientButton(text = "New Prediction  →", onClick = onNavigatePredict)
+        viewModel.latestPrediction?.let { pred ->
+            GlassCard(borderColor = palette.borderAccent) {
+                Text("Latest Trajectory (${pred.modelInfo.name})", color = palette.cyanAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                ReleaseCurveCanvas(
+                    seriesList = listOf(CurveSeries(pred.modelInfo.name, palette.tealAccent, pred.predictions))
+                )
+            }
+        }
+
+        GradientButton(text = "Launch Formulation Wizard  →", onClick = onNavigatePredict)
 
         GlassCard {
-            Text("MODEL_CARD.md Hold-Out Metrics", color = CyanAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            Text("MODEL_CARD.md Hold-Out Metrics", color = palette.cyanAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             viewModel.models.forEach { m ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
                         m.name + if (m.isDefault) " (Default)" else "",
-                        color = WhiteText,
+                        color = palette.primaryText,
                         fontSize = 12.sp,
                         fontWeight = if (m.isDefault) FontWeight.SemiBold else FontWeight.Normal
                     )
-                    Text("MAE ${m.testMae} | RMSE ${m.testRmse}", color = MutedText, fontSize = 11.sp)
+                    Text("MAE ${m.testMae} | RMSE ${m.testRmse}", color = palette.mutedText, fontSize = 11.sp)
                 }
             }
         }
 
         GlassCard {
-            Text("Quick Release Presets", color = CyanAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            Text("Quick Release Presets", color = palette.cyanAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             viewModel.presets.forEach { preset ->
                 OutlinedButton(
                     onClick = {
                         viewModel.applyPreset(preset)
                         onNavigatePredict()
                     },
-                    border = BorderStroke(1.dp, BorderSubtle),
+                    border = BorderStroke(1.dp, palette.borderSubtle),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("${preset.presetName} Preset (#${preset.formulationIndex})", color = WhiteText, fontSize = 12.sp)
+                    Text(
+                        "${preset.presetName} Preset (#${preset.formulationIndex} · PLGA ${MainViewModel.formatPlgaRatio(preset.formulation.laGa)})",
+                        color = palette.primaryText,
+                        fontSize = 12.sp
+                    )
                 }
             }
         }
 
-        OutlinedButton(
-            onClick = onNavigateCompare,
-            border = BorderStroke(1.dp, BorderCyan),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Compare Slow / Medium / Fast Presets", color = CyanAccent, fontWeight = FontWeight.SemiBold)
+        if (viewModel.isSignedIn) {
+            OutlinedButton(
+                onClick = onNavigateCompare,
+                border = BorderStroke(1.dp, palette.borderAccent),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Compare Slow / Medium / Fast Presets", color = palette.cyanAccent, fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }

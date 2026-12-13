@@ -4,7 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { useResearch } from '../context/ResearchContext';
 import { apiClient } from '../services/api';
 import { generatePredictionPdf } from '../utils/pdfReport';
-import { DomainAlert, GlassCard, GradientButton } from '../components/ui/PolyDrugUI';
+import ScientificGlassPanel from '../components/scientific/ScientificGlassPanel';
+import { DomainAlert, GradientButton } from '../components/ui/PolyDrugUI';
 
 export default function ReportsPage() {
   const { user, profile } = useAuth();
@@ -13,6 +14,8 @@ export default function ReportsPage() {
     historyItems,
     savedReports,
     setSavedReports,
+    quotaInfo,
+    refreshQuota,
     recordReport,
     removeReportRecord,
   } = useResearch();
@@ -21,7 +24,7 @@ export default function ReportsPage() {
   const [uploadProgress, setUploadProgress] = useState(0);
   const [loadingList, setLoadingList] = useState(false);
   const [busyId, setBusyId] = useState(null);
-  const [notice, setNotice] = useState(null); // { type: 'success' | 'error', text: string }
+  const [notice, setNotice] = useState(null);
 
   const targetPrediction = activePrediction || historyItems[0];
 
@@ -61,6 +64,8 @@ export default function ReportsPage() {
     setNotice(null);
     setUploading(true);
     setUploadProgress(0);
+    let uploaded = null;
+    let idToken = null;
     try {
       const researcherName = profile?.displayName || user?.email || 'PolyDrug AI Researcher';
       const doc = generatePredictionPdf(entry, researcherName);
@@ -77,8 +82,8 @@ export default function ReportsPage() {
         return;
       }
 
-      const idToken = await user.getIdToken();
-      const uploaded = await apiClient.uploadReport({
+      idToken = await user.getIdToken();
+      uploaded = await apiClient.uploadReport({
         idToken,
         fileBlob: pdfBlob,
         fileName,
@@ -87,21 +92,30 @@ export default function ReportsPage() {
         onProgress: setUploadProgress,
       });
 
-      await recordReport({
-        reportId: uploaded.reportId,
-        fileName: uploaded.fileName,
-        storagePath: uploaded.storagePath,
-        contentType: uploaded.contentType,
-        fileSize: uploaded.fileSize,
-        predictionId: entry.id || '',
-        predictionTitle: entry.title || 'PLGA Prediction Report',
-        modelName: entry.modelName || 'LightGBM',
-      });
+      // Atomic compensation: if Firestore metadata write fails, remove uploaded Supabase object
+      try {
+        await recordReport({
+          reportId: uploaded.reportId,
+          fileName: uploaded.fileName,
+          storagePath: uploaded.storagePath,
+          contentType: uploaded.contentType,
+          fileSize: uploaded.fileSize,
+          predictionId: entry.id || '',
+          predictionTitle: entry.title || 'PLGA Prediction Report',
+          modelName: entry.modelName || 'LightGBM',
+        });
+      } catch (metaErr) {
+        await apiClient.deleteReport(idToken, uploaded.reportId).catch(() => {});
+        throw new Error(
+          `Firestore metadata sync failed (${metaErr.message}); rolled back Supabase upload cleanly.`
+        );
+      }
 
       setUploadProgress(100);
+      refreshQuota();
       setNotice({
         type: 'success',
-        text: `Uploaded ${uploaded.fileName} (${Math.ceil(uploaded.fileSize / 1024)} KB) to private Supabase Storage.`,
+        text: `Uploaded ${uploaded.fileName} (${Math.ceil(uploaded.fileSize / 1024)} KB) to private Supabase Storage and synced Firestore metadata.`,
       });
     } catch (err) {
       setNotice({ type: 'error', text: err.message || 'Report upload failed.' });
@@ -140,7 +154,14 @@ export default function ReportsPage() {
     setNotice(null);
     try {
       const idToken = await user.getIdToken();
-      await apiClient.deleteReport(idToken, reportId);
+      try {
+        await apiClient.deleteReport(idToken, reportId);
+      } catch (storageErr) {
+        // Still allow Firestore orphan cleanup if object was already absent (404)
+        if (storageErr?.status !== 404) {
+          throw storageErr;
+        }
+      }
       await removeReportRecord(reportId);
       setNotice({ type: 'success', text: `Deleted report ${rep.fileName || reportId}.` });
     } catch (err) {
@@ -156,14 +177,18 @@ export default function ReportsPage() {
         <div>
           <h1 className="text-2xl font-bold text-white">Research Reports (PDF)</h1>
           <p className="text-sm text-slate-400">
-            Generate scientific PLGA release PDFs and securely store them in private Supabase Storage via Flask.
+            Generate scientific PLGA release PDFs (with vector curve plot) and store privately in Supabase Storage (
+            {quotaInfo
+              ? `${quotaInfo.daily_pdf_uploads_remaining}/${quotaInfo.daily_pdf_upload_limit} uploads left today`
+              : '15 MB max'}
+            ).
           </p>
         </div>
         <button
           type="button"
           onClick={refreshCloudReports}
           disabled={!user || loadingList}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B1528] border border-cyan-500/35 text-cyan-300 text-xs font-semibold hover:border-cyan-400 disabled:opacity-40 cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0B1528] border border-teal-500/35 text-cyan-300 text-xs font-semibold hover:border-teal-400 disabled:opacity-40 cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loadingList ? 'animate-spin' : ''}`} />
           Sync Cloud Reports
@@ -185,12 +210,12 @@ export default function ReportsPage() {
       {!user && (
         <DomainAlert title="Authentication Required for Cloud Storage">
           <p>
-            Private Supabase Storage uploads verify your Firebase ID token on the Flask backend. Sign in via Firebase to upload, list, download, and delete cloud PDF reports.
+            Private Supabase Storage uploads verify your Firebase ID token on Flask. Sign in via Google or Email/Password to upload, list, download, and delete cloud PDF reports.
           </p>
         </DomainAlert>
       )}
 
-      <GlassCard className="p-6 space-y-4">
+      <ScientificGlassPanel className="p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="h-11 w-11 rounded-xl bg-rose-500/15 border border-rose-500/40 flex items-center justify-center text-rose-400 font-bold text-xs">
@@ -225,11 +250,11 @@ export default function ReportsPage() {
             />
           </div>
         )}
-      </GlassCard>
+      </ScientificGlassPanel>
 
-      <GlassCard className="p-6 space-y-4">
+      <ScientificGlassPanel className="p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <FileText className="w-4 h-4 text-cyan-400" />
+          <FileText className="w-4 h-4 text-teal-400" />
           <h2 className="text-base font-semibold text-white">
             Stored Reports ({savedReports.length})
           </h2>
@@ -286,7 +311,7 @@ export default function ReportsPage() {
             })}
           </div>
         )}
-      </GlassCard>
+      </ScientificGlassPanel>
     </div>
   );
 }

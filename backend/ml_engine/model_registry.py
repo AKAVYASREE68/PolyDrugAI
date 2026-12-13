@@ -129,9 +129,9 @@ class ModelRegistry:
             for spec in MODEL_SPECS
         ]
 
-    def has_model(self, model_name: str) -> bool:
-        """Check whether a model name exists in the registry."""
-        return model_name in self._models
+    def has_model(self, model_name: Any) -> bool:
+        """Check whether a string model name exists in the registry."""
+        return isinstance(model_name, str) and model_name in self._models
 
     def get_spec(self, model_name: str) -> ModelSpec:
         """Return ModelSpec for a valid model name."""

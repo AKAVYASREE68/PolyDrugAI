@@ -15,21 +15,28 @@ android {
         applicationId = "com.polydrugai.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "2.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
 
-        val apiBaseUrl = (project.findProperty("POLYDRUG_API_URL") as String?) ?: "http://10.0.2.2:5000"
+        val apiBaseUrl =
+            (project.findProperty("POLYDRUG_API_URL") as String?)
+                ?: "https://polydrug-ai-backend.onrender.com"
         buildConfigField("String", "DEFAULT_API_BASE_URL", "\"$apiBaseUrl\"")
+
+        val googleWebClientId =
+            (project.findProperty("GOOGLE_WEB_CLIENT_ID") as String?) ?: ""
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -80,10 +87,13 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
 
-    // Firebase Authentication & Cloud Firestore
+    // Firebase Authentication, Cloud Firestore & Native Google Credential Manager
     implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
     implementation("com.google.firebase:firebase-auth-ktx")
     implementation("com.google.firebase:firebase-firestore-ktx")
+    implementation("androidx.credentials:credentials:1.2.2")
+    implementation("androidx.credentials:credentials-play-services-auth:1.2.2")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     // Unit Testing
     testImplementation("junit:junit:4.13.2")

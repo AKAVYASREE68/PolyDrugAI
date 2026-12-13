@@ -10,10 +10,49 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
-    function isAdmin() {
+    function hasAdminClaim() {
+      return isSignedIn()
+        && (request.auth.token.admin == true || request.auth.token.role == 'admin');
+    }
+
+    function hasFirestoreAdminRole() {
       return isSignedIn()
         && exists(/databases/$(database)/documents/users/$(request.auth.uid))
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isAdmin() {
+      return hasAdminClaim() || hasFirestoreAdminRole();
+    }
+
+    function isExistingOwner() {
+      return isSignedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    function isValidOwnerOnCreate() {
+      return isSignedIn()
+        && request.resource.data.ownerUid is string
+        && request.resource.data.ownerUid == request.auth.uid;
+    }
+
+    function isOwnerUidImmutable() {
+      return request.resource.data.ownerUid is string
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+    }
+
+    function isValidReportSchema(expectedOwnerUid, docId) {
+      return request.resource.data.ownerUid == expectedOwnerUid
+        && request.resource.data.reportId is string
+        && request.resource.data.reportId == docId
+        && request.resource.data.reportId.matches('^[A-Za-z0-9_-]{4,64}$')
+        && request.resource.data.fileName is string
+        && request.resource.data.fileName.size() > 0
+        && request.resource.data.storagePath is string
+        && request.resource.data.storagePath == (expectedOwnerUid + '/' + request.resource.data.reportId + '.pdf')
+        && request.resource.data.contentType == 'application/pdf'
+        && request.resource.data.fileSize is int
+        && request.resource.data.fileSize > 0
+        && request.resource.data.fileSize <= 15728640;
     }
 
     // Researcher & Admin User Profiles
@@ -29,59 +68,49 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Custom Drug Catalog (shared read for researchers; owner/admin write)
+    // Custom Drug Catalog (shared read for researchers; owner/admin write, ownerUid immutable)
     match /drugs/{drugId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn()
-        && request.resource.data.ownerUid == request.auth.uid;
-      allow update, delete: if isSignedIn()
-        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow create: if isValidOwnerOnCreate();
+      allow update: if (isExistingOwner() || isAdmin()) && isOwnerUidImmutable();
+      allow delete: if isExistingOwner() || isAdmin();
     }
 
-    // Custom PLGA Polymer Catalog
+    // Custom PLGA Polymer Catalog (shared read for researchers; owner/admin write, ownerUid immutable)
     match /polymers/{polymerId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn()
-        && request.resource.data.ownerUid == request.auth.uid;
-      allow update, delete: if isSignedIn()
-        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow create: if isValidOwnerOnCreate();
+      allow update: if (isExistingOwner() || isAdmin()) && isOwnerUidImmutable();
+      allow delete: if isExistingOwner() || isAdmin();
     }
 
-    // Saved Formulations
+    // Saved Formulations (owner-isolated; ownerUid immutable)
     match /formulations/{formulationId} {
-      allow read: if isSignedIn()
-        && (resource.data.ownerUid == request.auth.uid || isAdmin());
-      allow create: if isSignedIn()
-        && request.resource.data.ownerUid == request.auth.uid;
-      allow update, delete: if isSignedIn()
-        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow read: if isExistingOwner() || isAdmin();
+      allow create: if isValidOwnerOnCreate();
+      allow update: if (isExistingOwner() || isAdmin()) && isOwnerUidImmutable();
+      allow delete: if isExistingOwner() || isAdmin();
     }
 
-    // Prediction History
+    // Prediction History (owner-isolated; ownerUid immutable)
     match /predictions/{predictionId} {
-      allow read: if isSignedIn()
-        && (resource.data.ownerUid == request.auth.uid || isAdmin());
-      allow create: if isSignedIn()
-        && request.resource.data.ownerUid == request.auth.uid;
-      allow update, delete: if isSignedIn()
-        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow read: if isExistingOwner() || isAdmin();
+      allow create: if isValidOwnerOnCreate();
+      allow update: if (isExistingOwner() || isAdmin()) && isOwnerUidImmutable();
+      allow delete: if isExistingOwner() || isAdmin();
     }
 
-    // PDF Report Metadata (backed by private Supabase Storage bucket)
+    // PDF Report Metadata (owner-isolated, strict storagePath/type/size validation, ownerUid immutable)
     match /reports/{reportId} {
-      allow read: if isSignedIn()
-        && (resource.data.ownerUid == request.auth.uid || isAdmin());
-      allow create: if isSignedIn()
-        && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.reportId is string
-        && request.resource.data.fileName is string
-        && request.resource.data.storagePath is string
-        && request.resource.data.contentType == 'application/pdf'
-        && request.resource.data.fileSize is int
-        && request.resource.data.fileSize > 0
-        && request.resource.data.fileSize <= 15728640;
-      allow update, delete: if isSignedIn()
-        && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow read: if isExistingOwner() || isAdmin();
+      allow create: if isValidOwnerOnCreate()
+        && isValidReportSchema(request.auth.uid, reportId);
+      allow update: if (isExistingOwner() || isAdmin())
+        && isOwnerUidImmutable()
+        && request.resource.data.reportId == resource.data.reportId
+        && request.resource.data.storagePath == resource.data.storagePath
+        && isValidReportSchema(resource.data.ownerUid, reportId);
+      allow delete: if isExistingOwner() || isAdmin();
     }
   }
 }

@@ -1,62 +1,210 @@
 @import "tailwindcss";
 
-:root {
-  --pd-bg-canvas: #050B18;
-  --pd-bg-sidebar: #081124;
-  --pd-bg-surface: rgba(11, 21, 40, 0.88);
-  --pd-bg-input: #070F20;
-  --pd-border-subtle: rgba(56, 189, 248, 0.18);
-  --pd-border-violet: rgba(139, 92, 246, 0.28);
-  --pd-cyan: #22D3EE;
-  --pd-blue: #3B82F6;
-  --pd-violet: #8B5CF6;
+:root,
+html.dark {
+  --pd-bg-canvas: #030812;
+  --pd-bg-sidebar: rgba(6, 13, 28, 0.96);
+  --pd-bg-surface: rgba(8, 19, 36, 0.84);
+  --pd-bg-elevated: rgba(11, 24, 46, 0.92);
+  --pd-bg-input: #060e1f;
+  --pd-text-primary: #f8fafc;
+  --pd-text-secondary: #94a3b8;
+  --pd-text-muted: #64748b;
+  --pd-border-subtle: rgba(45, 212, 191, 0.18);
+  --pd-border-strong: rgba(34, 211, 238, 0.36);
+  --pd-emerald: #10b981;
+  --pd-teal: #14b8a6;
+  --pd-cyan: #22d3ee;
+  --pd-blue: #3b82f6;
+  --pd-violet: #8b5cf6;
+  --pd-grid-line: rgba(20, 184, 166, 0.05);
+  --pd-chart-grid: #1e293b;
+  --pd-chart-axis: #94a3b8;
+  --pd-tooltip-bg: #050b18;
+  --pd-tooltip-border: #1e3a5f;
+}
+
+html.light {
+  --pd-bg-canvas: #f3f7fa;
+  --pd-bg-sidebar: rgba(255, 255, 255, 0.96);
+  --pd-bg-surface: rgba(255, 255, 255, 0.94);
+  --pd-bg-elevated: #ffffff;
+  --pd-bg-input: #f8fafc;
+  --pd-text-primary: #0f172a;
+  --pd-text-secondary: #475569;
+  --pd-text-muted: #64748b;
+  --pd-border-subtle: rgba(15, 23, 42, 0.1);
+  --pd-border-strong: rgba(13, 148, 136, 0.32);
+  --pd-emerald: #059669;
+  --pd-teal: #0d9488;
+  --pd-cyan: #0284c7;
+  --pd-blue: #2563eb;
+  --pd-violet: #7c3aed;
+  --pd-grid-line: rgba(13, 148, 136, 0.06);
+  --pd-chart-grid: #e2e8f0;
+  --pd-chart-axis: #475569;
+  --pd-tooltip-bg: #ffffff;
+  --pd-tooltip-border: #cbd5e1;
 }
 
 @layer base {
   body {
     background-color: var(--pd-bg-canvas);
-    color: #F8FAFC;
+    color: var(--pd-text-primary);
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  html.dark body {
     background-image:
-      radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.14), transparent 36%),
-      radial-gradient(circle at 88% 85%, rgba(139, 92, 246, 0.15), transparent 38%);
+      radial-gradient(circle at 50% 24%, rgba(16, 185, 129, 0.14), transparent 44%),
+      radial-gradient(circle at 14% 12%, rgba(34, 211, 238, 0.11), transparent 36%),
+      radial-gradient(circle at 86% 84%, rgba(139, 92, 246, 0.12), transparent 38%);
     background-attachment: fixed;
   }
 
-  input[type="number"]::-webkit-inner-spin-button,
-  input[type="number"]::-webkit-outer-spin-button {
-    opacity: 0.5;
+  html.light body {
+    background-image:
+      radial-gradient(circle at 50% 18%, rgba(13, 148, 136, 0.08), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(37, 99, 235, 0.06), transparent 40%);
+    background-attachment: fixed;
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    opacity: 0.55;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--pd-cyan);
+    outline-offset: 2px;
   }
 }
 
 .science-grid {
   background-image:
-    linear-gradient(to right, rgba(34, 211, 238, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(139, 92, 246, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, var(--pd-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--pd-grid-line) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
 .pd-glass {
   background: var(--pd-bg-surface);
   border: 1px solid var(--pd-border-subtle);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.75);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 36px -16px rgba(2, 6, 23, 0.45);
+}
+
+html.light .pd-glass {
+  box-shadow: 0 10px 30px -14px rgba(15, 23, 42, 0.12);
+}
+
+.pd-surface-input {
+  background-color: var(--pd-bg-input);
+  color: var(--pd-text-primary);
+  border-color: var(--pd-border-subtle);
+}
+
+.pd-text-primary {
+  color: var(--pd-text-primary);
+}
+
+.pd-text-secondary {
+  color: var(--pd-text-secondary);
 }
 
 .pd-gradient-btn {
-  background: linear-gradient(90deg, #06B6D4 0%, #3B82F6 52%, #8B5CF6 100%);
-  box-shadow: 0 6px 20px -4px rgba(34, 211, 238, 0.38);
+  background: linear-gradient(90deg, #0d9488 0%, #0891b2 48%, #6366f1 100%);
+  box-shadow: 0 8px 22px -6px rgba(20, 184, 166, 0.42);
 }
 
 .pd-gradient-btn:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.07);
 }
 
 .pd-active-nav {
-  background: linear-gradient(90deg, rgba(6, 182, 212, 0.24) 0%, rgba(59, 130, 246, 0.18) 60%, rgba(139, 92, 246, 0.18) 100%);
-  border: 1px solid rgba(34, 211, 238, 0.42);
+  background: linear-gradient(
+    90deg,
+    rgba(16, 185, 129, 0.2) 0%,
+    rgba(6, 182, 212, 0.16) 55%,
+    rgba(139, 92, 246, 0.16) 100%
+  );
+  border: 1px solid rgba(45, 212, 191, 0.45);
+}
+
+html.light .pd-active-nav {
+  background: linear-gradient(90deg, rgba(13, 148, 136, 0.14), rgba(2, 132, 199, 0.12));
+  border: 1px solid rgba(13, 148, 136, 0.4);
+}
+
+/* Light-mode compatibility overrides for utility-toned dark-first cards */
+html.light .text-white {
+  color: #0f172a;
+}
+
+html.light .pd-gradient-btn,
+html.light .pd-gradient-btn .text-white,
+html.light .text-on-brand {
+  color: #ffffff;
+}
+
+html.light .bg-\[\#050B18\],
+html.light .bg-\[\#030812\] {
+  background-color: #f3f7fa;
+}
+
+html.light .bg-\[\#070F20\],
+html.light .bg-\[\#0B1528\],
+html.light .bg-\[\#081124\]\/85,
+html.light .bg-\[\#081124\]\/95,
+html.light .bg-\[\#060D1C\]\/60 {
+  background-color: #ffffff;
+}
+
+html.light .text-slate-300,
+html.light .text-slate-200 {
+  color: #334155;
+}
+
+html.light .text-slate-400 {
+  color: #475569;
+}
+
+html.light .text-cyan-300,
+html.light .text-cyan-400,
+html.light .text-cyan-200 {
+  color: #0f766e;
+}
+
+html.light .text-violet-300 {
+  color: #6d28d9;
+}
+
+html.light .text-emerald-400,
+html.light .text-emerald-300 {
+  color: #047857;
+}
+
+html.light .border-slate-800,
+html.light .border-slate-800\/80,
+html.light .border-slate-700\/80,
+html.light .border-slate-700 {
+  border-color: #cbd5e1;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

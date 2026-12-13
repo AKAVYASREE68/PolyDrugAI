@@ -27,6 +27,32 @@ data class ModelsResponse(
     val models: List<ModelSpecDto>
 )
 
+data class AccessQuotaResponse(
+    val tier: String = "guest",
+    @SerializedName("entitlement_source") val entitlementSource: String = "anonymous_guest",
+    @SerializedName("daily_prediction_limit") val dailyPredictionLimit: Int = 2,
+    @SerializedName("daily_predictions_used") val dailyPredictionsUsed: Int = 0,
+    @SerializedName("daily_predictions_remaining") val dailyPredictionsRemaining: Int = 2,
+    @SerializedName("daily_pdf_upload_limit") val dailyPdfUploadLimit: Int = 0,
+    @SerializedName("daily_pdf_uploads_used") val dailyPdfUploadsUsed: Int = 0,
+    @SerializedName("daily_pdf_uploads_remaining") val dailyPdfUploadsRemaining: Int = 0,
+    @SerializedName("max_saved_predictions") val maxSavedPredictions: Int = 0,
+    @SerializedName("allowed_models") val allowedModels: List<String> = listOf("LightGBM"),
+    @SerializedName("presets_only") val presetsOnly: Boolean = true,
+    @SerializedName("can_compare") val canCompare: Boolean = false,
+    @SerializedName("can_save_cloud") val canSaveCloud: Boolean = false,
+    @SerializedName("can_export_pdf") val canExportPdf: Boolean = false,
+    @SerializedName("guest_token") val guestToken: String? = null
+)
+
+data class AccessUsageSummaryDto(
+    val tier: String = "guest",
+    @SerializedName("daily_prediction_limit") val dailyPredictionLimit: Int = 2,
+    @SerializedName("daily_predictions_used") val dailyPredictionsUsed: Int = 0,
+    @SerializedName("daily_predictions_remaining") val dailyPredictionsRemaining: Int = 2,
+    @SerializedName("guest_token") val guestToken: String? = null
+)
+
 data class FormulationPayload(
     @SerializedName("Drug_MW") val drugMw: Double = 314.469,
     @SerializedName("Drug_TPSA") val drugTpsa: Double = 55.98,
@@ -78,7 +104,8 @@ data class PredictResponse(
     @SerializedName("model_info") val modelInfo: ModelInfoSummaryDto,
     val predictions: List<ReleasePointDto>,
     @SerializedName("overlay_models") val overlayModels: Map<String, List<ReleasePointDto>> = emptyMap(),
-    val warnings: List<String> = emptyList()
+    val warnings: List<String> = emptyList(),
+    val access: AccessUsageSummaryDto? = null
 )
 
 data class CompareEntryRequest(
@@ -102,7 +129,8 @@ data class ComparisonSeriesDto(
 data class CompareResponse(
     @SerializedName("time_points") val timePoints: List<Double>,
     val comparisons: List<ComparisonSeriesDto>,
-    @SerializedName("shared_warnings") val sharedWarnings: List<String> = emptyList()
+    @SerializedName("shared_warnings") val sharedWarnings: List<String> = emptyList(),
+    val access: AccessUsageSummaryDto? = null
 )
 
 data class DatasetSummaryDto(
@@ -171,7 +199,10 @@ data class ReportItemDto(
     val storagePath: String,
     val contentType: String,
     val fileSize: Long? = null,
-    val createdAt: String? = null
+    val createdAt: String? = null,
+    val predictionId: String? = null,
+    val predictionTitle: String? = null,
+    val modelName: String? = null
 )
 
 data class ReportListResponse(

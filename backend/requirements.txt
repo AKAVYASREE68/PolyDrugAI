@@ -11,4 +11,3 @@ scipy==1.17.1
 joblib==1.6.0
 requests==2.34.2
 google-auth==2.63.5
-pytest==9.2.0

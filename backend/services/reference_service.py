@@ -25,6 +25,10 @@ class ReferenceService:
         self._gt1 = self._df[self._df["Time"] > 1.0].copy()
         self._by_form = self._df.groupby("Formulation_Index").first()
         self._bounds = self._compute_bounds()
+        self._summary_cache = self._build_summary()
+        self._drugs_cache = self._build_drugs(limit=100)
+        self._polymers_cache = self._build_polymers(limit=100)
+        self._presets_cache = self._build_presets()
 
     def _compute_bounds(self) -> dict[str, dict[str, float]]:
         bounds: dict[str, dict[str, float]] = {}
@@ -46,8 +50,8 @@ class ReferenceService:
         """Return observed min/median/max bounds from standardized_df.pkl."""
         return self._bounds
 
-    def get_summary(self) -> dict[str, Any]:
-        """Return dataset statistics and domain metadata."""
+    def _build_summary(self) -> dict[str, Any]:
+        """Compute dataset statistics and domain metadata."""
         drug_cols = ["Drug_MW", "Drug_TPSA", "Number_of_Heteroatoms", "Drug_LogP"]
         return {
             "source_file": "outputs_v2_concise/data/standardized_df.pkl",
@@ -66,8 +70,12 @@ class ReferenceService:
             "domain": "PLGA microparticles (in vitro cumulative release fraction, Time > 1.0 day)",
         }
 
-    def list_drugs(self, limit: int = 100) -> list[dict[str, Any]]:
-        """Return unique drug descriptor signatures observed in standardized_df.pkl."""
+    def get_summary(self) -> dict[str, Any]:
+        """Return cached dataset statistics and domain metadata."""
+        return self._summary_cache
+
+    def _build_drugs(self, limit: int = 100) -> list[dict[str, Any]]:
+        """Build unique drug descriptor signatures observed in standardized_df.pkl."""
         drug_cols = ["Drug_MW", "Drug_TPSA", "Number_of_Heteroatoms", "Drug_LogP"]
         grouped = (
             self._df.groupby(drug_cols)
@@ -81,7 +89,7 @@ class ReferenceService:
             .head(limit)
         )
         items: list[dict[str, Any]] = []
-        for idx, row in grouped.iterrows():
+        for _idx, row in grouped.iterrows():
             items.append(
                 {
                     "id": f"ref-drug-{int(row['sample_formulation_index'])}",
@@ -97,8 +105,23 @@ class ReferenceService:
             )
         return items
 
-    def list_polymers(self, limit: int = 100) -> list[dict[str, Any]]:
-        """Return unique PLGA polymer grades (LA_GA + Polymer_MW) observed in standardized_df.pkl."""
+    def list_drugs(self, limit: int = 100) -> list[dict[str, Any]]:
+        """Return unique drug descriptor signatures observed in standardized_df.pkl."""
+        return self._drugs_cache[:limit]
+
+    @staticmethod
+    def format_plga_ratio_label(la_ga: float) -> str:
+        """Convert LA:GA mass/molar ratio (e.g. 1.0 -> 50:50, 3.0 -> 75:25, 5.67 -> 85:15)."""
+        if la_ga <= 0:
+            return f"LA/GA={la_ga:.2f}"
+        la_pct = int(round(100.0 * la_ga / (1.0 + la_ga)))
+        ga_pct = max(0, 100 - la_pct)
+        if ga_pct > 0 and abs(la_ga - (la_pct / ga_pct)) < 0.08:
+            return f"{la_pct}:{ga_pct}"
+        return f"LA/GA={la_ga:.2f}"
+
+    def _build_polymers(self, limit: int = 100) -> list[dict[str, Any]]:
+        """Build unique PLGA polymer grades (LA_GA + Polymer_MW) observed in standardized_df.pkl."""
         grouped = (
             self._by_form.groupby(["LA_GA", "Polymer_MW"])
             .agg(
@@ -113,19 +136,24 @@ class ReferenceService:
         items: list[dict[str, Any]] = []
         for idx, row in grouped.iterrows():
             la_ga = float(row["LA_GA"])
-            ratio_label = f"{int(round(la_ga * 50))}:{50}" if la_ga in (1.0, 3.0) else f"LA/GA={la_ga:.2f}"
+            ratio_label = self.format_plga_ratio_label(la_ga)
             items.append(
                 {
                     "id": f"ref-poly-{idx + 1}",
                     "label": f"PLGA ({ratio_label}, {row['Polymer_MW']:.1f} kDa)",
                     "Polymer_MW": float(row["Polymer_MW"]),
                     "LA_GA": la_ga,
+                    "ratio_label": ratio_label,
                     "formulation_count": int(row["formulation_count"]),
                     "median_particle_size": float(row["median_particle_size"]),
                     "median_surfactant_percent": float(row["median_surfactant_percent"]),
                 }
             )
         return items
+
+    def list_polymers(self, limit: int = 100) -> list[dict[str, Any]]:
+        """Return unique PLGA polymer grades (LA_GA + Polymer_MW) observed in standardized_df.pkl."""
+        return self._polymers_cache[:limit]
 
     def get_formulation(self, formulation_id: int) -> dict[str, Any]:
         """Return descriptor payload and experimental release curve for a formulation index."""
@@ -152,8 +180,8 @@ class ReferenceService:
             "weibull_converged": bool(first["Weibull_converged"]),
         }
 
-    def get_presets(self) -> list[dict[str, Any]]:
-        """Return verified Slow, Medium, and Fast release presets from standardized_df.pkl."""
+    def _build_presets(self) -> list[dict[str, Any]]:
+        """Build verified Slow, Medium, and Fast release presets from standardized_df.pkl."""
         presets: list[dict[str, Any]] = []
         descriptions = {
             "Slow": "Sustained multi-month PLGA 75:25 formulation (Formulation #264, 108 kDa, KP_k=0.129).",
@@ -175,3 +203,15 @@ class ReferenceService:
                 }
             )
         return presets
+
+    def get_presets(self) -> list[dict[str, Any]]:
+        """Return verified Slow, Medium, and Fast release presets from standardized_df.pkl."""
+        return self._presets_cache
+
+    def is_known_preset_formulation(self, formulation: dict[str, float], tol: float = 1e-3) -> bool:
+        """Check whether supplied formulation matches one of the verified sample presets."""
+        for preset in self._presets_cache:
+            ref = preset["formulation"]
+            if all(abs(float(formulation.get(f, 0.0)) - float(ref[f])) <= tol for f in REQUIRED_FORMULATION_FIELDS):
+                return True
+        return False

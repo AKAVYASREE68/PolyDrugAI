@@ -46,3 +46,10 @@ Every limitation below is grounded in direct inspection of `PolyDrugAI/original_
 1. **Unbounded Outputs:** Models do not enforce `[0, 1]` bounds (`CatBoost` produced `-0.0215`, `LightGBM` produced `1.1385`, `NeuralNetwork` produced `1.4016` on `df_gt1`). Any API clipping to `[0.0, 1.0]` must be reported transparently alongside raw prediction flags.
 2. **Non-Monotonic Curves:** Pointwise regression models (`LightGBM`, `RandomForest`, `CatBoost`, `DecisionTree`) can predict temporary decreases in cumulative drug release as `Time` increases (verified on Formulation 1 between `1.89` and `48.76` days).
 3. **No Native Uncertainty or SHAP:** Neither prediction intervals nor SHAP explainers exist in the upstream artifacts. PolyDrug AI must **not** fabricate SHAP plots or confidence intervals.
+
+---
+
+## 7. Upstream Attribution & Licensing Notice
+
+- **Original Repository:** `Pharmaceutical-ML-lab/Predictive-Modelling-of-Drug-Release-from-PLGA-Microparticles-Using-AI` (`e04529edbf4b07b1780fc99185f696c25f215ff3`) by Hasan Alabsi, Ahmad Zuhier Mohammad Bahlool, and Abdelrahman Bizzari (RCSI / Pharmaceutical-ML-lab).
+- **Licensing Status:** The upstream GitHub repository contains **no `LICENSE` file**. PolyDrug AI preserves `original_source/` unmodified as a submodule and cites original authorship across UI, API, and PDF exports; public redistribution of the upstream model binaries/dataset remains subject to author permission.

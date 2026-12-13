@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -19,21 +20,20 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.polydrugai.app.ui.components.DomainNoticeCard
 import com.polydrugai.app.ui.components.ExpandableSectionCard
 import com.polydrugai.app.ui.components.GlassCard
 import com.polydrugai.app.ui.components.GradientButton
-import com.polydrugai.app.ui.theme.BorderCyan
-import com.polydrugai.app.ui.theme.BorderSubtle
-import com.polydrugai.app.ui.theme.CyanAccent
-import com.polydrugai.app.ui.theme.MutedText
-import com.polydrugai.app.ui.theme.NavyInput
-import com.polydrugai.app.ui.theme.NavySurface
-import com.polydrugai.app.ui.theme.RoseDanger
-import com.polydrugai.app.ui.theme.WhiteText
+import com.polydrugai.app.ui.theme.LocalPolyDrugPalette
 import com.polydrugai.app.ui.viewmodel.MainViewModel
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -42,14 +42,17 @@ fun PredictionScreen(
     viewModel: MainViewModel,
     onPredictionComplete: () -> Unit
 ) {
+    val palette = LocalPolyDrugPalette.current
     val f = viewModel.formulation
+    val isGuest = !viewModel.isSignedIn
+
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = NavyInput,
-        unfocusedContainerColor = NavyInput,
-        focusedBorderColor = CyanAccent,
-        unfocusedBorderColor = BorderSubtle,
-        focusedTextColor = WhiteText,
-        unfocusedTextColor = WhiteText
+        focusedContainerColor = palette.input,
+        unfocusedContainerColor = palette.input,
+        focusedBorderColor = palette.cyanAccent,
+        unfocusedBorderColor = palette.borderSubtle,
+        focusedTextColor = palette.primaryText,
+        unfocusedTextColor = palette.primaryText
     )
 
     Column(
@@ -59,24 +62,34 @@ fun PredictionScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("New Prediction", color = WhiteText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text("212-feature Ablation C pipeline • Time > 1.0 day", color = MutedText, fontSize = 12.sp)
+        Text("Formulation Prediction Wizard", color = palette.primaryText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text("212-feature Ablation C pipeline • Time > 1.0 day", color = palette.mutedText, fontSize = 12.sp)
+
+        if (isGuest) {
+            DomainNoticeCard(
+                title = "Guest Explorer Mode",
+                messages = listOf(
+                    "Guests get 2 LightGBM preset predictions/day (${viewModel.quotaInfo?.dailyPredictionsRemaining ?: 2} left).",
+                    "Sign in free for custom formulation descriptors, all 7 models, and PDF exports."
+                )
+            )
+        }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             viewModel.presets.forEach { preset ->
                 OutlinedButton(
                     onClick = { viewModel.applyPreset(preset) },
-                    border = BorderStroke(1.dp, BorderCyan),
+                    border = BorderStroke(1.dp, palette.borderAccent),
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text(preset.presetName, color = CyanAccent, fontSize = 11.sp)
+                    Text(preset.presetName, color = palette.cyanAccent, fontSize = 11.sp)
                 }
             }
         }
 
         GlassCard {
-            Text("Select ML Model", color = CyanAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            Text("Primary ML Model", color = palette.cyanAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             val modelNames = viewModel.models.map { it.name }.ifEmpty {
                 listOf("LightGBM", "RandomForest", "CatBoost", "XGBoost", "DecisionTree", "NeuralNetwork", "LogisticRegression_TTR")
             }
@@ -85,24 +98,49 @@ fun PredictionScreen(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 modelNames.forEach { m ->
-                    val selected = viewModel.selectedModel == m
+                    val enabled = !isGuest || m == "LightGBM"
+                    val selected = (if (isGuest) "LightGBM" else viewModel.selectedModel) == m
                     FilterChip(
                         selected = selected,
-                        onClick = { viewModel.selectedModel = m },
+                        enabled = enabled,
+                        onClick = { if (enabled) viewModel.selectedModel = m },
                         label = { Text(m, fontSize = 11.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = CyanAccent.copy(alpha = 0.22f),
-                            selectedLabelColor = CyanAccent,
-                            containerColor = NavyInput,
-                            labelColor = MutedText
+                            selectedContainerColor = palette.tealAccent.copy(alpha = 0.25f),
+                            selectedLabelColor = palette.cyanAccent,
+                            containerColor = palette.input,
+                            labelColor = palette.mutedText
                         )
                     )
+                }
+            }
+
+            if (!isGuest) {
+                Text("Overlay Comparison Models", color = palette.mutedText, fontSize = 11.sp)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    modelNames.filter { it != viewModel.selectedModel }.forEach { m ->
+                        val selected = viewModel.selectedOverlays.contains(m)
+                        FilterChip(
+                            selected = selected,
+                            onClick = { viewModel.toggleOverlayModel(m) },
+                            label = { Text(m, fontSize = 10.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = palette.violetAccent.copy(alpha = 0.25f),
+                                selectedLabelColor = palette.primaryText,
+                                containerColor = palette.input,
+                                labelColor = palette.mutedText
+                            )
+                        )
+                    }
                 }
             }
         }
 
         ExpandableSectionCard(
-            title = "Drug Properties",
+            title = "1. Drug Properties",
             subtitle = "MW, TPSA, Heteroatoms, LogP",
             initiallyExpanded = true
         ) {
@@ -115,64 +153,67 @@ fun PredictionScreen(
                 modifier = Modifier.fillMaxWidth()
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumericInput("Drug MW", f.drugMw, Modifier.weight(1f)) {
+                NumericInput("Drug MW (g/mol)", f.drugMw, !isGuest, Modifier.weight(1f)) {
                     viewModel.formulation = f.copy(drugMw = it)
                 }
-                NumericInput("Drug TPSA", f.drugTpsa, Modifier.weight(1f)) {
+                NumericInput("Drug TPSA (A2)", f.drugTpsa, !isGuest, Modifier.weight(1f)) {
                     viewModel.formulation = f.copy(drugTpsa = it)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumericInput("Heteroatoms", f.numberOfHeteroatoms, Modifier.weight(1f)) {
+                NumericInput("Heteroatoms", f.numberOfHeteroatoms, !isGuest, Modifier.weight(1f)) {
                     viewModel.formulation = f.copy(numberOfHeteroatoms = it)
                 }
-                NumericInput("Drug LogP", f.drugLogP, Modifier.weight(1f)) {
+                NumericInput("Drug LogP", f.drugLogP, !isGuest, Modifier.weight(1f)) {
                     viewModel.formulation = f.copy(drugLogP = it)
                 }
             }
         }
 
         ExpandableSectionCard(
-            title = "Polymer (PLGA) Properties",
-            subtitle = "Polymer MW & LA:GA ratio",
+            title = "2. Polymer (PLGA) Properties",
+            subtitle = "Stoichiometry: PLGA ${MainViewModel.formatPlgaRatio(f.laGa)}",
             initiallyExpanded = true
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumericInput("Polymer MW (kDa)", f.polymerMw, Modifier.weight(1f)) {
+                NumericInput("Polymer MW (kDa)", f.polymerMw, !isGuest, Modifier.weight(1f)) {
                     viewModel.formulation = f.copy(polymerMw = it)
                 }
-                NumericInput("LA:GA (1.0-5.67)", f.laGa, Modifier.weight(1f)) {
+                NumericInput("LA:GA (1.0-5.67)", f.laGa, !isGuest, Modifier.weight(1f)) {
                     viewModel.formulation = f.copy(laGa = it)
                 }
             }
         }
 
         ExpandableSectionCard(
-            title = "Formulation Parameters",
-            subtitle = "Particle size, loading, encapsulation, surfactant",
+            title = "3. Formulation Parameters",
+            subtitle = "Drug/polymer ratio, size, loading, EE%, surfactant",
             initiallyExpanded = false
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumericInput("Particle Size (um)", f.particleSize, Modifier.weight(1f)) {
-                    viewModel.formulation = f.copy(particleSize = it)
+                NumericInput("Drug/Polymer Ratio", f.initialDrugToPolymerRatio, !isGuest, Modifier.weight(1f)) {
+                    viewModel.formulation = f.copy(initialDrugToPolymerRatio = it)
                 }
-                NumericInput("Encap. Eff (%)", f.drugEncapsulationEfficiency, Modifier.weight(1f)) {
-                    viewModel.formulation = f.copy(drugEncapsulationEfficiency = it)
+                NumericInput("Particle Size (um)", f.particleSize, !isGuest, Modifier.weight(1f)) {
+                    viewModel.formulation = f.copy(particleSize = it)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumericInput("Drug Loading (0-1)", f.drugLoadingCapacity, Modifier.weight(1f)) {
+                NumericInput("Drug Loading (0-1)", f.drugLoadingCapacity, !isGuest, Modifier.weight(1f)) {
                     viewModel.formulation = f.copy(drugLoadingCapacity = it)
                 }
-                NumericInput("Surfactant (%)", f.surfactantPercent, Modifier.weight(1f)) {
-                    viewModel.formulation = f.copy(surfactantPercent = it)
+                NumericInput("Encap. Eff (%)", f.drugEncapsulationEfficiency, !isGuest, Modifier.weight(1f)) {
+                    viewModel.formulation = f.copy(drugEncapsulationEfficiency = it)
                 }
+            }
+            NumericInput("Surfactant (%)", f.surfactantPercent, !isGuest, Modifier.fillMaxWidth()) {
+                viewModel.formulation = f.copy(surfactantPercent = it)
             }
         }
 
         ExpandableSectionCard(
-            title = "PK & Process Parameters",
-            subtitle = "Time points (> 1.0d), Korsmeyer-Peppas & Weibull",
+            title = "4. Release Kinetics & Time Conditions",
+            subtitle = "Time > 1.0d + all 10 Korsmeyer-Peppas & Weibull inputs",
             initiallyExpanded = true
         ) {
             OutlinedTextField(
@@ -184,25 +225,47 @@ fun PredictionScreen(
                 modifier = Modifier.fillMaxWidth()
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumericInput("KP k", f.kpK, Modifier.weight(1f)) {
+                NumericInput("KP k", f.kpK, !isGuest, Modifier.weight(1f)) {
                     viewModel.formulation = f.copy(kpK = it)
                 }
-                NumericInput("KP n", f.kpN, Modifier.weight(1f)) {
+                NumericInput("KP n", f.kpN, !isGuest, Modifier.weight(1f)) {
                     viewModel.formulation = f.copy(kpN = it)
+                }
+                NumericInput("KP R2", f.kpR2, !isGuest, Modifier.weight(1f)) {
+                    viewModel.formulation = f.copy(kpR2 = it)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumericInput("Weibull alpha", f.weibullAlpha, Modifier.weight(1f)) {
+                NumericInput("KP k SE", f.kpKSe, !isGuest, Modifier.weight(1f)) {
+                    viewModel.formulation = f.copy(kpKSe = it)
+                }
+                NumericInput("KP n SE", f.kpNSe, !isGuest, Modifier.weight(1f)) {
+                    viewModel.formulation = f.copy(kpNSe = it)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NumericInput("Weibull alpha", f.weibullAlpha, !isGuest, Modifier.weight(1f)) {
                     viewModel.formulation = f.copy(weibullAlpha = it)
                 }
-                NumericInput("Weibull beta", f.weibullBeta, Modifier.weight(1f)) {
+                NumericInput("Weibull beta", f.weibullBeta, !isGuest, Modifier.weight(1f)) {
                     viewModel.formulation = f.copy(weibullBeta = it)
+                }
+                NumericInput("Weibull R2", f.weibullR2, !isGuest, Modifier.weight(1f)) {
+                    viewModel.formulation = f.copy(weibullR2 = it)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NumericInput("Weibull alpha SE", f.weibullAlphaSe, !isGuest, Modifier.weight(1f)) {
+                    viewModel.formulation = f.copy(weibullAlphaSe = it)
+                }
+                NumericInput("Weibull beta SE", f.weibullBetaSe, !isGuest, Modifier.weight(1f)) {
+                    viewModel.formulation = f.copy(weibullBetaSe = it)
                 }
             }
         }
 
         viewModel.errorMessage?.let {
-            Text(it, color = RoseDanger, fontSize = 12.sp)
+            Text(it, color = palette.roseDanger, fontSize = 12.sp)
         }
 
         GradientButton(
@@ -217,20 +280,43 @@ fun PredictionScreen(
 private fun NumericInput(
     label: String,
     value: Double,
+    enabled: Boolean,
     modifier: Modifier = Modifier,
     onChange: (Double) -> Unit
 ) {
+    val palette = LocalPolyDrugPalette.current
+    var textValue by remember(value) { mutableStateOf(value.toString()) }
+    var isInvalid by remember { mutableStateOf(false) }
+
     OutlinedTextField(
-        value = value.toString(),
-        onValueChange = { text -> text.toDoubleOrNull()?.let(onChange) },
-        label = { Text(label, fontSize = 11.sp) },
+        value = textValue,
+        enabled = enabled,
+        isError = isInvalid,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        onValueChange = { incoming ->
+            textValue = incoming
+            val trimmed = incoming.trim()
+            if (trimmed.isEmpty() || trimmed == "-" || trimmed == "." || trimmed == "-.") {
+                isInvalid = false
+                return@OutlinedTextField
+            }
+            val parsed = trimmed.toDoubleOrNull()
+            if (parsed == null || !parsed.isFinite()) {
+                isInvalid = true
+            } else {
+                isInvalid = false
+                onChange(parsed)
+            }
+        },
+        label = { Text(label, fontSize = 10.sp) },
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = NavyInput,
-            unfocusedContainerColor = NavyInput,
-            focusedBorderColor = CyanAccent,
-            unfocusedBorderColor = BorderSubtle,
-            focusedTextColor = WhiteText,
-            unfocusedTextColor = WhiteText
+            focusedContainerColor = palette.input,
+            unfocusedContainerColor = palette.input,
+            focusedBorderColor = palette.cyanAccent,
+            unfocusedBorderColor = palette.borderSubtle,
+            focusedTextColor = palette.primaryText,
+            unfocusedTextColor = palette.primaryText
         ),
         shape = RoundedCornerShape(12.dp),
         modifier = modifier

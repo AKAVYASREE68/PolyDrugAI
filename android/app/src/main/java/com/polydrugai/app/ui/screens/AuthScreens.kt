@@ -23,45 +23,54 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.polydrugai.app.BuildConfig
 import com.polydrugai.app.ui.components.DomainNoticeCard
 import com.polydrugai.app.ui.components.GlassCard
 import com.polydrugai.app.ui.components.GradientButton
 import com.polydrugai.app.ui.components.PolyDrugLogoMark
-import com.polydrugai.app.ui.theme.BorderCyan
-import com.polydrugai.app.ui.theme.BorderSubtle
-import com.polydrugai.app.ui.theme.CyanAccent
-import com.polydrugai.app.ui.theme.MutedText
-import com.polydrugai.app.ui.theme.NavyInput
-import com.polydrugai.app.ui.theme.RoseDanger
-import com.polydrugai.app.ui.theme.WhiteText
+import com.polydrugai.app.ui.components.ThemeSelectorBar
+import com.polydrugai.app.ui.theme.LocalPolyDrugPalette
 import com.polydrugai.app.ui.viewmodel.MainViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun AuthScreen(
     viewModel: MainViewModel,
     onAuthenticated: () -> Unit
 ) {
-    var isRegister by remember { mutableStateOf(false) }
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var displayName by remember { mutableStateOf("") }
-    var institution by remember { mutableStateOf("") }
+    val palette = LocalPolyDrugPalette.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    var isRegister by rememberSaveable { mutableStateOf(false) }
+    var showReset by rememberSaveable { mutableStateOf(false) }
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var displayName by rememberSaveable { mutableStateOf("") }
+    var institution by rememberSaveable { mutableStateOf("") }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = NavyInput,
-        unfocusedContainerColor = NavyInput,
-        focusedBorderColor = CyanAccent,
-        unfocusedBorderColor = BorderSubtle,
-        focusedTextColor = WhiteText,
-        unfocusedTextColor = WhiteText
+        focusedContainerColor = palette.input,
+        unfocusedContainerColor = palette.input,
+        focusedBorderColor = palette.cyanAccent,
+        unfocusedBorderColor = palette.borderSubtle,
+        focusedTextColor = palette.primaryText,
+        unfocusedTextColor = palette.primaryText
     )
 
     Column(
@@ -72,49 +81,79 @@ fun AuthScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        PolyDrugLogoMark(size = 76.dp)
+        PolyDrugLogoMark(size = 72.dp)
         Spacer(Modifier.height(10.dp))
-        Text("PolyDrug AI", color = WhiteText, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        Text("PolyDrug AI", color = palette.primaryText, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Text(
-            "Predict • Analyze • Design",
-            color = CyanAccent,
+            "Controlled Drug Release • Native Android Studio",
+            color = palette.tealAccent,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium
         )
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(12.dp))
+        ThemeSelectorBar(selected = viewModel.themePreference, onSelect = { viewModel.updateTheme(it) })
+        Spacer(Modifier.height(16.dp))
 
         if (!viewModel.isFirebaseConfigured) {
             DomainNoticeCard(
                 title = "Firebase Config Pending",
                 messages = listOf(
-                    "Add android/app/google-services.json to enable cloud Auth & Firestore.",
-                    "You can continue directly to test live Flask ML predictions."
+                    "Add android/app/google-services.json to enable cloud Auth & Firestore."
                 )
             )
             Spacer(Modifier.height(10.dp))
-            OutlinedButton(
-                onClick = onAuthenticated,
-                border = BorderStroke(1.dp, BorderCyan),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().height(46.dp)
-            ) {
-                Text("Continue to ML Workspace", color = CyanAccent, fontWeight = FontWeight.SemiBold)
-            }
-            Spacer(Modifier.height(14.dp))
         }
 
-        GlassCard(borderColor = BorderCyan) {
+        GlassCard(borderColor = palette.borderAccent) {
             Text(
-                if (isRegister) "Create Researcher Account" else "Welcome Back",
-                color = WhiteText,
+                if (isRegister) "Create Researcher Account" else "Researcher Sign In",
+                color = palette.primaryText,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                if (isRegister) "Join the PLGA release workspace" else "Sign in to your research workspace",
-                color = MutedText,
+                if (isRegister) "Unlocks 7 models, cloud history & PDFs" else "Sign in or continue as Guest Explorer",
+                color = palette.mutedText,
                 fontSize = 12.sp
             )
+
+            // Native Google Sign-In via Android Credential Manager
+            OutlinedButton(
+                onClick = {
+                    scope.launch {
+                        val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+                        val webClientId = if (resId != 0) context.getString(resId) else BuildConfig.GOOGLE_WEB_CLIENT_ID
+                        if (webClientId.isBlank()) {
+                            viewModel.authError = "Google Sign-In requires SHA-1 + Web Client ID in Firebase Console & google-services.json."
+                            return@launch
+                        }
+                        try {
+                            val cm = CredentialManager.create(context)
+                            val option = GetGoogleIdOption.Builder()
+                                .setFilterByAuthorizedAccounts(false)
+                                .setServerClientId(webClientId)
+                                .build()
+                            val req = GetCredentialRequest.Builder().addCredentialOption(option).build()
+                            val result = cm.getCredential(context, req)
+                            val cred = result.credential
+                            if (cred is CustomCredential && cred.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                                val gCred = GoogleIdTokenCredential.createFrom(cred.data)
+                                viewModel.signInWithGoogleIdToken(gCred.idToken, onAuthenticated)
+                            } else {
+                                viewModel.authError = "Unsupported credential returned by Credential Manager."
+                            }
+                        } catch (e: Exception) {
+                            viewModel.authError = e.localizedMessage ?: "Google Sign-In cancelled or failed."
+                        }
+                    }
+                },
+                enabled = !viewModel.isBusy && viewModel.isFirebaseConfigured,
+                border = BorderStroke(1.dp, palette.borderAccent),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth().height(46.dp)
+            ) {
+                Text("Continue with Google", color = palette.primaryText, fontWeight = FontWeight.SemiBold)
+            }
 
             if (isRegister) {
                 OutlinedTextField(
@@ -139,7 +178,7 @@ fun AuthScreen(
                 value = email,
                 onValueChange = { email = it },
                 label = { Text("Email address") },
-                leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = CyanAccent) },
+                leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = palette.tealAccent) },
                 colors = fieldColors,
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -148,16 +187,15 @@ fun AuthScreen(
                 value = password,
                 onValueChange = { password = it },
                 label = { Text("Password") },
-                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = CyanAccent) },
+                leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = palette.tealAccent) },
                 visualTransformation = PasswordVisualTransformation(),
                 colors = fieldColors,
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            viewModel.authError?.let {
-                Text(it, color = RoseDanger, fontSize = 12.sp)
-            }
+            viewModel.authError?.let { Text(it, color = palette.roseDanger, fontSize = 12.sp) }
+            viewModel.authMessage?.let { Text(it, color = palette.emeraldSuccess, fontSize = 12.sp) }
 
             GradientButton(
                 text = if (isRegister) "Create Account" else "Sign In",
@@ -171,13 +209,44 @@ fun AuthScreen(
                 }
             )
 
+            if (!isRegister) {
+                TextButton(
+                    onClick = { showReset = !showReset },
+                    modifier = Modifier.align(Alignment.End)
+                ) {
+                    Text("Forgot password?", color = palette.cyanAccent, fontSize = 12.sp)
+                }
+                if (showReset) {
+                    OutlinedButton(
+                        onClick = { viewModel.sendPasswordReset(email) },
+                        border = BorderStroke(1.dp, palette.borderSubtle),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Send Reset Link to Entered Email", color = palette.secondaryText, fontSize = 12.sp)
+                    }
+                }
+            }
+
+            OutlinedButton(
+                onClick = {
+                    viewModel.enterGuestMode()
+                    onAuthenticated()
+                },
+                border = BorderStroke(1.dp, palette.emeraldSuccess.copy(alpha = 0.5f)),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth().height(44.dp)
+            ) {
+                Text("Explore as Guest (2 LightGBM presets/day)", color = palette.emeraldSuccess, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+
             TextButton(
                 onClick = { isRegister = !isRegister },
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
                 Text(
-                    if (isRegister) "Already have an account? Sign In" else "Don't have an account? Create Account",
-                    color = CyanAccent,
+                    if (isRegister) "Already have an account? Sign In" else "Don't have an account? Sign Up Free",
+                    color = palette.cyanAccent,
                     fontSize = 12.sp
                 )
             }

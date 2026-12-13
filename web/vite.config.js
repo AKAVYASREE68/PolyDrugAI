@@ -4,6 +4,18 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react_vendor: ['react', 'react-dom', 'react-router-dom'],
+          firebase_vendor: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+          charts_vendor: ['recharts'],
+          pdf_vendor: ['jspdf', 'jspdf-autotable'],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: {

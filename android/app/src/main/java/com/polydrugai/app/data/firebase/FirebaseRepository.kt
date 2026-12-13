@@ -3,6 +3,7 @@ package com.polydrugai.app.data.firebase
 import android.content.Context
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
@@ -22,6 +23,7 @@ data class ResearcherProfile(
     val displayName: String,
     val institution: String,
     val role: String,
+    val tier: String = "free",
     val cloudSynced: Boolean = true
 )
 
@@ -81,6 +83,8 @@ class FirebaseRepository(context: Context) {
 
     fun currentUserUid(): String? = auth?.currentUser?.uid
 
+    fun currentUserDisplayName(): String? = auth?.currentUser?.displayName
+
     suspend fun getIdToken(): String? {
         val user = auth?.currentUser ?: return null
         return runCatching { user.getIdToken(false).await()?.token }.getOrNull()
@@ -96,11 +100,61 @@ class FirebaseRepository(context: Context) {
             displayName = result.user?.displayName?.takeIf { it.isNotBlank() } ?: "Researcher",
             institution = "PLGA Lab",
             role = "researcher",
+            tier = "free",
             cloudSynced = false
         )
         return FirebaseErrorHandler.runWithFallback(fallbackValue = fallback) {
             fetchProfile(uid) ?: fallback
         }.value
+    }
+
+    suspend fun signInWithGoogleIdToken(googleIdToken: String): CloudSaveResult<ResearcherProfile> {
+        val fbAuth = auth ?: error("Firebase google-services.json not configured.")
+        val credential = GoogleAuthProvider.getCredential(googleIdToken, null)
+        val result = fbAuth.signInWithCredential(credential).await()
+        val user = result.user ?: error("Google authentication returned empty user.")
+        val uid = user.uid
+        val displayName = user.displayName?.takeIf { it.isNotBlank() } ?: "Researcher"
+        val email = user.email ?: ""
+
+        val existing = runCatching { fetchProfile(uid) }.getOrNull()
+        if (existing != null) {
+            return CloudSaveResult(value = existing, syncedToCloud = true)
+        }
+
+        val fallback = ResearcherProfile(
+            uid = uid,
+            email = email,
+            displayName = displayName,
+            institution = "Independent Lab",
+            role = "researcher",
+            tier = "free",
+            cloudSynced = false
+        )
+        val db = firestore ?: return CloudSaveResult(
+            value = fallback,
+            syncedToCloud = false,
+            warning = "Signed in with Google; Firestore offline."
+        )
+        val profileMap = hashMapOf(
+            "uid" to uid,
+            "email" to email,
+            "displayName" to displayName,
+            "institution" to "Independent Lab",
+            "role" to "researcher",
+            "tier" to "free",
+            "createdAt" to com.google.firebase.Timestamp.now(),
+            "lastLoginAt" to com.google.firebase.Timestamp.now()
+        )
+        return FirebaseErrorHandler.runWithFallback(fallbackValue = fallback) {
+            db.collection("users").document(uid).set(profileMap).await()
+            fallback.copy(cloudSynced = true)
+        }
+    }
+
+    suspend fun sendPasswordReset(email: String) {
+        val fbAuth = auth ?: error("Firebase google-services.json not configured.")
+        fbAuth.sendPasswordResetEmail(email.trim()).await()
     }
 
     suspend fun register(
@@ -126,6 +180,7 @@ class FirebaseRepository(context: Context) {
             displayName = displayName,
             institution = institution,
             role = "researcher",
+            tier = "free",
             cloudSynced = false
         )
 
@@ -141,6 +196,7 @@ class FirebaseRepository(context: Context) {
             "displayName" to displayName,
             "institution" to institution,
             "role" to "researcher",
+            "tier" to "free",
             "createdAt" to com.google.firebase.Timestamp.now()
         )
 
@@ -162,6 +218,7 @@ class FirebaseRepository(context: Context) {
             displayName = snap.getString("displayName") ?: "Researcher",
             institution = snap.getString("institution") ?: "",
             role = snap.getString("role") ?: "researcher",
+            tier = snap.getString("tier") ?: "free",
             cloudSynced = true
         )
     }
@@ -205,6 +262,14 @@ class FirebaseRepository(context: Context) {
         }
     }
 
+    suspend fun deletePrediction(predictionId: String) {
+        val db = firestore ?: return
+        if (predictionId.startsWith("local-")) return
+        withTimeout(6_000L) {
+            db.collection("predictions").document(predictionId).delete().await()
+        }
+    }
+
     suspend fun loadHistory(): CloudSaveResult<List<HistoryRecord>> {
         val uid = currentUserUid() ?: return CloudSaveResult(emptyList(), syncedToCloud = false)
         val db = firestore ?: return CloudSaveResult(emptyList(), syncedToCloud = false)
@@ -235,7 +300,7 @@ class FirebaseRepository(context: Context) {
                         releaseFractionClipped = (m["release_fraction_clipped"] as? Number)?.toDouble() ?: 0.0,
                         releasePercent = (m["release_percent"] as? Number)?.toDouble() ?: 0.0
                     )
-                }
+                }.sortedBy { it.timeDays }
                 @Suppress("UNCHECKED_CAST")
                 val warns = doc.get("warnings") as? List<String> ?: emptyList()
                 HistoryRecord(
@@ -250,12 +315,9 @@ class FirebaseRepository(context: Context) {
         }
     }
 
-    suspend fun saveReportMetadata(record: ReportRecord): CloudSaveResult<ReportRecord> {
-        val uid = currentUserUid()
-        val db = firestore
-        if (db == null || uid == null) {
-            return CloudSaveResult(record, syncedToCloud = false, warning = "Firestore unavailable; report kept in session.")
-        }
+    suspend fun saveReportMetadataStrict(record: ReportRecord) {
+        val uid = currentUserUid() ?: error("Authentication required.")
+        val db = firestore ?: error("Cloud Firestore unavailable.")
         val payload = hashMapOf(
             "reportId" to record.reportId,
             "ownerUid" to uid,
@@ -269,18 +331,15 @@ class FirebaseRepository(context: Context) {
             "createdAt" to com.google.firebase.Timestamp.now(),
             "createdAtIso" to record.createdAtLabel
         )
-        return FirebaseErrorHandler.runWithFallback(fallbackValue = record) {
+        withTimeout(6_000L) {
             db.collection("reports").document(record.reportId).set(payload).await()
-            record
         }
     }
 
     suspend fun deleteReportMetadata(reportId: String) {
         val db = firestore ?: return
-        runCatching {
-            withTimeout(6_000L) {
-                db.collection("reports").document(reportId).delete().await()
-            }
+        withTimeout(6_000L) {
+            db.collection("reports").document(reportId).delete().await()
         }
     }
 }

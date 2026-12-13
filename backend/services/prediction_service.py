@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 import math
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 
@@ -41,7 +41,16 @@ NON_NEGATIVE_FIELDS = {
     "Weibull_beta_se",
 }
 
-STRICTLY_POSITIVE_FIELDS = {"Drug_MW", "Polymer_MW", "LA_GA", "Particle_Size", "KP_k", "Weibull_alpha"}
+STRICTLY_POSITIVE_FIELDS = {
+    "Drug_MW",
+    "Polymer_MW",
+    "LA_GA",
+    "Particle_Size",
+    "KP_k",
+    "KP_n",
+    "Weibull_alpha",
+    "Weibull_beta",
+}
 
 
 class PredictionService:
@@ -85,14 +94,30 @@ class PredictionService:
 
         if cleaned["Drug_Encapsulation_Efficiency"] > 100.0:
             raise ValidationError("Field 'Drug_Encapsulation_Efficiency' cannot exceed 100%.")
+        if cleaned["Surfactant_Percent"] > 100.0:
+            raise ValidationError("Field 'Surfactant_Percent' cannot exceed 100%.")
         if cleaned["Drug_Loading_Capacity"] > 1.0:
             raise ValidationError("Field 'Drug_Loading_Capacity' is a fraction and cannot exceed 1.0.")
+        for r2_field in ("KP_r2", "Weibull_r2"):
+            if cleaned[r2_field] < 0.0 or cleaned[r2_field] > 1.0:
+                raise ValidationError(f"Field '{r2_field}' must be between 0.0 and 1.0.")
 
-        if "Formulation_Index" in formulation and formulation["Formulation_Index"] is not None:
-            try:
-                cleaned["Formulation_Index"] = float(formulation["Formulation_Index"])
-            except (TypeError, ValueError) as exc:
-                raise ValidationError("'Formulation_Index' must be numeric if supplied.") from exc
+        for opt_field in ("Formulation_Index", "t_first", "t_max"):
+            if opt_field in formulation and formulation[opt_field] is not None:
+                raw_opt = formulation[opt_field]
+                if isinstance(raw_opt, bool):
+                    raise ValidationError(f"Optional field '{opt_field}' must be numeric, not boolean.")
+                try:
+                    opt_val = float(raw_opt)
+                except (TypeError, ValueError) as exc:
+                    raise ValidationError(f"Optional field '{opt_field}' must be numeric if supplied.") from exc
+                if not math.isfinite(opt_val):
+                    raise ValidationError(f"Optional field '{opt_field}' must be finite (not NaN/Inf).")
+                if opt_field == "t_first" and opt_val < 0.0:
+                    raise ValidationError("Optional field 't_first' must be >= 0.")
+                if opt_field == "t_max" and opt_val <= 0.0:
+                    raise ValidationError("Optional field 't_max' must be > 0.")
+                cleaned[opt_field] = opt_val
 
         warnings: list[str] = []
         bounds = self.reference_service.get_bounds()
@@ -141,24 +166,50 @@ class PredictionService:
             )
         return cleaned, warnings
 
+    @staticmethod
+    def _collect_output_warnings(model_label: str, raw_preds: np.ndarray) -> list[str]:
+        """Inspect raw model outputs for physical-range exceedance or non-monotonic trajectories."""
+        model_warnings: list[str] = []
+        if np.any(raw_preds < 0.0) or np.any(raw_preds > 1.0):
+            model_warnings.append(
+                f"{model_label} produced raw release values outside [0.0, 1.0] (min={raw_preds.min():.4f}, max={raw_preds.max():.4f}); raw values are preserved alongside clipped [0, 1] projections."
+            )
+        if len(raw_preds) > 1 and np.any(np.diff(raw_preds) < -1e-4):
+            model_warnings.append(
+                f"{model_label} raw predictions are non-monotonic across increasing time points (known behavior of unconstrained pointwise regression)."
+            )
+        return model_warnings
+
     def predict(
         self,
         formulation: Any,
         time_points: Any,
-        model_name: str | None = None,
-        additional_models: list[str] | None = None,
+        model_name: Any = None,
+        additional_models: Sequence[Any] | None = None,
     ) -> dict[str, Any]:
         """Validate inputs and run prediction on primary model and optional overlay models."""
-        primary_model = model_name or self.registry.default_model_name
+        if model_name is None:
+            primary_model = self.registry.default_model_name
+        else:
+            if not isinstance(model_name, str) or not model_name.strip():
+                raise ValidationError("'model_name' must be a non-empty string.")
+            primary_model = model_name.strip()
+
         if not self.registry.has_model(primary_model):
             raise ModelNotFoundError(f"Unknown model '{primary_model}'.")
 
-        overlay_models = additional_models or []
-        if not isinstance(overlay_models, list):
+        overlay_models: list[Any] = list(additional_models) if additional_models is not None else []
+        if additional_models is not None and not isinstance(additional_models, list):
             raise ValidationError("'additional_models' must be a list of model names.")
+        cleaned_overlays: list[str] = []
         for m in overlay_models:
-            if not self.registry.has_model(m):
-                raise ModelNotFoundError(f"Unknown overlay model '{m}'.")
+            if not isinstance(m, str) or not m.strip():
+                raise ValidationError("Each entry in 'additional_models' must be a non-empty string.")
+            candidate = m.strip()
+            if not self.registry.has_model(candidate):
+                raise ModelNotFoundError(f"Unknown overlay model '{candidate}'.")
+            if candidate != primary_model and candidate not in cleaned_overlays:
+                cleaned_overlays.append(candidate)
 
         cleaned_formulation, f_warnings = self.validate_formulation(formulation)
         cleaned_times, t_warnings = self.validate_time_points(time_points)
@@ -167,15 +218,7 @@ class PredictionService:
         X_df = self.feature_builder.build_matrix(cleaned_formulation, cleaned_times)
         raw_preds = self.registry.predict(primary_model, X_df)
         clipped_preds = np.clip(raw_preds, 0.0, 1.0)
-
-        if np.any(raw_preds < 0.0) or np.any(raw_preds > 1.0):
-            warnings.append(
-                f"{primary_model} produced raw release values outside [0.0, 1.0] (min={raw_preds.min():.4f}, max={raw_preds.max():.4f}); clipped values are also provided."
-            )
-        if len(raw_preds) > 1 and np.any(np.diff(raw_preds) < -1e-4):
-            warnings.append(
-                f"{primary_model} predictions are non-monotonic across increasing time points (known behavior of unconstrained pointwise regression)."
-            )
+        warnings.extend(self._collect_output_warnings(primary_model, raw_preds))
 
         spec = self.registry.get_spec(primary_model)
         points = [
@@ -189,11 +232,10 @@ class PredictionService:
         ]
 
         overlays: dict[str, list[dict[str, float]]] = {}
-        for m in overlay_models:
-            if m == primary_model:
-                continue
+        for m in cleaned_overlays:
             m_raw = self.registry.predict(m, X_df)
             m_clip = np.clip(m_raw, 0.0, 1.0)
+            warnings.extend(self._collect_output_warnings(m, m_raw))
             overlays[m] = [
                 {
                     "time_days": float(t),
@@ -225,12 +267,14 @@ class PredictionService:
             "warnings": warnings,
         }
 
-    def compare(self, formulations: Any, time_points: Any, model_name: str | None = None) -> dict[str, Any]:
+    def compare(self, formulations: Any, time_points: Any, model_name: Any = None) -> dict[str, Any]:
         """Predict release curves for 1..10 formulations across shared time points."""
         if not isinstance(formulations, list) or len(formulations) == 0:
             raise ValidationError("'formulations' must be a non-empty list.")
         if len(formulations) > 10:
             raise ValidationError("Cannot compare more than 10 formulations in a single request.")
+        if model_name is not None and (not isinstance(model_name, str) or not model_name.strip()):
+            raise ValidationError("'model_name' must be a non-empty string.")
 
         cleaned_times, t_warnings = self.validate_time_points(time_points)
         results = []
@@ -238,7 +282,7 @@ class PredictionService:
             if not isinstance(entry, Mapping):
                 raise ValidationError(f"Formulation entry at index {idx} must be an object.")
             label = str(entry.get("label") or f"Formulation {idx + 1}")
-            entry_model = entry.get("model_name") or model_name or self.registry.default_model_name
+            entry_model = entry.get("model_name") if entry.get("model_name") is not None else (model_name or self.registry.default_model_name)
             payload = entry.get("formulation", entry)
             pred = self.predict(payload, cleaned_times, model_name=entry_model)
             results.append(
