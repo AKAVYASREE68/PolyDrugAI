@@ -45,8 +45,8 @@ Thumbs.db
 .netlify
 
 # Ephemeral test and report outputs (uploaded via CI artifacts/releases)
-test-results/
+/test-results/
 web/test-results/
-PolyDrugAI_Test_Report.xlsx
-PolyDrugAI_Test_Report.json
-PolyDrugAI_Test_Report.md
+/PolyDrugAI_Test_Report.xlsx
+/PolyDrugAI_Test_Report.json
+/PolyDrugAI_Test_Report.md
