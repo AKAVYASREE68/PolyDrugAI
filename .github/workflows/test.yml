@@ -12,40 +12,40 @@ permissions:
 
 jobs:
   selenium:
-    name: Selenium Web E2E Tests
+    name: Selenium E2E Web + API Tests
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
 
-      - name: Setup Node.js 24
+      - name: Set up Node.js 24
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
-      - name: Setup Python 3.11
+      - name: Set up Python 3.11
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
 
-      - name: Verify Chrome and install backend ML dependencies
+      - name: Verify Chrome & Install Backend ML Dependencies
         run: |
           google-chrome --version || chromium-browser --version
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
 
-      - name: Install Web & Selenium test dependencies
+      - name: Install Web & Selenium Test Dependencies
         run: |
           npm --prefix web ci
           npm --prefix selenium-testing ci
 
-      - name: Run Selenium Web E2E Test Suite
+      - name: Run Selenium E2E Web + API Tests
         working-directory: selenium-testing
         run: node runner.js --headless
 
-      - name: Upload Selenium Excel & JSON Reports
+      - name: Upload Web Selenium Excel Report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -55,26 +55,45 @@ jobs:
             selenium-testing/selenium-results.json
           retention-days: 90
 
-  appium:
-    name: Appium Native Android E2E Tests
+  deploy:
+    name: Web Build & Production Readiness
+    needs: selenium
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup Node.js 24
+      - name: Set up Node.js 24
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
-      - name: Install Appium dependencies
+      - name: Verify React Production Build Bundle
+        run: |
+          npm --prefix web ci
+          npm --prefix web run build
+          ls -lh web/dist/
+
+  appium:
+    name: Appium Native Android Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Install Appium Dependencies
         run: npm --prefix appium-testing ci
 
-      - name: Execute Appium Mobile Suite (or mark NOT EXECUTED cleanly without emulator/device)
+      - name: Run Appium Mobile Tests (NOT EXECUTED cleanly without Android device/emulator)
         working-directory: appium-testing
         run: node runner.js
 
-      - name: Upload Appium Android Report
+      - name: Upload Appium Mobile Excel Report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -84,114 +103,80 @@ jobs:
             appium-testing/appium-results.json
           retention-days: 90
 
-  backend_tests:
-    name: Backend Flask, ML Parity & Security Tests
+  load_test:
+    name: Backend ML & 400 Load Test Suite
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
 
-      - name: Setup Python 3.11
+      - name: Set up Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Set up Python 3.11
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
 
-      - name: Install backend test dependencies
+      - name: Install Backend & Test Suite Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r backend/requirements-dev.txt
+          npm --prefix testing ci
 
-      - name: Run Pytest Suite
+      - name: Run Backend ML Parity, Security Pytest & 400 Real Tests
         run: |
           mkdir -p test-results
           pytest tests -v --junitxml=test-results/pytest-results.xml
+          npm --prefix testing run generate-report
 
-      - name: Upload Backend Pytest JUnit XML
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: Backend_Unit_Tests
-          path: test-results/pytest-results.xml
-          retention-days: 90
-
-  load_test:
-    name: 400 Real Test Cases Across 11 Categories
+  report:
+    name: Generate Pipeline Reports
+    needs: [selenium, appium, load_test]
+    if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
 
-      - name: Setup Node.js 24
+      - name: Set up Node.js 24
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
 
-      - name: Setup Python 3.11
+      - name: Set up Python 3.11
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
 
-      - name: Install backend & 400-case runner dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r backend/requirements.txt
-          npm --prefix testing ci
-
-      - name: Execute 400 Real Tests & Generate Excel Report
-        run: npm --prefix testing run generate-report
-
-      - name: Upload 400 Test Cases Report
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: PolyDrugAI-400-Test-Cases-Report
-          path: |
-            testing/reports/PolyDrugAI_400_Test_Cases_Report.xlsx
-            testing/reports/400-results.json
-          retention-days: 90
-
-  report:
-    name: Generate Consolidated Excel & Markdown Report
-    needs: [selenium, appium, backend_tests, load_test]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Node.js 24
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '24'
-
-      - name: Setup Python 3.11
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.11'
-
-      - name: Download all executed test artifacts
+      - name: Download Executed Web & Mobile Artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: downloaded-artifacts
 
-      - name: Install openpyxl & generate comprehensive Excel reports
+      - name: Generate Consolidated 464 E2E Test Report & Summary
         run: |
           python -m pip install --upgrade pip
-          pip install openpyxl
+          pip install -r backend/requirements-dev.txt
+          npm --prefix testing ci
           npm --prefix test-cases-excel ci
+          mkdir -p test-results reports
+          pytest tests -v --junitxml=test-results/pytest-results.xml
+          npm --prefix testing run generate-report
           npm --prefix test-cases-excel run generate
           python tests/generate_report.py
-          mkdir -p reports
           cp -f downloaded-artifacts/Selenium_Web_Test_Report/Selenium_Web_Test_Report.xlsx reports/ 2>/dev/null || true
           cp -f downloaded-artifacts/Appium_Android_Test_Report/Appium_Android_Test_Report.xlsx reports/ 2>/dev/null || true
-          cp -f downloaded-artifacts/PolyDrugAI-400-Test-Cases-Report/PolyDrugAI_400_Test_Cases_Report.xlsx reports/ 2>/dev/null || true
+          cp -f testing/reports/PolyDrugAI_400_Test_Cases_Report.xlsx reports/
           cp -f test-cases-excel/PolyDrugAI_Comprehensive_Test_Cases_Analysis.xlsx reports/
 
-      - name: Upload Consolidated E2E Report
+      - name: Upload Test Report Artifact
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -203,24 +188,9 @@ jobs:
             reports/
           retention-days: 90
 
-      - name: Write GitHub Step Summary
+      - name: Enforce Mandatory Suite Status
         run: |
-          {
-            echo "# PolyDrug AI — CI Pipeline Test Report Summary"
-            echo ""
-            echo "| Job | Outcome |"
-            echo "|-----|---------|"
-            echo "| Selenium Web E2E (20 tests) | ${{ needs.selenium.result }} |"
-            echo "| Appium Native Android (15 tests; requires attached emulator/device) | ${{ needs.appium.result }} |"
-            echo "| Backend Flask, ML Parity & Security (29 pytest cases) | ${{ needs.backend_tests.result }} |"
-            echo "| 400 Real Test Cases Across 11 Categories | ${{ needs.load_test.result }} |"
-            echo ""
-            echo "Consolidated artifacts \`E2E_Test_Report\`, \`Selenium_Web_Test_Report\`, \`Appium_Android_Test_Report\`, \`Backend_Unit_Tests\`, and \`PolyDrugAI-400-Test-Cases-Report\` uploaded cleanly."
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Fail if any mandatory suite failed
-        run: |
-          if [ "${{ needs.selenium.result }}" != "success" ] || [ "${{ needs.backend_tests.result }}" != "success" ] || [ "${{ needs.load_test.result }}" != "success" ] || [ "${{ needs.appium.result }}" = "failure" ]; then
+          if [ "${{ needs.selenium.result }}" != "success" ] || [ "${{ needs.load_test.result }}" != "success" ] || [ "${{ needs.appium.result }}" = "failure" ]; then
             echo "One or more mandatory test jobs failed."
             exit 1
           fi

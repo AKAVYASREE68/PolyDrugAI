@@ -191,6 +191,44 @@ def generate_report() -> int:
 
     wb.save(PROJECT_ROOT / "E2E_Test_Report.xlsx")
     wb.save(reports_dir / "E2E_Test_Report.xlsx")
+
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        from collections import defaultdict
+
+        by_plat: dict[str, dict[str, int]] = defaultdict(lambda: {"total": 0, "pass": 0, "fail": 0, "na": 0})
+        for _, _, plat, _, status in test_cases:
+            st_l = status.lower()
+            by_plat[plat]["total"] += 1
+            if st_l == "pass":
+                by_plat[plat]["pass"] += 1
+            elif st_l in ("fail", "error"):
+                by_plat[plat]["fail"] += 1
+            else:
+                by_plat[plat]["na"] += 1
+
+        lines = [
+            f"# 📊 PolyDrug AI {len(test_cases)} E2E Test Report Summary",
+            "",
+            "## 🚀 Test Automation Highlights",
+            f"- **Total Test Cases Recorded:** {len(test_cases)}",
+            f"- **Executed Tests Passed:** {passed_n} / {exec_n} ({rate} of executed; {failed_n} Failed; {not_exec_n} Native Appium NOT EXECUTED without attached device/emulator)",
+            "- **Platforms Covered:** Selenium (`Chrome` Web E2E + Flask API), Pytest (ML Parity & Security), Node+Flask (400-Case 11-Category Suite), Appium (`com.polydrugai.app` Android Native)",
+            "- **Modules & Categories Covered:** Authentication, Dashboard, 7-Model Formulation Prediction, Release Visualization & Comparison, Drug & Polymer Management, Prediction History, Supabase PDF Reports, Profile & Admin Access (Functional, UI/UX, Compatibility, Performance, Security, API, Database, Accessibility, Mobile-Specific, Regression, E2E)",
+            "- **Report Formats:** `E2E_Test_Report.csv`, `E2E_Test_Report.xlsx`, `Selenium_Web_Test_Report.xlsx`, `Appium_Android_Test_Report.xlsx`, `PolyDrugAI_400_Test_Cases_Report.xlsx`, `PolyDrugAI_Comprehensive_Test_Cases_Analysis.xlsx`",
+            "",
+            "### Execution Summary by Suite",
+            "",
+            "| Platform / Runner | Total | Passed | Failed | Not Executed |",
+            "|---|---:|---:|---:|---:|",
+        ]
+        for plat, counts in by_plat.items():
+            lines.append(f"| {plat} | {counts['total']} | {counts['pass']} | {counts['fail']} | {counts['na']} |")
+        lines.append("")
+        lines.append("Download the generated reports directly from the **Artifacts** section of this build (`Appium_Android_Test_Report`, `E2E_Test_Report`, `Selenium_Web_Test_Report`).")
+        with Path(summary_path).open("a", encoding="utf-8") as sfh:
+            sfh.write("\n".join(lines) + "\n")
+
     print(f"Generated E2E_Test_Report with {len(test_cases)} genuine records (pass={passed_n}, fail={failed_n}, not_executed={not_exec_n})")
     return 0 if failed_n == 0 else 1
 
