@@ -197,7 +197,8 @@ class ReferenceService:
                     "formulation_index": fid,
                     "formulation": details["descriptors"],
                     "suggested_time_points": [
-                        round(p["time_days"], 2) for p in details["experimental_points_gt1d"][:15]
+                        round(p["time_days"], 2) if round(p["time_days"], 2) > 1.0 else float(p["time_days"])
+                        for p in details["experimental_points_gt1d"][:15]
                     ],
                     "experimental_points_gt1d": details["experimental_points_gt1d"],
                 }

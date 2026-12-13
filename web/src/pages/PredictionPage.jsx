@@ -120,7 +120,7 @@ const STRICTLY_POSITIVE_KEYS = new Set([
 
 const OPTIONAL_NUMERIC_KEYS = ['Formulation_Index', 't_first', 't_max'];
 
-function buildValidatedFormulationPayload(rawFormulation) {
+export function buildValidatedFormulationPayload(rawFormulation) {
   const payload = {};
   for (const group of WIZARD_STEPS) {
     for (const field of group.fields) {
@@ -625,11 +625,20 @@ export default function PredictionPage() {
 
           <div className="flex items-center gap-3">
             {step < 5 ? (
-              <GradientButton type="button" onClick={() => setStep((s) => Math.min(5, s + 1))}>
+              <GradientButton
+                key="wizard-next-step"
+                type="button"
+                onClick={() => setStep((s) => Math.min(5, s + 1))}
+              >
                 Next Step <ArrowRight className="w-4 h-4" />
               </GradientButton>
             ) : (
-              <GradientButton type="submit" disabled={loading} className="px-6 py-2.5">
+              <GradientButton
+                key="wizard-run-predict"
+                type="submit"
+                disabled={loading}
+                className="px-6 py-2.5"
+              >
                 <Play className="w-4 h-4" />
                 {loading ? 'Running Inference...' : 'Run Prediction'}
               </GradientButton>

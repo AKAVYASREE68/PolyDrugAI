@@ -1,0 +1,118 @@
+name: PolyDrug AI CI & Automatic Pre-Release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: polydrug-ci-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test-suite:
+    name: Run Complete Verification Suite
+    uses: ./.github/workflows/reusable-tests.yml
+    with:
+      run-e2e: true
+
+  publish-prerelease:
+    name: Automatic GitHub Pre-Release (main push)
+    runs-on: ubuntu-latest
+    needs: [test-suite]
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download verified test reports and build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded-artifacts
+
+      - name: Stage, validate, and checksum release assets
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          mkdir -p release-staging
+          cp downloaded-artifacts/PolyDrugAI_Test_Report/PolyDrugAI_Test_Report.xlsx release-staging/
+          cp downloaded-artifacts/PolyDrugAI_Test_Report/PolyDrugAI_Test_Report.json release-staging/
+          cp downloaded-artifacts/PolyDrugAI_Test_Report/PolyDrugAI_Test_Report.md release-staging/
+          cp downloaded-artifacts/backend-results/pytest-results.xml release-staging/
+          cp downloaded-artifacts/backend-results/load-test-results.json release-staging/
+          cp downloaded-artifacts/frontend-results/vitest-results.json release-staging/
+          cp downloaded-artifacts/frontend-results/e2e-results.json release-staging/
+          for f in $(find downloaded-artifacts/android-results -name "TEST-*.xml" 2>/dev/null); do
+            cp "$f" release-staging/
+          done
+          if [ -f downloaded-artifacts/android-results/app-debug.apk ]; then
+            cp downloaded-artifacts/android-results/app-debug.apk "release-staging/polydrug-ai-dev-unsigned-debug-${RUN_NUMBER}.apk"
+          fi
+          python scripts/validate_release_assets.py release-staging
+
+      - name: Publish unique GitHub Pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          COMMIT_SHA: ${{ github.sha }}
+          WORKFLOW_RUN_ID: ${{ github.run_id }}
+        run: |
+          if [ "${RUN_ATTEMPT}" -gt 1 ]; then
+            TAG="v1.0.0-build.${RUN_NUMBER}-r${RUN_ATTEMPT}"
+          else
+            TAG="v1.0.0-build.${RUN_NUMBER}"
+          fi
+          python - << 'PY'
+          import os
+          from pathlib import Path
+
+          tag = f"v1.0.0-build.{os.environ['RUN_NUMBER']}" + (f"-r{os.environ['RUN_ATTEMPT']}" if int(os.environ['RUN_ATTEMPT']) > 1 else "")
+          sha = os.environ["COMMIT_SHA"]
+          run_num = os.environ["RUN_NUMBER"]
+          run_id = os.environ["WORKFLOW_RUN_ID"]
+          summary_md = Path("downloaded-artifacts/PolyDrugAI_Test_Report/PolyDrugAI_Test_Report.md").read_text(encoding="utf-8")
+
+          body = "\n".join([
+              f"## PolyDrug AI — Automated CI Pre-Release (`{tag}`)",
+              "",
+              f"- **Commit:** `{sha}`",
+              "- **Branch:** `main`",
+              f"- **Workflow Run ID:** `{run_id}`",
+              "",
+              "### Included Verification & Artifacts",
+              "- Automated Backend Pytest suite (API, 7-model ML parity, 212-feature validation, security, Supabase mocks)",
+              "- Controlled local API load benchmark (`load-test-results.json`)",
+              "- React + Vite production build, Vitest unit/component suite & headless Playwright E2E suite",
+              f"- Native Kotlin Android unit tests & development/testing debug APK (`polydrug-ai-dev-unsigned-debug-{run_num}.apk` — **not** signed for production release)",
+              "- Auto-generated `PolyDrugAI_Test_Report.xlsx`, `PolyDrugAI_Test_Report.json`, `PolyDrugAI_Test_Report.md`, and `SHA256SUMS.txt`",
+              "",
+              "### Scientific & Redistribution Notice",
+              "- Ablation C models strictly cover PLGA microparticles (`LA:GA` 1.0–5.67, `Time > 1.0` day). Not clinically validated.",
+              "- Upstream research models and dataset (`original_source/`) have no `LICENSE` file and are excluded from release binary assets.",
+              "",
+              "---",
+              "",
+              summary_md,
+          ])
+          Path("release-body.md").write_text(body, encoding="utf-8")
+          Path("release-tag.txt").write_text(tag, encoding="utf-8")
+          PY
+          TAG=$(cat release-tag.txt)
+          gh release create "${TAG}" release-staging/* \
+            --prerelease \
+            --target "${COMMIT_SHA}" \
+            --title "PolyDrug AI ${TAG} (Automated CI Pre-Release)" \
+            --notes-file release-body.md

@@ -58,6 +58,8 @@ def test_reference_datasets_and_formulation_lookup(client):
     assert data["summary"]["unique_formulations"] == 347
     assert data["summary"]["unique_drugs"] == 94
     assert [p["preset_name"] for p in data["presets"]] == ["Slow", "Medium", "Fast"]
+    for preset in data["presets"]:
+        assert all(t > 1.0 for t in preset["suggested_time_points"])
     assert len(data["drugs"]) == 94
     assert len(data["polymers"]) > 0
 

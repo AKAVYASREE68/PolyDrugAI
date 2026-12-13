@@ -1,5 +1,6 @@
 package com.polydrugai.app
 
+import com.polydrugai.app.BuildConfig
 import com.polydrugai.app.data.firebase.FirebaseErrorHandler
 import com.polydrugai.app.data.model.AccessQuotaResponse
 import com.polydrugai.app.data.model.FormulationPayload
@@ -9,6 +10,7 @@ import com.polydrugai.app.data.model.PredictResponse
 import com.polydrugai.app.data.model.ReleasePointDto
 import com.polydrugai.app.data.model.ReportRecord
 import com.polydrugai.app.data.remote.RetrofitClient
+import com.polydrugai.app.ui.theme.ThemePreference
 import com.polydrugai.app.ui.viewmodel.MainViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
@@ -137,5 +139,46 @@ class PolyDrugValidationTest {
         assertEquals("$uid/$reportId.pdf", rec.storagePath)
         assertEquals("application/pdf", rec.contentType)
         assertTrue(rec.fileSize > 0L && rec.fileSize <= 15L * 1024L * 1024L)
+    }
+
+    @Test
+    fun themePreferenceSupportsDarkLightAndSystem() {
+        assertEquals(
+            setOf("DARK", "LIGHT", "SYSTEM"),
+            ThemePreference.entries.map { it.name }.toSet()
+        )
+    }
+
+    @Test
+    fun predictRequestSupportsMultiModelOverlaysAndZeroDescriptors() {
+        val withZeros = FormulationPayload(
+            drugTpsa = 0.0,
+            numberOfHeteroatoms = 0.0,
+            surfactantPercent = 0.0,
+            initialDrugToPolymerRatio = 0.0
+        )
+        assertTrue(MainViewModel.formulationValid(withZeros))
+        val req = PredictRequest(
+            modelName = "LightGBM",
+            additionalModels = listOf("RandomForest", "CatBoost", "XGBoost"),
+            formulation = withZeros,
+            timePoints = listOf(2.0, 14.0, 28.0)
+        )
+        assertEquals(3, req.additionalModels.size)
+        assertEquals(0.0, req.formulation.drugTpsa, 1e-6)
+    }
+
+    @Test
+    fun formulationValidRejectsNegInfinityAndAllNonFiniteFields() {
+        assertFalse(MainViewModel.formulationValid(FormulationPayload(polymerMw = Double.NEGATIVE_INFINITY)))
+        assertFalse(MainViewModel.formulationValid(FormulationPayload(kpN = Double.NaN)))
+        assertFalse(MainViewModel.formulationValid(FormulationPayload(weibullBeta = Double.POSITIVE_INFINITY)))
+    }
+
+    @Test
+    fun buildConfigDefaultsPointToProductionRenderApi() {
+        assertTrue(BuildConfig.DEFAULT_API_BASE_URL.startsWith("https://"))
+        assertFalse(BuildConfig.DEFAULT_API_BASE_URL.contains("10.0.2.2"))
+        assertFalse(BuildConfig.DEFAULT_API_BASE_URL.contains("localhost"))
     }
 }

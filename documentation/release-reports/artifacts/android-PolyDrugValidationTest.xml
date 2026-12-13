@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.polydrugai.app.PolyDrugValidationTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-13T10:06:30" hostname="SREEKAVYA" time="0.623">
+  <properties/>
+  <testcase name="formulationRejectsNaNAndInfinity" classname="com.polydrugai.app.PolyDrugValidationTest" time="0.034"/>
+  <testcase name="reportMetadataMatchesSupabasePathAndSizeLimits" classname="com.polydrugai.app.PolyDrugValidationTest" time="0.01"/>
+  <testcase name="guestQuotaModelDefaultsEnforceTwoRunsAndLightGbmOnly" classname="com.polydrugai.app.PolyDrugValidationTest" time="0.002"/>
+  <testcase name="predictRequestUsesLightGbmDefaultAndValidTimes" classname="com.polydrugai.app.PolyDrugValidationTest" time="0.002"/>
+  <testcase name="plgaRatioFormattingMapsExpectedStoichiometry" classname="com.polydrugai.app.PolyDrugValidationTest" time="0.005"/>
+  <testcase name="firestoreTimeoutFallsBackGracefully" classname="com.polydrugai.app.PolyDrugValidationTest" time="0.171"/>
+  <testcase name="timeParserSortsAscendingAndRejectsInvalidOrLe1Values" classname="com.polydrugai.app.PolyDrugValidationTest" time="0.011"/>
+  <testcase name="firestoreFailureFallsBackGracefullyWithoutLosingPrediction" classname="com.polydrugai.app.PolyDrugValidationTest" time="0.021"/>
+  <testcase name="retrofitUrlNormalizationEnforcesTrailingSlash" classname="com.polydrugai.app.PolyDrugValidationTest" time="0.364"/>
+  <testcase name="defaultFormulationRespectsPlgaDomainDefaults" classname="com.polydrugai.app.PolyDrugValidationTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
