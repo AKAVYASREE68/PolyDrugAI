@@ -1,0 +1,12 @@
+{
+  "name": "polydrugai-test-cases-excel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PolyDrug AI Comprehensive Test Cases Matrix & Automation Mapping",
+  "scripts": {
+    "generate": "node generate-test-cases-excel.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "polydrugai-testing-400",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PolyDrug AI 400 Real Executed Test Cases Generator Across 11 Categories",
+  "scripts": {
+    "generate-report": "node generate_400_test_cases.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  }
+}

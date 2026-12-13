@@ -1,0 +1,161 @@
+{
+  "platform": "Appium",
+  "executed": false,
+  "reason": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+  "total": 15,
+  "passed": 0,
+  "failed": 0,
+  "notExecuted": 15,
+  "results": [
+    {
+      "id": "TC-APM-AUTH-01",
+      "suite": "Android Auth & Guest Explorer Suite",
+      "activity": "MainActivity / AuthScreen",
+      "name": "Verify PolyDrug AI MainActivity launch and package com.polydrugai.app",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    },
+    {
+      "id": "TC-APM-AUTH-02",
+      "suite": "Android Auth & Guest Explorer Suite",
+      "activity": "AuthScreen",
+      "name": "Verify Continue with Google, Email/Password, and Explore as Guest controls render",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    },
+    {
+      "id": "TC-APM-AUTH-03",
+      "suite": "Android Auth & Guest Explorer Suite",
+      "activity": "AuthScreen",
+      "name": "Verify Sign Up toggle exposes Full Name & Institution researcher registration fields",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    },
+    {
+      "id": "TC-APM-NAV-01",
+      "suite": "Android Dashboard & Bottom Navigation Suite",
+      "activity": "DashboardScreen",
+      "name": "Verify Explore as Guest enters Dashboard showing PLGA KPI overview",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    },
+    {
+      "id": "TC-APM-NAV-02",
+      "suite": "Android Dashboard & Bottom Navigation Suite",
+      "activity": "MainActivity NavigationBar",
+      "name": "Verify bottom navigation tabs (Home, Predict, Results, History) switch routes cleanly",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    },
+    {
+      "id": "TC-APM-PRED-01",
+      "suite": "Android Formulation & Validation Suite",
+      "activity": "PredictionScreen",
+      "name": "Verify Medium (#107) and Slow (#264) presets populate valid PLGA descriptors",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    },
+    {
+      "id": "TC-APM-PRED-02",
+      "suite": "Android Formulation & Validation Suite",
+      "activity": "PredictionScreen",
+      "name": "Verify Ablation C validation blocks Time <= 1.0 day and NaN/Infinity inputs",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    },
+    {
+      "id": "TC-APM-RES-01",
+      "suite": "Android Release Curve Results Suite",
+      "activity": "ResultsAndComparisonScreen",
+      "name": "Verify /api/predict inference executes cleanly and renders ReleaseCurveCanvas chart",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    },
+    {
+      "id": "TC-APM-RES-02",
+      "suite": "Android Release Curve Results Suite",
+      "activity": "ResultsAndComparisonScreen",
+      "name": "Verify Raw vs Clipped [0, 1] fraction toggle & domain applicability warnings display",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    },
+    {
+      "id": "TC-APM-CMP-01",
+      "suite": "Android Multi-Model & PLGA Ratio Suite",
+      "activity": "ResultsAndComparisonScreen",
+      "name": "Verify Comparison tab & Guest vs Authenticated 7-Model access guard behave safely",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    },
+    {
+      "id": "TC-APM-CMP-02",
+      "suite": "Android Multi-Model & PLGA Ratio Suite",
+      "activity": "CatalogAndHistoryScreen",
+      "name": "Verify PLGA stoichiometry formatting (50:50, 75:25, 85:15) matches LA:GA descriptors",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    },
+    {
+      "id": "TC-APM-HIST-01",
+      "suite": "Android Firestore History & PDF Export Suite",
+      "activity": "CatalogAndHistoryScreen",
+      "name": "Verify Firestore offline/timeout fallback keeps local prediction history intact",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    },
+    {
+      "id": "TC-APM-HIST-02",
+      "suite": "Android Firestore History & PDF Export Suite",
+      "activity": "CatalogAndHistoryScreen / PdfReportGenerator",
+      "name": "Verify PDF report generation button & Android FileProvider share integration",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    },
+    {
+      "id": "TC-APM-E2E-01",
+      "suite": "Android Theme, Lifecycle & End-to-End Suite",
+      "activity": "MainActivity / Compose Theme",
+      "name": "Verify Dark/Light/System theme switching & background/foreground lifecycle resume",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    },
+    {
+      "id": "TC-APM-E2E-02",
+      "suite": "Android Theme, Lifecycle & End-to-End Suite",
+      "activity": "MainActivity Full Stack",
+      "name": "Verify Complete Native Android E2E Journey (Launch -> Guest -> Predict -> Results -> History)",
+      "status": "NOT EXECUTED",
+      "durationMs": 0,
+      "error": "NOT EXECUTED — adb devices: 0 connected; Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "timestamp": "2026-12-13 15:45:57 UTC"
+    }
+  ]
+}

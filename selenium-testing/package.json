@@ -1,0 +1,13 @@
+{
+  "name": "polydrugai-selenium-testing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PolyDrug AI Node.js Selenium WebDriver E2E Suite & Excel Analysis Reporter",
+  "scripts": {
+    "test": "node runner.js --headless"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "selenium-webdriver": "^4.30.0"
+  }
+}

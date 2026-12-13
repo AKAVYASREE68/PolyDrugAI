@@ -47,9 +47,8 @@ Thumbs.db
 # Ephemeral test and report outputs (uploaded via CI artifacts/releases)
 /test-results/
 web/test-results/
-tests/**/node_modules/
-tests/**/.test-dist/
-tests/**/reports/
+node_modules/
+**/.test-dist/
 /PolyDrugAI_Test_Report.xlsx
 /PolyDrugAI_Test_Report.json
 /PolyDrugAI_Test_Report.md

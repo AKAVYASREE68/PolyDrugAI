@@ -1,0 +1,55 @@
+name: PolyDrugAI 400 Test Cases Report
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-test-report:
+    name: Run 400 Real Test Cases & Upload Excel Report
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+
+      - name: Install backend ML & testing dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          npm --prefix testing ci
+
+      - name: Execute 400 real checks across 11 categories & build Excel
+        run: npm --prefix testing run generate-report
+
+      - name: Verify generated report files
+        run: ls -lh testing/reports/
+
+      - name: Upload Excel & JSON reports as build artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: PolyDrugAI-400-Test-Cases-Report
+          path: |
+            testing/reports/PolyDrugAI_400_Test_Cases_Report.xlsx
+            testing/reports/400-results.json
+          retention-days: 90

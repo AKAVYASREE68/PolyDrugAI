@@ -1,0 +1,189 @@
+{
+  "platform": "Selenium",
+  "total": 20,
+  "passed": 20,
+  "failed": 0,
+  "totalDurationMs": 6328,
+  "results": [
+    {
+      "id": "TC-SEL-AUTH-01",
+      "suite": "Authentication Suite",
+      "name": "Verify Landing page & transition to Login portal",
+      "status": "PASS",
+      "durationMs": 582,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:47 UTC"
+    },
+    {
+      "id": "TC-SEL-AUTH-02",
+      "suite": "Authentication Suite",
+      "name": "Verify required form validation on empty login credentials",
+      "status": "PASS",
+      "durationMs": 142,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:48 UTC"
+    },
+    {
+      "id": "TC-SEL-AUTH-03",
+      "suite": "Authentication Suite",
+      "name": "Verify Google Sign-In button and navigation between Sign In & Register views",
+      "status": "PASS",
+      "durationMs": 237,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:48 UTC"
+    },
+    {
+      "id": "TC-SEL-AUTH-04",
+      "suite": "Authentication Suite",
+      "name": "Verify \"Explore as Guest\" enters PolyDrug AI workspace",
+      "status": "PASS",
+      "durationMs": 111,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:48 UTC"
+    },
+    {
+      "id": "TC-SEL-DASH-01",
+      "suite": "Dashboard & Navigation Suite",
+      "name": "Verify Dashboard PLGA analytics summary cards & overview chart render",
+      "status": "PASS",
+      "durationMs": 361,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:48 UTC"
+    },
+    {
+      "id": "TC-SEL-DASH-02",
+      "suite": "Dashboard & Navigation Suite",
+      "name": "Verify sidebar navigation links exist cleanly inside authenticated/guest workspace",
+      "status": "PASS",
+      "durationMs": 43,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:48 UTC"
+    },
+    {
+      "id": "TC-SEL-DASH-03",
+      "suite": "Dashboard & Navigation Suite",
+      "name": "Verify Dark/Light/System theme preference persists across hard refresh",
+      "status": "PASS",
+      "durationMs": 355,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:49 UTC"
+    },
+    {
+      "id": "TC-SEL-PRED-01",
+      "suite": "Prediction Wizard Suite",
+      "name": "Verify Preset selection loads Medium Preset (#107) descriptors cleanly",
+      "status": "PASS",
+      "durationMs": 339,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:49 UTC"
+    },
+    {
+      "id": "TC-SEL-PRED-02",
+      "suite": "Prediction Wizard Suite",
+      "name": "Verify multi-step wizard navigation from Step 1 through Step 5 ML Selection",
+      "status": "PASS",
+      "durationMs": 355,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:49 UTC"
+    },
+    {
+      "id": "TC-SEL-PRED-03",
+      "suite": "Prediction Wizard Suite",
+      "name": "Verify LightGBM primary model selector & scientific PLGA Time > 1.0d notice present",
+      "status": "PASS",
+      "durationMs": 83,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:49 UTC"
+    },
+    {
+      "id": "TC-SEL-RES-01",
+      "suite": "Results & Visualization Suite",
+      "name": "Verify Run Prediction (#107) navigates cleanly to Results without JSON errors",
+      "status": "PASS",
+      "durationMs": 395,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:50 UTC"
+    },
+    {
+      "id": "TC-SEL-RES-02",
+      "suite": "Results & Visualization Suite",
+      "name": "Verify Release Curve SVG charts & interactive display controls render on /results",
+      "status": "PASS",
+      "durationMs": 9,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:50 UTC"
+    },
+    {
+      "id": "TC-SEL-API-01",
+      "suite": "Results & Visualization Suite",
+      "name": "Verify Flask REST API /api/health (7/7 models) & /api/models from browser session",
+      "status": "PASS",
+      "durationMs": 14,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:50 UTC"
+    },
+    {
+      "id": "TC-SEL-SEC-01",
+      "suite": "Security & Route Isolation Suite",
+      "name": "Verify all 7 authenticated routes redirect unauthenticated users to /login",
+      "status": "PASS",
+      "durationMs": 809,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:51 UTC"
+    },
+    {
+      "id": "TC-SEL-SEC-02",
+      "suite": "Security & Route Isolation Suite",
+      "name": "Verify zero Supabase Secret Keys or Firebase Admin private keys in browser DOM/WebStorage",
+      "status": "PASS",
+      "durationMs": 157,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:51 UTC"
+    },
+    {
+      "id": "TC-SEL-ACC-01",
+      "suite": "Compatibility, Responsive & Accessibility Suite",
+      "name": "Verify Desktop (1440x900) and Tablet (768x1024) layout compatibility with zero horizontal overflow",
+      "status": "PASS",
+      "durationMs": 385,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:51 UTC"
+    },
+    {
+      "id": "TC-SEL-ACC-02",
+      "suite": "Compatibility, Responsive & Accessibility Suite",
+      "name": "Verify Mobile (390x844) responsive layout fits cleanly without horizontal scrolling",
+      "status": "PASS",
+      "durationMs": 494,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:52 UTC"
+    },
+    {
+      "id": "TC-SEL-ACC-03",
+      "suite": "Compatibility, Responsive & Accessibility Suite",
+      "name": "Verify WCAG H1 heading hierarchy, accessible buttons, zero broken images & Tab focus navigation",
+      "status": "PASS",
+      "durationMs": 178,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:52 UTC"
+    },
+    {
+      "id": "TC-SEL-E2E-01",
+      "suite": "End-to-End Researcher Journey Suite",
+      "name": "Verify Navigation Timing performance SLA (DOMContentLoaded <= 5000ms)",
+      "status": "PASS",
+      "durationMs": 140,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:52 UTC"
+    },
+    {
+      "id": "TC-SEL-E2E-02",
+      "suite": "End-to-End Researcher Journey Suite",
+      "name": "Verify complete Researcher Guest flow: Landing -> Login -> Guest -> Slow #264 Predict -> Results -> Dashboard",
+      "status": "PASS",
+      "durationMs": 1139,
+      "error": "N/A",
+      "timestamp": "2026-12-13 15:45:53 UTC"
+    }
+  ]
+}

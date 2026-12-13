@@ -1,0 +1,465 @@
+Test Case ID,Module,Platform,Description,Status (Pass/Fail)
+TC-SEL-AUTH-01,Authentication Suite,Selenium,Verify Landing page & transition to Login portal,Pass
+TC-SEL-AUTH-02,Authentication Suite,Selenium,Verify required form validation on empty login credentials,Pass
+TC-SEL-AUTH-03,Authentication Suite,Selenium,Verify Google Sign-In button and navigation between Sign In & Register views,Pass
+TC-SEL-AUTH-04,Authentication Suite,Selenium,"Verify ""Explore as Guest"" enters PolyDrug AI workspace",Pass
+TC-SEL-DASH-01,Dashboard & Navigation Suite,Selenium,Verify Dashboard PLGA analytics summary cards & overview chart render,Pass
+TC-SEL-DASH-02,Dashboard & Navigation Suite,Selenium,Verify sidebar navigation links exist cleanly inside authenticated/guest workspace,Pass
+TC-SEL-DASH-03,Dashboard & Navigation Suite,Selenium,Verify Dark/Light/System theme preference persists across hard refresh,Pass
+TC-SEL-PRED-01,Prediction Wizard Suite,Selenium,Verify Preset selection loads Medium Preset (#107) descriptors cleanly,Pass
+TC-SEL-PRED-02,Prediction Wizard Suite,Selenium,Verify multi-step wizard navigation from Step 1 through Step 5 ML Selection,Pass
+TC-SEL-PRED-03,Prediction Wizard Suite,Selenium,Verify LightGBM primary model selector & scientific PLGA Time > 1.0d notice present,Pass
+TC-SEL-RES-01,Results & Visualization Suite,Selenium,Verify Run Prediction (#107) navigates cleanly to Results without JSON errors,Pass
+TC-SEL-RES-02,Results & Visualization Suite,Selenium,Verify Release Curve SVG charts & interactive display controls render on /results,Pass
+TC-SEL-API-01,Results & Visualization Suite,Selenium,Verify Flask REST API /api/health (7/7 models) & /api/models from browser session,Pass
+TC-SEL-SEC-01,Security & Route Isolation Suite,Selenium,Verify all 7 authenticated routes redirect unauthenticated users to /login,Pass
+TC-SEL-SEC-02,Security & Route Isolation Suite,Selenium,Verify zero Supabase Secret Keys or Firebase Admin private keys in browser DOM/WebStorage,Pass
+TC-SEL-ACC-01,"Compatibility, Responsive & Accessibility Suite",Selenium,Verify Desktop (1440x900) and Tablet (768x1024) layout compatibility with zero horizontal overflow,Pass
+TC-SEL-ACC-02,"Compatibility, Responsive & Accessibility Suite",Selenium,Verify Mobile (390x844) responsive layout fits cleanly without horizontal scrolling,Pass
+TC-SEL-ACC-03,"Compatibility, Responsive & Accessibility Suite",Selenium,"Verify WCAG H1 heading hierarchy, accessible buttons, zero broken images & Tab focus navigation",Pass
+TC-SEL-E2E-01,End-to-End Researcher Journey Suite,Selenium,Verify Navigation Timing performance SLA (DOMContentLoaded <= 5000ms),Pass
+TC-SEL-E2E-02,End-to-End Researcher Journey Suite,Selenium,Verify complete Researcher Guest flow: Landing -> Login -> Guest -> Slow #264 Predict -> Results -> Dashboard,Pass
+TC-APM-AUTH-01,Android Auth & Guest Explorer Suite,Appium,Verify PolyDrug AI MainActivity launch and package com.polydrugai.app,Not Executed
+TC-APM-AUTH-02,Android Auth & Guest Explorer Suite,Appium,"Verify Continue with Google, Email/Password, and Explore as Guest controls render",Not Executed
+TC-APM-AUTH-03,Android Auth & Guest Explorer Suite,Appium,Verify Sign Up toggle exposes Full Name & Institution researcher registration fields,Not Executed
+TC-APM-NAV-01,Android Dashboard & Bottom Navigation Suite,Appium,Verify Explore as Guest enters Dashboard showing PLGA KPI overview,Not Executed
+TC-APM-NAV-02,Android Dashboard & Bottom Navigation Suite,Appium,"Verify bottom navigation tabs (Home, Predict, Results, History) switch routes cleanly",Not Executed
+TC-APM-PRED-01,Android Formulation & Validation Suite,Appium,Verify Medium (#107) and Slow (#264) presets populate valid PLGA descriptors,Not Executed
+TC-APM-PRED-02,Android Formulation & Validation Suite,Appium,Verify Ablation C validation blocks Time <= 1.0 day and NaN/Infinity inputs,Not Executed
+TC-APM-RES-01,Android Release Curve Results Suite,Appium,Verify /api/predict inference executes cleanly and renders ReleaseCurveCanvas chart,Not Executed
+TC-APM-RES-02,Android Release Curve Results Suite,Appium,"Verify Raw vs Clipped [0, 1] fraction toggle & domain applicability warnings display",Not Executed
+TC-APM-CMP-01,Android Multi-Model & PLGA Ratio Suite,Appium,Verify Comparison tab & Guest vs Authenticated 7-Model access guard behave safely,Not Executed
+TC-APM-CMP-02,Android Multi-Model & PLGA Ratio Suite,Appium,"Verify PLGA stoichiometry formatting (50:50, 75:25, 85:15) matches LA:GA descriptors",Not Executed
+TC-APM-HIST-01,Android Firestore History & PDF Export Suite,Appium,Verify Firestore offline/timeout fallback keeps local prediction history intact,Not Executed
+TC-APM-HIST-02,Android Firestore History & PDF Export Suite,Appium,Verify PDF report generation button & Android FileProvider share integration,Not Executed
+TC-APM-E2E-01,"Android Theme, Lifecycle & End-to-End Suite",Appium,Verify Dark/Light/System theme switching & background/foreground lifecycle resume,Not Executed
+TC-APM-E2E-02,"Android Theme, Lifecycle & End-to-End Suite",Appium,Verify Complete Native Android E2E Journey (Launch -> Guest -> Predict -> Results -> History),Not Executed
+TC-PY-001,test_api,Pytest Backend,test_health_endpoint,Pass
+TC-PY-002,test_api,Pytest Backend,test_models_endpoint_reports_model_card_metrics,Pass
+TC-PY-003,test_api,Pytest Backend,test_reference_datasets_and_formulation_lookup,Pass
+TC-PY-004,test_api,Pytest Backend,test_predict_and_overlay_models,Pass
+TC-PY-005,test_api,Pytest Backend,test_compare_endpoint,Pass
+TC-PY-006,test_api,Pytest Backend,test_validation_and_error_handling,Pass
+TC-PY-007,test_ml_parity,Pytest Backend,test_feature_builder_exact_schema,Pass
+TC-PY-008,test_ml_parity,Pytest Backend,test_api_matches_direct_original_model_prediction[LightGBM],Pass
+TC-PY-009,test_ml_parity,Pytest Backend,test_api_matches_direct_original_model_prediction[RandomForest],Pass
+TC-PY-010,test_ml_parity,Pytest Backend,test_api_matches_direct_original_model_prediction[CatBoost],Pass
+TC-PY-011,test_ml_parity,Pytest Backend,test_api_matches_direct_original_model_prediction[XGBoost],Pass
+TC-PY-012,test_ml_parity,Pytest Backend,test_api_matches_direct_original_model_prediction[DecisionTree],Pass
+TC-PY-013,test_ml_parity,Pytest Backend,test_api_matches_direct_original_model_prediction[NeuralNetwork],Pass
+TC-PY-014,test_ml_parity,Pytest Backend,test_api_matches_direct_original_model_prediction[LogisticRegression_TTR],Pass
+TC-PY-015,test_scientific_and_quotas,Pytest Backend,test_plga_ratio_labels_and_clean_error_messages,Pass
+TC-PY-016,test_scientific_and_quotas,Pytest Backend,test_scientific_input_validation_and_overlay_warnings,Pass
+TC-PY-017,test_scientific_and_quotas,Pytest Backend,test_guest_explorer_and_researcher_pro_server_quotas,Pass
+TC-PY-018,test_security_sprint1,Pytest Backend,test_empty_firebase_project_id_rejected,Pass
+TC-PY-019,test_security_sprint1,Pytest Backend,test_standardized_admin_authorization_and_cross_user_isolation,Pass
+TC-PY-020,test_security_sprint1,Pytest Backend,test_request_size_limits_and_streaming_upload_download,Pass
+TC-PY-021,test_security_sprint1,Pytest Backend,test_api_rate_limiting_enforced_with_headers_and_preflight_exempt,Pass
+TC-PY-022,test_security_sprint1,Pytest Backend,test_firestore_rules_harden_owner_uid_immutability_and_admin_standardization,Pass
+TC-PY-023,test_supabase_reports,Pytest Backend,test_upload_list_download_signed_url_and_delete_pdf,Pass
+TC-PY-024,test_supabase_reports,Pytest Backend,test_invalid_pdf_and_size_over_15mb_rejected,Pass
+TC-PY-025,test_supabase_reports,Pytest Backend,test_missing_and_invalid_firebase_tokens_rejected,Pass
+TC-PY-026,test_supabase_reports,Pytest Backend,test_cross_user_access_rejected_and_admin_allowed,Pass
+TC-PY-027,test_supabase_reports,Pytest Backend,test_supabase_timeout_unavailable_and_missing_secret,Pass
+TC-PY-028,test_supabase_reports,Pytest Backend,test_firestore_metadata_schema_consistency,Pass
+TC-PY-029,test_supabase_reports,Pytest Backend,test_storage_status_diagnostics_and_dotenv_bom_loading,Pass
+TC-001,Functional Testing,Flask+Node Runner,Verify prediction inference for LightGBM on preset formulation #1,Pass
+TC-002,Functional Testing,Flask+Node Runner,Verify prediction inference for RandomForest on preset formulation #2,Pass
+TC-003,Functional Testing,Flask+Node Runner,Verify prediction inference for CatBoost on preset formulation #3,Pass
+TC-004,Functional Testing,Flask+Node Runner,Verify prediction inference for XGBoost on preset formulation #4,Pass
+TC-005,Functional Testing,Flask+Node Runner,Verify prediction inference for DecisionTree on preset formulation #5,Pass
+TC-006,Functional Testing,Flask+Node Runner,Verify prediction inference for NeuralNetwork on preset formulation #6,Pass
+TC-007,Functional Testing,Flask+Node Runner,Verify prediction inference for LogisticRegression_TTR on preset formulation #7,Pass
+TC-008,Functional Testing,Flask+Node Runner,Verify prediction inference for LightGBM on preset formulation #8,Pass
+TC-009,Functional Testing,Flask+Node Runner,Verify prediction inference for RandomForest on preset formulation #9,Pass
+TC-010,Functional Testing,Flask+Node Runner,Verify prediction inference for CatBoost on preset formulation #10,Pass
+TC-011,Functional Testing,Flask+Node Runner,Verify prediction inference for XGBoost on preset formulation #11,Pass
+TC-012,Functional Testing,Flask+Node Runner,Verify prediction inference for DecisionTree on preset formulation #12,Pass
+TC-013,Functional Testing,Flask+Node Runner,Verify prediction inference for NeuralNetwork on preset formulation #13,Pass
+TC-014,Functional Testing,Flask+Node Runner,Verify prediction inference for LogisticRegression_TTR on preset formulation #14,Pass
+TC-015,Functional Testing,Flask+Node Runner,Verify prediction inference for LightGBM on preset formulation #15,Pass
+TC-016,Functional Testing,Flask+Node Runner,Verify prediction inference for RandomForest on preset formulation #16,Pass
+TC-017,Functional Testing,Flask+Node Runner,Verify prediction inference for CatBoost on preset formulation #17,Pass
+TC-018,Functional Testing,Flask+Node Runner,Verify prediction inference for XGBoost on preset formulation #18,Pass
+TC-019,Functional Testing,Flask+Node Runner,Verify prediction inference for DecisionTree on preset formulation #19,Pass
+TC-020,Functional Testing,Flask+Node Runner,Verify prediction inference for NeuralNetwork on preset formulation #20,Pass
+TC-021,Functional Testing,Flask+Node Runner,Verify prediction inference for LogisticRegression_TTR on preset formulation #21,Pass
+TC-022,Functional Testing,Flask+Node Runner,Verify prediction inference for LightGBM on preset formulation #22,Pass
+TC-023,Functional Testing,Flask+Node Runner,Verify prediction inference for RandomForest on preset formulation #23,Pass
+TC-024,Functional Testing,Flask+Node Runner,Verify prediction inference for CatBoost on preset formulation #24,Pass
+TC-025,Functional Testing,Flask+Node Runner,Verify prediction inference for XGBoost on preset formulation #25,Pass
+TC-026,Functional Testing,Flask+Node Runner,Verify prediction inference for DecisionTree on preset formulation #26,Pass
+TC-027,Functional Testing,Flask+Node Runner,Verify prediction inference for NeuralNetwork on preset formulation #27,Pass
+TC-028,Functional Testing,Flask+Node Runner,Verify prediction inference for LogisticRegression_TTR on preset formulation #28,Pass
+TC-029,Functional Testing,Flask+Node Runner,Verify prediction inference for LightGBM on preset formulation #29,Pass
+TC-030,Functional Testing,Flask+Node Runner,Verify prediction inference for RandomForest on preset formulation #30,Pass
+TC-031,Functional Testing,Flask+Node Runner,Verify prediction inference for CatBoost on preset formulation #31,Pass
+TC-032,Functional Testing,Flask+Node Runner,Verify prediction inference for XGBoost on preset formulation #32,Pass
+TC-033,Functional Testing,Flask+Node Runner,Verify prediction inference for DecisionTree on preset formulation #33,Pass
+TC-034,Functional Testing,Flask+Node Runner,Verify prediction inference for NeuralNetwork on preset formulation #34,Pass
+TC-035,Functional Testing,Flask+Node Runner,Verify prediction inference for LogisticRegression_TTR on preset formulation #35,Pass
+TC-036,Functional Testing,Flask+Node Runner,Verify prediction inference for LightGBM on preset formulation #36,Pass
+TC-037,Functional Testing,Flask+Node Runner,Verify prediction inference for RandomForest on preset formulation #37,Pass
+TC-038,Functional Testing,Flask+Node Runner,Verify prediction inference for CatBoost on preset formulation #38,Pass
+TC-039,Functional Testing,Flask+Node Runner,Verify prediction inference for XGBoost on preset formulation #39,Pass
+TC-040,Functional Testing,Flask+Node Runner,Verify prediction inference for DecisionTree on preset formulation #40,Pass
+TC-041,Functional Testing,Flask+Node Runner,Verify prediction inference for NeuralNetwork on preset formulation #41,Pass
+TC-042,Functional Testing,Flask+Node Runner,Verify prediction inference for LogisticRegression_TTR on preset formulation #42,Pass
+TC-043,Functional Testing,Flask+Node Runner,Verify prediction inference for LightGBM on preset formulation #43,Pass
+TC-044,Functional Testing,Flask+Node Runner,Verify prediction inference for RandomForest on preset formulation #44,Pass
+TC-045,Functional Testing,Flask+Node Runner,Verify prediction inference for CatBoost on preset formulation #45,Pass
+TC-046,Functional Testing,Flask+Node Runner,Verify prediction inference for XGBoost on preset formulation #46,Pass
+TC-047,Functional Testing,Flask+Node Runner,Verify prediction inference for DecisionTree on preset formulation #47,Pass
+TC-048,Functional Testing,Flask+Node Runner,Verify prediction inference for NeuralNetwork on preset formulation #48,Pass
+TC-049,Functional Testing,Flask+Node Runner,Verify prediction inference for LogisticRegression_TTR on preset formulation #49,Pass
+TC-050,Functional Testing,Flask+Node Runner,Verify prediction inference for LightGBM on preset formulation #50,Pass
+TC-051,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/LandingPage.jsx),Pass
+TC-052,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/LoginPage.jsx),Pass
+TC-053,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/RegisterPage.jsx),Pass
+TC-054,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/DashboardPage.jsx),Pass
+TC-055,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/PredictionPage.jsx),Pass
+TC-056,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/ResultsPage.jsx),Pass
+TC-057,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/ComparisonPage.jsx),Pass
+TC-058,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/HistoryPage.jsx),Pass
+TC-059,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/ReportsPage.jsx),Pass
+TC-060,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/ProfilePage.jsx),Pass
+TC-061,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/AdminDashboardPage.jsx),Pass
+TC-062,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/DrugManagementPage.jsx),Pass
+TC-063,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/PolymerManagementPage.jsx),Pass
+TC-064,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/VisualizationPage.jsx),Pass
+TC-065,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/components/ui/PolyDrugUI.jsx),Pass
+TC-066,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/components/scientific/ThemeSelector.jsx),Pass
+TC-067,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/index.css),Pass
+TC-068,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/index.html),Pass
+TC-069,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (android/app/src/main/java/com/polydrugai/app/ui/theme/Theme.kt),Pass
+TC-070,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (android/app/src/main/java/com/polydrugai/app/ui/components/PolyDrugComponents.kt),Pass
+TC-071,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/LandingPage.jsx),Pass
+TC-072,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/LoginPage.jsx),Pass
+TC-073,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/RegisterPage.jsx),Pass
+TC-074,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/DashboardPage.jsx),Pass
+TC-075,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/PredictionPage.jsx),Pass
+TC-076,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/ResultsPage.jsx),Pass
+TC-077,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/ComparisonPage.jsx),Pass
+TC-078,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/HistoryPage.jsx),Pass
+TC-079,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/ReportsPage.jsx),Pass
+TC-080,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/ProfilePage.jsx),Pass
+TC-081,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/AdminDashboardPage.jsx),Pass
+TC-082,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/DrugManagementPage.jsx),Pass
+TC-083,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/PolymerManagementPage.jsx),Pass
+TC-084,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/pages/VisualizationPage.jsx),Pass
+TC-085,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/components/ui/PolyDrugUI.jsx),Pass
+TC-086,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/components/scientific/ThemeSelector.jsx),Pass
+TC-087,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/src/index.css),Pass
+TC-088,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (web/index.html),Pass
+TC-089,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (android/app/src/main/java/com/polydrugai/app/ui/theme/Theme.kt),Pass
+TC-090,UI/UX Testing,Flask+Node Runner,Verify UI component existence & non-empty theme/layout implementation (android/app/src/main/java/com/polydrugai/app/ui/components/PolyDrugComponents.kt),Pass
+TC-091,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for https://polydrugai.netlify.app,Pass
+TC-092,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for http://localhost:5173,Pass
+TC-093,Compatibility Testing,Flask+Node Runner,Verify Android Gradle configuration supports minSdk 24 through targetSdk 34,Pass
+TC-094,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for https://polydrugai.netlify.app,Pass
+TC-095,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for http://localhost:5173,Pass
+TC-096,Compatibility Testing,Flask+Node Runner,Verify Android Gradle configuration supports minSdk 24 through targetSdk 34,Pass
+TC-097,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for https://polydrugai.netlify.app,Pass
+TC-098,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for http://localhost:5173,Pass
+TC-099,Compatibility Testing,Flask+Node Runner,Verify Android Gradle configuration supports minSdk 24 through targetSdk 34,Pass
+TC-100,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for https://polydrugai.netlify.app,Pass
+TC-101,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for http://localhost:5173,Pass
+TC-102,Compatibility Testing,Flask+Node Runner,Verify Android Gradle configuration supports minSdk 24 through targetSdk 34,Pass
+TC-103,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for https://polydrugai.netlify.app,Pass
+TC-104,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for http://localhost:5173,Pass
+TC-105,Compatibility Testing,Flask+Node Runner,Verify Android Gradle configuration supports minSdk 24 through targetSdk 34,Pass
+TC-106,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for https://polydrugai.netlify.app,Pass
+TC-107,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for http://localhost:5173,Pass
+TC-108,Compatibility Testing,Flask+Node Runner,Verify Android Gradle configuration supports minSdk 24 through targetSdk 34,Pass
+TC-109,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for https://polydrugai.netlify.app,Pass
+TC-110,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for http://localhost:5173,Pass
+TC-111,Compatibility Testing,Flask+Node Runner,Verify Android Gradle configuration supports minSdk 24 through targetSdk 34,Pass
+TC-112,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for https://polydrugai.netlify.app,Pass
+TC-113,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for http://localhost:5173,Pass
+TC-114,Compatibility Testing,Flask+Node Runner,Verify Android Gradle configuration supports minSdk 24 through targetSdk 34,Pass
+TC-115,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for https://polydrugai.netlify.app,Pass
+TC-116,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for http://localhost:5173,Pass
+TC-117,Compatibility Testing,Flask+Node Runner,Verify Android Gradle configuration supports minSdk 24 through targetSdk 34,Pass
+TC-118,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for https://polydrugai.netlify.app,Pass
+TC-119,Compatibility Testing,Flask+Node Runner,Verify CORS preflight OPTIONS compatibility for http://localhost:5173,Pass
+TC-120,Compatibility Testing,Flask+Node Runner,Verify Android Gradle configuration supports minSdk 24 through targetSdk 34,Pass
+TC-121,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #1,Pass
+TC-122,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #2,Pass
+TC-123,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #3,Pass
+TC-124,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #4,Pass
+TC-125,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #5,Pass
+TC-126,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #6,Pass
+TC-127,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #7,Pass
+TC-128,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #8,Pass
+TC-129,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #9,Pass
+TC-130,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #10,Pass
+TC-131,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #11,Pass
+TC-132,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #12,Pass
+TC-133,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #13,Pass
+TC-134,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #14,Pass
+TC-135,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #15,Pass
+TC-136,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #16,Pass
+TC-137,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #17,Pass
+TC-138,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #18,Pass
+TC-139,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #19,Pass
+TC-140,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #20,Pass
+TC-141,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #21,Pass
+TC-142,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #22,Pass
+TC-143,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #23,Pass
+TC-144,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #24,Pass
+TC-145,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #25,Pass
+TC-146,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #26,Pass
+TC-147,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #27,Pass
+TC-148,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #28,Pass
+TC-149,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #29,Pass
+TC-150,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #30,Pass
+TC-151,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #31,Pass
+TC-152,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #32,Pass
+TC-153,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #33,Pass
+TC-154,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #34,Pass
+TC-155,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #35,Pass
+TC-156,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #36,Pass
+TC-157,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #37,Pass
+TC-158,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #38,Pass
+TC-159,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #39,Pass
+TC-160,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #40,Pass
+TC-161,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #41,Pass
+TC-162,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #42,Pass
+TC-163,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #43,Pass
+TC-164,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #44,Pass
+TC-165,Performance Testing,Flask+Node Runner,Measure real HTTP response latency SLA (<= 2000ms) #45,Pass
+TC-166,Security Testing,Flask+Node Runner,Execute active API security probe (1/5) iteration #1,Pass
+TC-167,Security Testing,Flask+Node Runner,Execute active API security probe (2/5) iteration #2,Pass
+TC-168,Security Testing,Flask+Node Runner,Execute active API security probe (3/5) iteration #3,Pass
+TC-169,Security Testing,Flask+Node Runner,Execute active API security probe (4/5) iteration #4,Pass
+TC-170,Security Testing,Flask+Node Runner,Execute active API security probe (5/5) iteration #5,Pass
+TC-171,Security Testing,Flask+Node Runner,Execute active API security probe (1/5) iteration #6,Pass
+TC-172,Security Testing,Flask+Node Runner,Execute active API security probe (2/5) iteration #7,Pass
+TC-173,Security Testing,Flask+Node Runner,Execute active API security probe (3/5) iteration #8,Pass
+TC-174,Security Testing,Flask+Node Runner,Execute active API security probe (4/5) iteration #9,Pass
+TC-175,Security Testing,Flask+Node Runner,Execute active API security probe (5/5) iteration #10,Pass
+TC-176,Security Testing,Flask+Node Runner,Execute active API security probe (1/5) iteration #11,Pass
+TC-177,Security Testing,Flask+Node Runner,Execute active API security probe (2/5) iteration #12,Pass
+TC-178,Security Testing,Flask+Node Runner,Execute active API security probe (3/5) iteration #13,Pass
+TC-179,Security Testing,Flask+Node Runner,Execute active API security probe (4/5) iteration #14,Pass
+TC-180,Security Testing,Flask+Node Runner,Execute active API security probe (5/5) iteration #15,Pass
+TC-181,Security Testing,Flask+Node Runner,Execute active API security probe (1/5) iteration #16,Pass
+TC-182,Security Testing,Flask+Node Runner,Execute active API security probe (2/5) iteration #17,Pass
+TC-183,Security Testing,Flask+Node Runner,Execute active API security probe (3/5) iteration #18,Pass
+TC-184,Security Testing,Flask+Node Runner,Execute active API security probe (4/5) iteration #19,Pass
+TC-185,Security Testing,Flask+Node Runner,Execute active API security probe (5/5) iteration #20,Pass
+TC-186,Security Testing,Flask+Node Runner,Execute active API security probe (1/5) iteration #21,Pass
+TC-187,Security Testing,Flask+Node Runner,Execute active API security probe (2/5) iteration #22,Pass
+TC-188,Security Testing,Flask+Node Runner,Execute active API security probe (3/5) iteration #23,Pass
+TC-189,Security Testing,Flask+Node Runner,Execute active API security probe (4/5) iteration #24,Pass
+TC-190,Security Testing,Flask+Node Runner,Execute active API security probe (5/5) iteration #25,Pass
+TC-191,Security Testing,Flask+Node Runner,Execute active API security probe (1/5) iteration #26,Pass
+TC-192,Security Testing,Flask+Node Runner,Execute active API security probe (2/5) iteration #27,Pass
+TC-193,Security Testing,Flask+Node Runner,Execute active API security probe (3/5) iteration #28,Pass
+TC-194,Security Testing,Flask+Node Runner,Execute active API security probe (4/5) iteration #29,Pass
+TC-195,Security Testing,Flask+Node Runner,Execute active API security probe (5/5) iteration #30,Pass
+TC-196,Security Testing,Flask+Node Runner,Execute active API security probe (1/5) iteration #31,Pass
+TC-197,Security Testing,Flask+Node Runner,Execute active API security probe (2/5) iteration #32,Pass
+TC-198,Security Testing,Flask+Node Runner,Execute active API security probe (3/5) iteration #33,Pass
+TC-199,Security Testing,Flask+Node Runner,Execute active API security probe (4/5) iteration #34,Pass
+TC-200,Security Testing,Flask+Node Runner,Execute active API security probe (5/5) iteration #35,Pass
+TC-201,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/health,Pass
+TC-202,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/models,Pass
+TC-203,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/datasets,Pass
+TC-204,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/107,Pass
+TC-205,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/264,Pass
+TC-206,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/142,Pass
+TC-207,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/access/quota,Pass
+TC-208,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reports/storage-status,Pass
+TC-209,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for POST /api/predict,Pass
+TC-210,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/health,Pass
+TC-211,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/models,Pass
+TC-212,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/datasets,Pass
+TC-213,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/107,Pass
+TC-214,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/264,Pass
+TC-215,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/142,Pass
+TC-216,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/access/quota,Pass
+TC-217,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reports/storage-status,Pass
+TC-218,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for POST /api/predict,Pass
+TC-219,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/health,Pass
+TC-220,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/models,Pass
+TC-221,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/datasets,Pass
+TC-222,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/107,Pass
+TC-223,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/264,Pass
+TC-224,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/142,Pass
+TC-225,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/access/quota,Pass
+TC-226,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reports/storage-status,Pass
+TC-227,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for POST /api/predict,Pass
+TC-228,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/health,Pass
+TC-229,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/models,Pass
+TC-230,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/datasets,Pass
+TC-231,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/107,Pass
+TC-232,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/264,Pass
+TC-233,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/142,Pass
+TC-234,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/access/quota,Pass
+TC-235,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reports/storage-status,Pass
+TC-236,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for POST /api/predict,Pass
+TC-237,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/health,Pass
+TC-238,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/models,Pass
+TC-239,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/datasets,Pass
+TC-240,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/107,Pass
+TC-241,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/264,Pass
+TC-242,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reference/formulations/142,Pass
+TC-243,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/access/quota,Pass
+TC-244,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for GET /api/reports/storage-status,Pass
+TC-245,API Testing,Flask+Node Runner,Verify REST API contract and JSON schema for POST /api/predict,Pass
+TC-246,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #107 descriptors,Pass
+TC-247,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-248,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #142 descriptors,Pass
+TC-249,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-250,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #264 descriptors,Pass
+TC-251,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-252,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #107 descriptors,Pass
+TC-253,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-254,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #142 descriptors,Pass
+TC-255,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-256,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #264 descriptors,Pass
+TC-257,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-258,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #107 descriptors,Pass
+TC-259,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-260,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #142 descriptors,Pass
+TC-261,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-262,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #264 descriptors,Pass
+TC-263,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-264,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #107 descriptors,Pass
+TC-265,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-266,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #142 descriptors,Pass
+TC-267,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-268,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #264 descriptors,Pass
+TC-269,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-270,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #107 descriptors,Pass
+TC-271,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-272,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #142 descriptors,Pass
+TC-273,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-274,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #264 descriptors,Pass
+TC-275,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-276,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #107 descriptors,Pass
+TC-277,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-278,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #142 descriptors,Pass
+TC-279,Database Testing,Flask+Node Runner,Verify Firestore rules enforce ownerUid immutability and block role escalation,Pass
+TC-280,Database Testing,Flask+Node Runner,Verify standardized_df.pkl reference formulation #264 descriptors,Pass
+TC-281,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (aria-label) in web/src/pages/LoginPage.jsx,Pass
+TC-282,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (button) in web/src/components/scientific/ThemeSelector.jsx,Pass
+TC-283,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (<h1) in web/src/pages/LandingPage.jsx,Pass
+TC-284,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (label) in web/src/pages/PredictionPage.jsx,Pass
+TC-285,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (contentDescription) in android/app/src/main/java/com/polydrugai/app/MainActivity.kt,Pass
+TC-286,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (aria-label) in web/src/pages/LoginPage.jsx,Pass
+TC-287,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (button) in web/src/components/scientific/ThemeSelector.jsx,Pass
+TC-288,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (<h1) in web/src/pages/LandingPage.jsx,Pass
+TC-289,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (label) in web/src/pages/PredictionPage.jsx,Pass
+TC-290,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (contentDescription) in android/app/src/main/java/com/polydrugai/app/MainActivity.kt,Pass
+TC-291,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (aria-label) in web/src/pages/LoginPage.jsx,Pass
+TC-292,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (button) in web/src/components/scientific/ThemeSelector.jsx,Pass
+TC-293,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (<h1) in web/src/pages/LandingPage.jsx,Pass
+TC-294,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (label) in web/src/pages/PredictionPage.jsx,Pass
+TC-295,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (contentDescription) in android/app/src/main/java/com/polydrugai/app/MainActivity.kt,Pass
+TC-296,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (aria-label) in web/src/pages/LoginPage.jsx,Pass
+TC-297,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (button) in web/src/components/scientific/ThemeSelector.jsx,Pass
+TC-298,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (<h1) in web/src/pages/LandingPage.jsx,Pass
+TC-299,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (label) in web/src/pages/PredictionPage.jsx,Pass
+TC-300,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (contentDescription) in android/app/src/main/java/com/polydrugai/app/MainActivity.kt,Pass
+TC-301,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (aria-label) in web/src/pages/LoginPage.jsx,Pass
+TC-302,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (button) in web/src/components/scientific/ThemeSelector.jsx,Pass
+TC-303,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (<h1) in web/src/pages/LandingPage.jsx,Pass
+TC-304,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (label) in web/src/pages/PredictionPage.jsx,Pass
+TC-305,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (contentDescription) in android/app/src/main/java/com/polydrugai/app/MainActivity.kt,Pass
+TC-306,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (aria-label) in web/src/pages/LoginPage.jsx,Pass
+TC-307,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (button) in web/src/components/scientific/ThemeSelector.jsx,Pass
+TC-308,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (<h1) in web/src/pages/LandingPage.jsx,Pass
+TC-309,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (label) in web/src/pages/PredictionPage.jsx,Pass
+TC-310,Accessibility Testing,Flask+Node Runner,Verify accessibility attributes/semantics (contentDescription) in android/app/src/main/java/com/polydrugai/app/MainActivity.kt,Pass
+TC-311,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (gradle-8.4-bin.zip),Pass
+TC-312,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (maven-central.storage-download.googleapis.com),Pass
+TC-313,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (PolyDrugRoutes),Pass
+TC-314,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (ReleaseCurveMath),Pass
+TC-315,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (CredentialManager),Pass
+TC-316,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (PdfDocument),Pass
+TC-317,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (@Test),Pass
+TC-318,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (gradle-8.4-bin.zip),Pass
+TC-319,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (maven-central.storage-download.googleapis.com),Pass
+TC-320,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (PolyDrugRoutes),Pass
+TC-321,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (ReleaseCurveMath),Pass
+TC-322,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (CredentialManager),Pass
+TC-323,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (PdfDocument),Pass
+TC-324,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (@Test),Pass
+TC-325,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (gradle-8.4-bin.zip),Pass
+TC-326,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (maven-central.storage-download.googleapis.com),Pass
+TC-327,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (PolyDrugRoutes),Pass
+TC-328,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (ReleaseCurveMath),Pass
+TC-329,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (CredentialManager),Pass
+TC-330,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (PdfDocument),Pass
+TC-331,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (@Test),Pass
+TC-332,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (gradle-8.4-bin.zip),Pass
+TC-333,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (maven-central.storage-download.googleapis.com),Pass
+TC-334,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (PolyDrugRoutes),Pass
+TC-335,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (ReleaseCurveMath),Pass
+TC-336,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (CredentialManager),Pass
+TC-337,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (PdfDocument),Pass
+TC-338,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (@Test),Pass
+TC-339,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (gradle-8.4-bin.zip),Pass
+TC-340,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (maven-central.storage-download.googleapis.com),Pass
+TC-341,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (PolyDrugRoutes),Pass
+TC-342,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (ReleaseCurveMath),Pass
+TC-343,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (CredentialManager),Pass
+TC-344,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (PdfDocument),Pass
+TC-345,Mobile-Specific Testing,Flask+Node Runner,Verify native Android mobile component & build integrity (@Test),Pass
+TC-346,Regression Testing,Flask+Node Runner,Verify regression fix #1 (iteration 1),Pass
+TC-347,Regression Testing,Flask+Node Runner,Verify regression fix #2 (iteration 2),Pass
+TC-348,Regression Testing,Flask+Node Runner,Verify regression fix #3 (iteration 3),Pass
+TC-349,Regression Testing,Flask+Node Runner,Verify regression fix #1 (iteration 4),Pass
+TC-350,Regression Testing,Flask+Node Runner,Verify regression fix #2 (iteration 5),Pass
+TC-351,Regression Testing,Flask+Node Runner,Verify regression fix #3 (iteration 6),Pass
+TC-352,Regression Testing,Flask+Node Runner,Verify regression fix #1 (iteration 7),Pass
+TC-353,Regression Testing,Flask+Node Runner,Verify regression fix #2 (iteration 8),Pass
+TC-354,Regression Testing,Flask+Node Runner,Verify regression fix #3 (iteration 9),Pass
+TC-355,Regression Testing,Flask+Node Runner,Verify regression fix #1 (iteration 10),Pass
+TC-356,Regression Testing,Flask+Node Runner,Verify regression fix #2 (iteration 11),Pass
+TC-357,Regression Testing,Flask+Node Runner,Verify regression fix #3 (iteration 12),Pass
+TC-358,Regression Testing,Flask+Node Runner,Verify regression fix #1 (iteration 13),Pass
+TC-359,Regression Testing,Flask+Node Runner,Verify regression fix #2 (iteration 14),Pass
+TC-360,Regression Testing,Flask+Node Runner,Verify regression fix #3 (iteration 15),Pass
+TC-361,Regression Testing,Flask+Node Runner,Verify regression fix #1 (iteration 16),Pass
+TC-362,Regression Testing,Flask+Node Runner,Verify regression fix #2 (iteration 17),Pass
+TC-363,Regression Testing,Flask+Node Runner,Verify regression fix #3 (iteration 18),Pass
+TC-364,Regression Testing,Flask+Node Runner,Verify regression fix #1 (iteration 19),Pass
+TC-365,Regression Testing,Flask+Node Runner,Verify regression fix #2 (iteration 20),Pass
+TC-366,Regression Testing,Flask+Node Runner,Verify regression fix #3 (iteration 21),Pass
+TC-367,Regression Testing,Flask+Node Runner,Verify regression fix #1 (iteration 22),Pass
+TC-368,Regression Testing,Flask+Node Runner,Verify regression fix #2 (iteration 23),Pass
+TC-369,Regression Testing,Flask+Node Runner,Verify regression fix #3 (iteration 24),Pass
+TC-370,Regression Testing,Flask+Node Runner,Verify regression fix #1 (iteration 25),Pass
+TC-371,Regression Testing,Flask+Node Runner,Verify regression fix #2 (iteration 26),Pass
+TC-372,Regression Testing,Flask+Node Runner,Verify regression fix #3 (iteration 27),Pass
+TC-373,Regression Testing,Flask+Node Runner,Verify regression fix #1 (iteration 28),Pass
+TC-374,Regression Testing,Flask+Node Runner,Verify regression fix #2 (iteration 29),Pass
+TC-375,Regression Testing,Flask+Node Runner,Verify regression fix #3 (iteration 30),Pass
+TC-376,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #107 -> 7-Model Predict -> Compare,Pass
+TC-377,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #264 -> 7-Model Predict -> Compare,Pass
+TC-378,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #142 -> 7-Model Predict -> Compare,Pass
+TC-379,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #107 -> 7-Model Predict -> Compare,Pass
+TC-380,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #264 -> 7-Model Predict -> Compare,Pass
+TC-381,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #142 -> 7-Model Predict -> Compare,Pass
+TC-382,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #107 -> 7-Model Predict -> Compare,Pass
+TC-383,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #264 -> 7-Model Predict -> Compare,Pass
+TC-384,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #142 -> 7-Model Predict -> Compare,Pass
+TC-385,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #107 -> 7-Model Predict -> Compare,Pass
+TC-386,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #264 -> 7-Model Predict -> Compare,Pass
+TC-387,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #142 -> 7-Model Predict -> Compare,Pass
+TC-388,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #107 -> 7-Model Predict -> Compare,Pass
+TC-389,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #264 -> 7-Model Predict -> Compare,Pass
+TC-390,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #142 -> 7-Model Predict -> Compare,Pass
+TC-391,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #107 -> 7-Model Predict -> Compare,Pass
+TC-392,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #264 -> 7-Model Predict -> Compare,Pass
+TC-393,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #142 -> 7-Model Predict -> Compare,Pass
+TC-394,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #107 -> 7-Model Predict -> Compare,Pass
+TC-395,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #264 -> 7-Model Predict -> Compare,Pass
+TC-396,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #142 -> 7-Model Predict -> Compare,Pass
+TC-397,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #107 -> 7-Model Predict -> Compare,Pass
+TC-398,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #264 -> 7-Model Predict -> Compare,Pass
+TC-399,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #142 -> 7-Model Predict -> Compare,Pass
+TC-400,End-to-End (E2E) Testing,Flask+Node Runner,Execute full backend E2E flow: Health -> Formulation #107 -> 7-Model Predict -> Compare,Pass

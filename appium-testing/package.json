@@ -1,0 +1,13 @@
+{
+  "name": "polydrugai-appium-testing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PolyDrug AI Node.js Appium UiAutomator2 Native Android E2E Suite & Excel Reporter",
+  "scripts": {
+    "test": "node runner.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "webdriverio": "^9.12.0"
+  }
+}
