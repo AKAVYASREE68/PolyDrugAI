@@ -131,7 +131,7 @@ const appiumServerConfig = {
   path: '/',
   logLevel: process.env.WDIO_LOG_LEVEL || 'error',
   connectionRetryCount: 0,
-  connectionRetryTimeout: 30000,
+  connectionRetryTimeout: 120000,
 };
 
 module.exports = {

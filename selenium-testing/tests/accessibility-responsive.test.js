@@ -7,6 +7,7 @@ async function runAccessibilityResponsiveTests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-ACC-01',
     suite,
+    category: '3. Compatibility Testing',
     name: 'Verify Desktop (1440x900) and Tablet (768x1024) layout compatibility with zero horizontal overflow',
   }, async () => {
     for (const [w, h] of [[1440, 900], [1040, 900], [784, 1024], [768, 1024]]) {
@@ -21,6 +22,7 @@ async function runAccessibilityResponsiveTests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-ACC-02',
     suite,
+    category: '9. Mobile-Specific Testing',
     name: 'Verify Mobile (390x844) responsive layout fits cleanly without horizontal scrolling',
   }, async () => {
     await driver.manage().window().setRect({ width: 390, height: 844 });
@@ -34,6 +36,7 @@ async function runAccessibilityResponsiveTests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-ACC-03',
     suite,
+    category: '8. Accessibility Testing',
     name: 'Verify WCAG H1 heading hierarchy, accessible buttons, zero broken images & Tab focus navigation',
   }, async () => {
     await driver.get(`${baseUrl}/login`);

@@ -1,14 +1,5 @@
 const { By, until } = require('selenium-webdriver');
-
-async function runCase(reporter, { id, suite, name }, fn) {
-  const t0 = Date.now();
-  try {
-    await fn();
-    reporter.addResult({ id, suite, name, status: 'PASS', durationMs: Date.now() - t0 });
-  } catch (err) {
-    reporter.addResult({ id, suite, name, status: 'FAIL', durationMs: Date.now() - t0, error: err });
-  }
-}
+const runCase = require('../utils/runCase');
 
 async function runDashboardTests(driver, baseUrl, reporter) {
   const suite = 'Dashboard & Navigation Suite';
@@ -16,6 +7,7 @@ async function runDashboardTests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-DASH-01',
     suite,
+    category: '2. UI/UX Testing',
     name: 'Verify Dashboard PLGA analytics summary cards & overview chart render',
   }, async () => {
     await driver.get(`${baseUrl}/dashboard`);
@@ -27,6 +19,7 @@ async function runDashboardTests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-DASH-02',
     suite,
+    category: '2. UI/UX Testing',
     name: 'Verify sidebar navigation links exist cleanly inside authenticated/guest workspace',
   }, async () => {
     const navLinks = await driver.findElements(By.css('nav a, aside a'));
@@ -36,6 +29,7 @@ async function runDashboardTests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-DASH-03',
     suite,
+    category: '2. UI/UX Testing',
     name: 'Verify Dark/Light/System theme preference persists across hard refresh',
   }, async () => {
     await driver.executeScript(() => localStorage.setItem('pd-theme', 'light'));

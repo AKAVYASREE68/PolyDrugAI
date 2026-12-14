@@ -7,6 +7,7 @@ async function runFullE2ETests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-E2E-01',
     suite,
+    category: '4. Performance Testing',
     name: 'Verify Navigation Timing performance SLA (DOMContentLoaded <= 5000ms)',
   }, async () => {
     await driver.get(`${baseUrl}/`);
@@ -20,6 +21,7 @@ async function runFullE2ETests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-E2E-02',
     suite,
+    category: '11. End-to-End (E2E) Testing',
     name: 'Verify complete Researcher Guest flow: Landing -> Login -> Guest -> Slow #264 Predict -> Results -> Dashboard',
   }, async () => {
     await driver.get(`${baseUrl}/login`);

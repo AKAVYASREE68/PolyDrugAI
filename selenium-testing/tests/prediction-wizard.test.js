@@ -1,14 +1,5 @@
 const { By, until } = require('selenium-webdriver');
-
-async function runCase(reporter, { id, suite, name }, fn) {
-  const t0 = Date.now();
-  try {
-    await fn();
-    reporter.addResult({ id, suite, name, status: 'PASS', durationMs: Date.now() - t0 });
-  } catch (err) {
-    reporter.addResult({ id, suite, name, status: 'FAIL', durationMs: Date.now() - t0, error: err });
-  }
-}
+const runCase = require('../utils/runCase');
 
 async function runPredictionWizardTests(driver, baseUrl, reporter) {
   const suite = 'Prediction Wizard Suite';
@@ -16,6 +7,7 @@ async function runPredictionWizardTests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-PRED-01',
     suite,
+    category: '1. Functional Testing',
     name: 'Verify Preset selection loads Medium Preset (#107) descriptors cleanly',
   }, async () => {
     await driver.get(`${baseUrl}/predict`);
@@ -29,6 +21,7 @@ async function runPredictionWizardTests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-PRED-02',
     suite,
+    category: '1. Functional Testing',
     name: 'Verify multi-step wizard navigation from Step 1 through Step 5 ML Selection',
   }, async () => {
     for (let step = 0; step < 4; step += 1) {
@@ -41,6 +34,7 @@ async function runPredictionWizardTests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-PRED-03',
     suite,
+    category: '1. Functional Testing',
     name: 'Verify LightGBM primary model selector & scientific PLGA Time > 1.0d notice present',
   }, async () => {
     const bodyText = await driver.findElement(By.tagName('body')).getText();

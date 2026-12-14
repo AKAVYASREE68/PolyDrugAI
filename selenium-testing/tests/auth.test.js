@@ -1,14 +1,5 @@
 const { By, until } = require('selenium-webdriver');
-
-async function runCase(reporter, { id, suite, name }, fn) {
-  const t0 = Date.now();
-  try {
-    await fn();
-    reporter.addResult({ id, suite, name, status: 'PASS', durationMs: Date.now() - t0 });
-  } catch (err) {
-    reporter.addResult({ id, suite, name, status: 'FAIL', durationMs: Date.now() - t0, error: err });
-  }
-}
+const runCase = require('../utils/runCase');
 
 async function runAuthTests(driver, baseUrl, reporter) {
   const suite = 'Authentication Suite';
@@ -16,6 +7,7 @@ async function runAuthTests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-AUTH-01',
     suite,
+    category: '1. Functional Testing',
     name: 'Verify Landing page & transition to Login portal',
   }, async () => {
     await driver.get(`${baseUrl}/`);
@@ -30,6 +22,7 @@ async function runAuthTests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-AUTH-02',
     suite,
+    category: '1. Functional Testing',
     name: 'Verify required form validation on empty login credentials',
   }, async () => {
     const emailInput = await driver.findElement(By.css('input[type="email"]'));
@@ -47,6 +40,7 @@ async function runAuthTests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-AUTH-03',
     suite,
+    category: '1. Functional Testing',
     name: 'Verify Google Sign-In button and navigation between Sign In & Register views',
   }, async () => {
     await driver.wait(until.elementLocated(By.xpath("//button[contains(.,'Continue with Google')]")), 5000);
@@ -61,6 +55,7 @@ async function runAuthTests(driver, baseUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-AUTH-04',
     suite,
+    category: '1. Functional Testing',
     name: 'Verify "Explore as Guest" enters PolyDrug AI workspace',
   }, async () => {
     const guestBtn = await driver.wait(until.elementLocated(By.xpath("//button[contains(.,'Explore as Guest')]")), 6000);

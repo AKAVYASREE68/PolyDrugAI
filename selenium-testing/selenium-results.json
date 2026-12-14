@@ -1,189 +1,260 @@
 {
   "platform": "Selenium",
-  "total": 20,
-  "passed": 20,
+  "categoriesCovered": 11,
+  "total": 25,
+  "passed": 25,
   "failed": 0,
-  "totalDurationMs": 5766,
+  "totalDurationMs": 6554,
   "results": [
     {
       "id": "TC-SEL-AUTH-01",
       "suite": "Authentication Suite",
+      "category": "1. Functional Testing",
       "name": "Verify Landing page & transition to Login portal",
       "status": "PASS",
-      "durationMs": 503,
+      "durationMs": 550,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:40 UTC"
+      "timestamp": "2026-12-14 07:15:40 UTC"
     },
     {
       "id": "TC-SEL-AUTH-02",
       "suite": "Authentication Suite",
+      "category": "1. Functional Testing",
       "name": "Verify required form validation on empty login credentials",
       "status": "PASS",
-      "durationMs": 164,
+      "durationMs": 167,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:40 UTC"
+      "timestamp": "2026-12-14 07:15:40 UTC"
     },
     {
       "id": "TC-SEL-AUTH-03",
       "suite": "Authentication Suite",
+      "category": "1. Functional Testing",
       "name": "Verify Google Sign-In button and navigation between Sign In & Register views",
       "status": "PASS",
-      "durationMs": 177,
+      "durationMs": 207,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:40 UTC"
+      "timestamp": "2026-12-14 07:15:41 UTC"
     },
     {
       "id": "TC-SEL-AUTH-04",
       "suite": "Authentication Suite",
+      "category": "1. Functional Testing",
       "name": "Verify \"Explore as Guest\" enters PolyDrug AI workspace",
       "status": "PASS",
-      "durationMs": 68,
+      "durationMs": 78,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:40 UTC"
+      "timestamp": "2026-12-14 07:15:41 UTC"
     },
     {
       "id": "TC-SEL-DASH-01",
       "suite": "Dashboard & Navigation Suite",
+      "category": "2. UI/UX Testing",
       "name": "Verify Dashboard PLGA analytics summary cards & overview chart render",
       "status": "PASS",
-      "durationMs": 244,
+      "durationMs": 255,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:40 UTC"
+      "timestamp": "2026-12-14 07:15:41 UTC"
     },
     {
       "id": "TC-SEL-DASH-02",
       "suite": "Dashboard & Navigation Suite",
+      "category": "2. UI/UX Testing",
       "name": "Verify sidebar navigation links exist cleanly inside authenticated/guest workspace",
       "status": "PASS",
-      "durationMs": 9,
+      "durationMs": 11,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:41 UTC"
+      "timestamp": "2026-12-14 07:15:41 UTC"
     },
     {
       "id": "TC-SEL-DASH-03",
       "suite": "Dashboard & Navigation Suite",
+      "category": "2. UI/UX Testing",
       "name": "Verify Dark/Light/System theme preference persists across hard refresh",
       "status": "PASS",
-      "durationMs": 194,
+      "durationMs": 192,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:41 UTC"
+      "timestamp": "2026-12-14 07:15:41 UTC"
     },
     {
       "id": "TC-SEL-PRED-01",
       "suite": "Prediction Wizard Suite",
+      "category": "1. Functional Testing",
       "name": "Verify Preset selection loads Medium Preset (#107) descriptors cleanly",
       "status": "PASS",
-      "durationMs": 190,
+      "durationMs": 193,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:41 UTC"
+      "timestamp": "2026-12-14 07:15:41 UTC"
     },
     {
       "id": "TC-SEL-PRED-02",
       "suite": "Prediction Wizard Suite",
+      "category": "1. Functional Testing",
       "name": "Verify multi-step wizard navigation from Step 1 through Step 5 ML Selection",
       "status": "PASS",
-      "durationMs": 291,
+      "durationMs": 286,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:41 UTC"
+      "timestamp": "2026-12-14 07:15:42 UTC"
     },
     {
       "id": "TC-SEL-PRED-03",
       "suite": "Prediction Wizard Suite",
+      "category": "1. Functional Testing",
       "name": "Verify LightGBM primary model selector & scientific PLGA Time > 1.0d notice present",
       "status": "PASS",
-      "durationMs": 56,
+      "durationMs": 65,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:41 UTC"
+      "timestamp": "2026-12-14 07:15:42 UTC"
     },
     {
       "id": "TC-SEL-RES-01",
       "suite": "Results & Visualization Suite",
+      "category": "1. Functional Testing",
       "name": "Verify Run Prediction (#107) navigates cleanly to Results without JSON errors",
       "status": "PASS",
-      "durationMs": 393,
+      "durationMs": 446,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:42 UTC"
+      "timestamp": "2026-12-14 07:15:42 UTC"
     },
     {
       "id": "TC-SEL-RES-02",
       "suite": "Results & Visualization Suite",
+      "category": "2. UI/UX Testing",
       "name": "Verify Release Curve SVG charts & interactive display controls render on /results",
       "status": "PASS",
-      "durationMs": 9,
+      "durationMs": 12,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:42 UTC"
+      "timestamp": "2026-12-14 07:15:42 UTC"
     },
     {
       "id": "TC-SEL-API-01",
       "suite": "Results & Visualization Suite",
+      "category": "6. API Testing",
       "name": "Verify Flask REST API /api/health (7/7 models) & /api/models from browser session",
       "status": "PASS",
-      "durationMs": 20,
+      "durationMs": 16,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:42 UTC"
+      "timestamp": "2026-12-14 07:15:42 UTC"
     },
     {
       "id": "TC-SEL-SEC-01",
       "suite": "Security & Route Isolation Suite",
+      "category": "5. Security Testing",
       "name": "Verify all 7 authenticated routes redirect unauthenticated users to /login",
       "status": "PASS",
-      "durationMs": 693,
+      "durationMs": 742,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:42 UTC"
+      "timestamp": "2026-12-14 07:15:43 UTC"
     },
     {
       "id": "TC-SEL-SEC-02",
       "suite": "Security & Route Isolation Suite",
+      "category": "5. Security Testing",
       "name": "Verify zero Supabase Secret Keys or Firebase Admin private keys in browser DOM/WebStorage",
       "status": "PASS",
-      "durationMs": 123,
+      "durationMs": 155,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:42 UTC"
+      "timestamp": "2026-12-14 07:15:43 UTC"
     },
     {
       "id": "TC-SEL-ACC-01",
       "suite": "Compatibility, Responsive & Accessibility Suite",
+      "category": "3. Compatibility Testing",
       "name": "Verify Desktop (1440x900) and Tablet (768x1024) layout compatibility with zero horizontal overflow",
       "status": "PASS",
-      "durationMs": 625,
+      "durationMs": 790,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:43 UTC"
+      "timestamp": "2026-12-14 07:15:44 UTC"
     },
     {
       "id": "TC-SEL-ACC-02",
       "suite": "Compatibility, Responsive & Accessibility Suite",
+      "category": "9. Mobile-Specific Testing",
       "name": "Verify Mobile (390x844) responsive layout fits cleanly without horizontal scrolling",
       "status": "PASS",
-      "durationMs": 579,
+      "durationMs": 584,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:44 UTC"
+      "timestamp": "2026-12-14 07:15:44 UTC"
     },
     {
       "id": "TC-SEL-ACC-03",
       "suite": "Compatibility, Responsive & Accessibility Suite",
+      "category": "8. Accessibility Testing",
       "name": "Verify WCAG H1 heading hierarchy, accessible buttons, zero broken images & Tab focus navigation",
       "status": "PASS",
-      "durationMs": 179,
+      "durationMs": 346,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:44 UTC"
+      "timestamp": "2026-12-14 07:15:45 UTC"
+    },
+    {
+      "id": "TC-SEL-DB-01",
+      "suite": "Database & Dataset Integrity Suite",
+      "category": "7. Database Testing",
+      "name": "Verify curated PLGA experimental dataset (347 formulations, drugs, polymer grades) loads cleanly from API",
+      "status": "PASS",
+      "durationMs": 16,
+      "error": "N/A",
+      "timestamp": "2026-12-14 07:15:45 UTC"
+    },
+    {
+      "id": "TC-SEL-DB-02",
+      "suite": "Database & Dataset Integrity Suite",
+      "category": "7. Database Testing",
+      "name": "Verify guest quota store (/api/access/quota) & Firebase unconfigured graceful fallback on /login",
+      "status": "PASS",
+      "durationMs": 172,
+      "error": "N/A",
+      "timestamp": "2026-12-14 07:15:45 UTC"
+    },
+    {
+      "id": "TC-SEL-API-02",
+      "suite": "API Contract & Validation Suite",
+      "category": "6. API Testing",
+      "name": "Verify Flask /api/predict rejects invalid Time <= 1.0d & malformed JSON with clean HTTP 400",
+      "status": "PASS",
+      "durationMs": 22,
+      "error": "N/A",
+      "timestamp": "2026-12-14 07:15:45 UTC"
+    },
+    {
+      "id": "TC-SEL-REG-01",
+      "suite": "Regression Test Suite",
+      "category": "10. Regression Testing",
+      "name": "Verify valid zero-valued descriptors serialize cleanly to JSON without NaN/Request-Body regression",
+      "status": "PASS",
+      "durationMs": 30,
+      "error": "N/A",
+      "timestamp": "2026-12-14 07:15:45 UTC"
+    },
+    {
+      "id": "TC-SEL-REG-02",
+      "suite": "Regression Test Suite",
+      "category": "10. Regression Testing",
+      "name": "Verify all 7 ML models expose authentic hold-out MAE/RMSE metadata without HTTP 500 or invalid name crash",
+      "status": "PASS",
+      "durationMs": 12,
+      "error": "N/A",
+      "timestamp": "2026-12-14 07:15:45 UTC"
     },
     {
       "id": "TC-SEL-E2E-01",
       "suite": "End-to-End Researcher Journey Suite",
+      "category": "4. Performance Testing",
       "name": "Verify Navigation Timing performance SLA (DOMContentLoaded <= 5000ms)",
       "status": "PASS",
-      "durationMs": 169,
+      "durationMs": 130,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:44 UTC"
+      "timestamp": "2026-12-14 07:15:45 UTC"
     },
     {
       "id": "TC-SEL-E2E-02",
       "suite": "End-to-End Researcher Journey Suite",
+      "category": "11. End-to-End (E2E) Testing",
       "name": "Verify complete Researcher Guest flow: Landing -> Login -> Guest -> Slow #264 Predict -> Results -> Dashboard",
       "status": "PASS",
-      "durationMs": 1080,
+      "durationMs": 1077,
       "error": "N/A",
-      "timestamp": "2026-12-13 16:11:45 UTC"
+      "timestamp": "2026-12-14 07:15:46 UTC"
     }
   ]
 }

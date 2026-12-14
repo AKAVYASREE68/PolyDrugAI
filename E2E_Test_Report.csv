@@ -17,23 +17,28 @@ TC-SEL-SEC-02,Security & Route Isolation Suite,Selenium,Verify zero Supabase Sec
 TC-SEL-ACC-01,"Compatibility, Responsive & Accessibility Suite",Selenium,Verify Desktop (1440x900) and Tablet (768x1024) layout compatibility with zero horizontal overflow,Pass
 TC-SEL-ACC-02,"Compatibility, Responsive & Accessibility Suite",Selenium,Verify Mobile (390x844) responsive layout fits cleanly without horizontal scrolling,Pass
 TC-SEL-ACC-03,"Compatibility, Responsive & Accessibility Suite",Selenium,"Verify WCAG H1 heading hierarchy, accessible buttons, zero broken images & Tab focus navigation",Pass
+TC-SEL-DB-01,Database & Dataset Integrity Suite,Selenium,"Verify curated PLGA experimental dataset (347 formulations, drugs, polymer grades) loads cleanly from API",Pass
+TC-SEL-DB-02,Database & Dataset Integrity Suite,Selenium,Verify guest quota store (/api/access/quota) & Firebase unconfigured graceful fallback on /login,Pass
+TC-SEL-API-02,API Contract & Validation Suite,Selenium,Verify Flask /api/predict rejects invalid Time <= 1.0d & malformed JSON with clean HTTP 400,Pass
+TC-SEL-REG-01,Regression Test Suite,Selenium,Verify valid zero-valued descriptors serialize cleanly to JSON without NaN/Request-Body regression,Pass
+TC-SEL-REG-02,Regression Test Suite,Selenium,Verify all 7 ML models expose authentic hold-out MAE/RMSE metadata without HTTP 500 or invalid name crash,Pass
 TC-SEL-E2E-01,End-to-End Researcher Journey Suite,Selenium,Verify Navigation Timing performance SLA (DOMContentLoaded <= 5000ms),Pass
 TC-SEL-E2E-02,End-to-End Researcher Journey Suite,Selenium,Verify complete Researcher Guest flow: Landing -> Login -> Guest -> Slow #264 Predict -> Results -> Dashboard,Pass
 TC-APM-AUTH-01,Android Auth & Guest Explorer Suite,Appium,Verify PolyDrug AI MainActivity launch and package com.polydrugai.app,Not Executed
-TC-APM-AUTH-02,Android Auth & Guest Explorer Suite,Appium,"Verify Continue with Google, Email/Password, and Explore as Guest controls render",Not Executed
+TC-APM-AUTH-02,Android Auth & Guest Explorer Suite,Appium,"Verify Google Sign-In, Email/Password, and Guest Explorer UI controls render",Not Executed
 TC-APM-AUTH-03,Android Auth & Guest Explorer Suite,Appium,Verify Sign Up toggle exposes Full Name & Institution researcher registration fields,Not Executed
-TC-APM-NAV-01,Android Dashboard & Bottom Navigation Suite,Appium,Verify Explore as Guest enters Dashboard showing PLGA KPI overview,Not Executed
+TC-APM-NAV-01,Android Dashboard & Bottom Navigation Suite,Appium,Verify Explore as Guest enters Dashboard showing PLGA KPI overview and 7/7 loaded ML models,Not Executed
 TC-APM-NAV-02,Android Dashboard & Bottom Navigation Suite,Appium,"Verify bottom navigation tabs (Home, Predict, Results, History) switch routes cleanly",Not Executed
 TC-APM-PRED-01,Android Formulation & Validation Suite,Appium,Verify Medium (#107) and Slow (#264) presets populate valid PLGA descriptors,Not Executed
-TC-APM-PRED-02,Android Formulation & Validation Suite,Appium,Verify Ablation C validation blocks Time <= 1.0 day and NaN/Infinity inputs,Not Executed
+TC-APM-PRED-02,Android Formulation & Validation Suite,Appium,Verify Ablation C validation rejects Time <= 1.0 day and NaN/Infinity inputs,Not Executed
 TC-APM-RES-01,Android Release Curve Results Suite,Appium,Verify /api/predict inference executes cleanly and renders ReleaseCurveCanvas chart,Not Executed
 TC-APM-RES-02,Android Release Curve Results Suite,Appium,"Verify Raw vs Clipped [0, 1] fraction toggle & domain applicability warnings display",Not Executed
 TC-APM-CMP-01,Android Multi-Model & PLGA Ratio Suite,Appium,Verify Comparison tab & Guest vs Authenticated 7-Model access guard behave safely,Not Executed
 TC-APM-CMP-02,Android Multi-Model & PLGA Ratio Suite,Appium,"Verify PLGA stoichiometry formatting (50:50, 75:25, 85:15) matches LA:GA descriptors",Not Executed
-TC-APM-HIST-01,Android Firestore History & PDF Export Suite,Appium,Verify Firestore offline/timeout fallback keeps local prediction history intact,Not Executed
-TC-APM-HIST-02,Android Firestore History & PDF Export Suite,Appium,Verify PDF report generation button & Android FileProvider share integration,Not Executed
+TC-APM-HIST-01,Android Firestore History & PDF Export Suite,Appium,Verify offline/guest fallback preserves local prediction history entry,Not Executed
+TC-APM-HIST-02,Android Firestore History & PDF Export Suite,Appium,Verify local PDF generation and Android FileProvider URI creation alongside Supabase cloud guard,Not Executed
 TC-APM-E2E-01,"Android Theme, Lifecycle & End-to-End Suite",Appium,Verify Dark/Light/System theme switching & background/foreground lifecycle resume,Not Executed
-TC-APM-E2E-02,"Android Theme, Lifecycle & End-to-End Suite",Appium,Verify Complete Native Android E2E Journey (Launch -> Guest -> Predict -> Results -> History),Not Executed
+TC-APM-E2E-02,"Android Theme, Lifecycle & End-to-End Suite",Appium,Verify Complete Native Android E2E Journey (Home -> Wizard -> Slow Preset -> Predict -> Results -> History),Not Executed
 TC-PY-001,test_api,Pytest Backend,test_health_endpoint,Pass
 TC-PY-002,test_api,Pytest Backend,test_models_endpoint_reports_model_card_metrics,Pass
 TC-PY-003,test_api,Pytest Backend,test_reference_datasets_and_formulation_lookup,Pass

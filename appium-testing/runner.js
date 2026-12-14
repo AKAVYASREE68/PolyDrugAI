@@ -165,7 +165,6 @@ async function main() {
       execFileSync(adbExe, ['-s', devStatus.udid, 'shell', 'settings', 'put', 'global', 'window_animation_scale', '0'], { timeout: 5000 });
       execFileSync(adbExe, ['-s', devStatus.udid, 'shell', 'settings', 'put', 'global', 'transition_animation_scale', '0'], { timeout: 5000 });
       execFileSync(adbExe, ['-s', devStatus.udid, 'shell', 'settings', 'put', 'global', 'animator_duration_scale', '0'], { timeout: 5000 });
-      execFileSync(adbExe, ['-s', devStatus.udid, 'shell', 'am', 'force-stop', 'com.google.android.apps.nexuslauncher'], { timeout: 5000 });
     } catch {
       // Ignore on locked non-emulator devices
     }

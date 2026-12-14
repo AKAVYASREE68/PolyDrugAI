@@ -7,6 +7,7 @@ async function runResultsVisualizationTests(driver, apiUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-RES-01',
     suite,
+    category: '1. Functional Testing',
     name: 'Verify Run Prediction (#107) navigates cleanly to Results without JSON errors',
   }, async () => {
     const runBtn = await driver.wait(until.elementLocated(By.xpath("//button[contains(.,'Run Prediction')]")), 8000);
@@ -22,6 +23,7 @@ async function runResultsVisualizationTests(driver, apiUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-RES-02',
     suite,
+    category: '2. UI/UX Testing',
     name: 'Verify Release Curve SVG charts & interactive display controls render on /results',
   }, async () => {
     const svgs = await driver.findElements(By.css('svg'));
@@ -31,6 +33,7 @@ async function runResultsVisualizationTests(driver, apiUrl, reporter) {
   await runCase(reporter, {
     id: 'TC-SEL-API-01',
     suite,
+    category: '6. API Testing',
     name: 'Verify Flask REST API /api/health (7/7 models) & /api/models from browser session',
   }, async () => {
     const apiCheck = await driver.executeAsyncScript(async (url, cb) => {

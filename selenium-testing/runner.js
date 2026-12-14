@@ -9,11 +9,12 @@ const runPredictionWizardTests = require('./tests/prediction-wizard.test');
 const runResultsVisualizationTests = require('./tests/results-visualization.test');
 const runCatalogSecurityTests = require('./tests/catalog-security.test');
 const runAccessibilityResponsiveTests = require('./tests/accessibility-responsive.test');
+const runDatabaseAndRegressionTests = require('./tests/database-regression.test');
 const runFullE2ETests = require('./tests/full-e2e.test');
 
 async function main() {
   console.log('===========================================================');
-  console.log('   PolyDrug AI Selenium Web E2E Automation Runner');
+  console.log('   PolyDrug AI Selenium Web E2E Automation Runner (11 Types)');
   console.log('===========================================================');
 
   const headless = !process.argv.includes('--headed');
@@ -33,6 +34,7 @@ async function main() {
     await runResultsVisualizationTests(driver, apiUrl, reporter);
     await runCatalogSecurityTests(driver, baseUrl, reporter);
     await runAccessibilityResponsiveTests(driver, baseUrl, reporter);
+    await runDatabaseAndRegressionTests(driver, baseUrl, apiUrl, reporter);
     await runFullE2ETests(driver, baseUrl, reporter);
   } finally {
     if (driver) await driver.quit().catch(() => {});

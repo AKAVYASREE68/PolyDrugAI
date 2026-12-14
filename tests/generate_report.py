@@ -218,15 +218,20 @@ def generate_report() -> int:
             else:
                 by_plat[plat]["na"] += 1
 
+        na_note = (
+            f"{not_exec_n} Not Executed"
+            if not_exec_n > 0
+            else "0 Not Executed (all Web, Backend & Native Android Emulator suites executed live)"
+        )
         lines = [
             f"# 📊 PolyDrug AI {len(test_cases)} E2E Test Report Summary",
             "",
             "## 🚀 Test Automation Highlights",
             f"- **Total Test Cases Recorded:** {len(test_cases)}",
-            f"- **Executed Tests Passed:** {passed_n} / {exec_n} ({rate} of executed; {failed_n} Failed; {not_exec_n} Native Appium NOT EXECUTED without attached device/emulator)",
-            "- **Platforms Covered:** Selenium (`Chrome` Web E2E + Flask API), Pytest (ML Parity & Security), Node+Flask (400-Case 11-Category Suite), Appium (`com.polydrugai.app` Android Native)",
-            "- **Modules & Categories Covered:** Authentication, Dashboard, 7-Model Formulation Prediction, Release Visualization & Comparison, Drug & Polymer Management, Prediction History, Supabase PDF Reports, Profile & Admin Access (Functional, UI/UX, Compatibility, Performance, Security, API, Database, Accessibility, Mobile-Specific, Regression, E2E)",
-            "- **Report Formats:** `E2E_Test_Report.csv`, `E2E_Test_Report.xlsx`, `Selenium_Web_Test_Report.xlsx`, `Appium_Android_Test_Report.xlsx`, `PolyDrugAI_400_Test_Cases_Report.xlsx`, `PolyDrugAI_Comprehensive_Test_Cases_Analysis.xlsx`",
+            f"- **Executed Tests Passed:** {passed_n} / {exec_n} ({rate} of executed; {failed_n} Failed; {na_note})",
+            "- **Platforms Covered:** Selenium (`Chrome` Web E2E across all 11 categories), Appium (`com.polydrugai.app` Android 14 Emulator UiAutomator2), Pytest (ML Parity & Security), Node+Flask (400-Case 11-Category Suite)",
+            "- **Modules & Categories Covered:** Authentication, Dashboard, 7-Model Formulation Prediction, Release Visualization & Comparison, Drug & Polymer Management, Prediction History, Supabase PDF Reports, Profile & Admin Access (1. Functional, 2. UI/UX, 3. Compatibility, 4. Performance, 5. Security, 6. API, 7. Database, 8. Accessibility, 9. Mobile-Specific, 10. Regression, 11. End-to-End E2E)",
+            "- **Report Formats:** `E2E_Test_Report.csv`, `E2E_Test_Report.xlsx`, `Selenium_Web_Test_Report.xlsx`, `Appium_Android_Test_Report.xlsx`, `Appium_Android_Test_Report.json`, `Appium_Android_Test_Report.md`, `appium-junit.xml`, `PolyDrugAI_400_Test_Cases_Report.xlsx`, `PolyDrugAI_Comprehensive_Test_Cases_Analysis.xlsx`",
             "",
             "### Execution Summary by Suite",
             "",
@@ -236,7 +241,7 @@ def generate_report() -> int:
         for plat, counts in by_plat.items():
             lines.append(f"| {plat} | {counts['total']} | {counts['pass']} | {counts['fail']} | {counts['na']} |")
         lines.append("")
-        lines.append("Download the generated reports directly from the **Artifacts** section of this build (`Appium_Android_Test_Report`, `E2E_Test_Report`, `Selenium_Web_Test_Report`).")
+        lines.append("Download the generated reports directly from the **Artifacts** section of this build (`appium-test-reports`, `E2E_Test_Report`, `Selenium_Web_Test_Report`).")
         with Path(summary_path).open("a", encoding="utf-8") as sfh:
             sfh.write("\n".join(lines) + "\n")
 
