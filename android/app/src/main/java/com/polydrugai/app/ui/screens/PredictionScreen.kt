@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -81,7 +82,7 @@ fun PredictionScreen(
                     onClick = { viewModel.applyPreset(preset) },
                     border = BorderStroke(1.dp, palette.borderAccent),
                     shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).testTag("pred_preset_${preset.presetName}")
                 ) {
                     Text(preset.presetName, color = palette.cyanAccent, fontSize = 11.sp)
                 }
@@ -105,6 +106,7 @@ fun PredictionScreen(
                         enabled = enabled,
                         onClick = { if (enabled) viewModel.selectedModel = m },
                         label = { Text(m, fontSize = 11.sp) },
+                        modifier = Modifier.testTag("pred_model_$m"),
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = palette.tealAccent.copy(alpha = 0.25f),
                             selectedLabelColor = palette.cyanAccent,
@@ -222,7 +224,7 @@ fun PredictionScreen(
                 label = { Text("Time Points in Days (> 1.0)") },
                 colors = fieldColors,
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("pred_time_points_field")
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NumericInput("KP k", f.kpK, !isGuest, Modifier.weight(1f)) {
@@ -265,12 +267,13 @@ fun PredictionScreen(
         }
 
         viewModel.errorMessage?.let {
-            Text(it, color = palette.roseDanger, fontSize = 12.sp)
+            Text(it, color = palette.roseDanger, fontSize = 12.sp, modifier = Modifier.testTag("pred_error_text"))
         }
 
         GradientButton(
             text = if (viewModel.isBusy) "Running Inference..." else "Predict Drug Release  →",
             enabled = !viewModel.isBusy,
+            modifier = Modifier.testTag("pred_run_btn"),
             onClick = { viewModel.runPrediction(onPredictionComplete) }
         )
     }

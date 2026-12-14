@@ -1,0 +1,219 @@
+{
+  "platform": "Appium",
+  "package": "com.polydrugai.app",
+  "activity": "com.polydrugai.app.MainActivity",
+  "executed": false,
+  "overallOutcome": "BLOCKED (15 blocked)",
+  "total": 15,
+  "passed": 0,
+  "failed": 0,
+  "blocked": 15,
+  "notExecuted": 0,
+  "passRate": "N/A (NOT EXECUTED)",
+  "totalDurationMs": 0,
+  "diagnostics": {
+    "runtimeStatus": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+    "deviceInfo": {
+      "udid": "emulator-5554",
+      "model": "sdk_gphone16k_x86_64",
+      "androidVersion": "17",
+      "apiLevel": "37"
+    },
+    "apkDetails": {
+      "exists": true,
+      "path": "D:\\New Folder\\PolyDrugAI\\android\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
+      "sizeBytes": 21357695,
+      "sizeMb": "20.37",
+      "modifiedUtc": "2026-12-14T03:22:46.915Z"
+    },
+    "sessionInfo": {},
+    "backendInfo": {
+      "ready": false,
+      "detail": "Local Flask exited early (1): Traceback (most recent call last):\r\n  File \"<string>\", line 5, in <module>\r\nModuleNotFoundError: No module named 'backend'\r\n"
+    },
+    "logcatPath": "logs/logcat.txt",
+    "appiumLogPath": ""
+  },
+  "results": [
+    {
+      "id": "TC-APM-AUTH-01",
+      "suite": "Android Auth & Guest Explorer Suite",
+      "activity": "MainActivity / AuthScreen",
+      "name": "Verify PolyDrug AI MainActivity launch and package com.polydrugai.app",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    },
+    {
+      "id": "TC-APM-AUTH-02",
+      "suite": "Android Auth & Guest Explorer Suite",
+      "activity": "AuthScreen",
+      "name": "Verify Google Sign-In, Email/Password, and Guest Explorer UI controls render",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    },
+    {
+      "id": "TC-APM-AUTH-03",
+      "suite": "Android Auth & Guest Explorer Suite",
+      "activity": "AuthScreen",
+      "name": "Verify Sign Up toggle exposes Full Name & Institution researcher registration fields",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    },
+    {
+      "id": "TC-APM-NAV-01",
+      "suite": "Android Dashboard & Bottom Navigation Suite",
+      "activity": "DashboardScreen",
+      "name": "Verify Explore as Guest enters Dashboard showing PLGA KPI overview and 7/7 loaded ML models",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    },
+    {
+      "id": "TC-APM-NAV-02",
+      "suite": "Android Dashboard & Bottom Navigation Suite",
+      "activity": "MainActivity NavigationBar",
+      "name": "Verify bottom navigation tabs (Home, Predict, Results, History) switch routes cleanly",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    },
+    {
+      "id": "TC-APM-PRED-01",
+      "suite": "Android Formulation & Validation Suite",
+      "activity": "PredictionScreen",
+      "name": "Verify Medium (#107) and Slow (#264) presets populate valid PLGA descriptors",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    },
+    {
+      "id": "TC-APM-PRED-02",
+      "suite": "Android Formulation & Validation Suite",
+      "activity": "PredictionScreen",
+      "name": "Verify Ablation C validation rejects Time <= 1.0 day and NaN/Infinity inputs",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    },
+    {
+      "id": "TC-APM-RES-01",
+      "suite": "Android Release Curve Results Suite",
+      "activity": "ResultsAndComparisonScreen",
+      "name": "Verify /api/predict inference executes cleanly and renders ReleaseCurveCanvas chart",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    },
+    {
+      "id": "TC-APM-RES-02",
+      "suite": "Android Release Curve Results Suite",
+      "activity": "ResultsAndComparisonScreen",
+      "name": "Verify Raw vs Clipped [0, 1] fraction toggle & domain applicability warnings display",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    },
+    {
+      "id": "TC-APM-CMP-01",
+      "suite": "Android Multi-Model & PLGA Ratio Suite",
+      "activity": "ResultsAndComparisonScreen",
+      "name": "Verify Comparison tab & Guest vs Authenticated 7-Model access guard behave safely",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    },
+    {
+      "id": "TC-APM-CMP-02",
+      "suite": "Android Multi-Model & PLGA Ratio Suite",
+      "activity": "CatalogAndHistoryScreen",
+      "name": "Verify PLGA stoichiometry formatting (50:50, 75:25, 85:15) matches LA:GA descriptors",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    },
+    {
+      "id": "TC-APM-HIST-01",
+      "suite": "Android Firestore History & PDF Export Suite",
+      "activity": "CatalogAndHistoryScreen",
+      "name": "Verify offline/guest fallback preserves local prediction history entry",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    },
+    {
+      "id": "TC-APM-HIST-02",
+      "suite": "Android Firestore History & PDF Export Suite",
+      "activity": "ResultsAndComparisonScreen / PdfReportGenerator",
+      "name": "Verify local PDF generation and Android FileProvider URI creation alongside Supabase cloud guard",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    },
+    {
+      "id": "TC-APM-E2E-01",
+      "suite": "Android Theme, Lifecycle & End-to-End Suite",
+      "activity": "MainActivity / Compose Theme",
+      "name": "Verify Dark/Light/System theme switching & background/foreground lifecycle resume",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    },
+    {
+      "id": "TC-APM-E2E-02",
+      "suite": "Android Theme, Lifecycle & End-to-End Suite",
+      "activity": "MainActivity Full Stack",
+      "name": "Verify Complete Native Android E2E Journey (Home -> Wizard -> Slow Preset -> Predict -> Results -> History)",
+      "status": "BLOCKED",
+      "durationMs": 0,
+      "error": "BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)",
+      "stack": "",
+      "screenshotPath": "",
+      "timestamp": "2026-12-14 03:29:33 UTC"
+    }
+  ]
+}

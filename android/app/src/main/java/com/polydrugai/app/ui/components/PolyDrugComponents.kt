@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -172,7 +173,8 @@ fun SegmentedTabBar(
     tabs: List<Pair<String, String>>,
     selectedId: String,
     onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    tagPrefix: String = "seg"
 ) {
     val palette = LocalPolyDrugPalette.current
     Row(
@@ -187,6 +189,7 @@ fun SegmentedTabBar(
             Box(
                 modifier = Modifier
                     .weight(1f)
+                    .testTag("${tagPrefix}_$id")
                     .clip(RoundedCornerShape(10.dp))
                     .then(
                         if (selected) Modifier.background(CtaGradientBrush)
@@ -221,7 +224,8 @@ fun ThemeSelectorBar(
         selectedId = selected.name,
         onSelect = { id ->
             ThemePreference.entries.firstOrNull { it.name == id }?.let(onSelect)
-        }
+        },
+        tagPrefix = "theme"
     )
 }
 

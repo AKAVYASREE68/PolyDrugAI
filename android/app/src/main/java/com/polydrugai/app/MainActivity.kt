@@ -20,8 +20,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -83,6 +87,7 @@ object PolyDrugRoutes {
         if (isSignedIn || guestMode) DASHBOARD else AUTH
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun PolyDrugAppRoot(viewModel: MainViewModel) {
     val navController = rememberNavController()
@@ -101,12 +106,14 @@ private fun PolyDrugAppRoot(viewModel: MainViewModel) {
     )
 
     Scaffold(
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         containerColor = palette.background,
         bottomBar = {
             if (currentRoute != "auth") {
                 NavigationBar(containerColor = palette.sidebar) {
                     tabs.forEach { (route, label, icon) ->
                         NavigationBarItem(
+                            modifier = Modifier.testTag("nav_$route"),
                             selected = currentRoute == route,
                             onClick = {
                                 navController.navigate(route) {

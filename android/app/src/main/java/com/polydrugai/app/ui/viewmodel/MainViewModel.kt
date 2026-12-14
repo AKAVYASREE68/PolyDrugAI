@@ -396,7 +396,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     history = listOf(saveRes.value) + history
                     statusMessage = saveRes.warning
                 } else {
-                    statusMessage = "Guest preview complete (not saved to cloud history)."
+                    val localRec = com.polydrugai.app.data.firebase.FirebaseErrorHandler.buildLocalHistoryRecord(
+                        title = runTitle,
+                        response = res,
+                        idPrefix = "local"
+                    )
+                    latestPredictionId = localRec.id
+                    history = listOf(localRec) + history.take(19)
+                    statusMessage = "Guest preview complete (saved to local session history)."
                 }
                 onSuccess()
             } catch (e: HttpException) {
@@ -443,6 +450,45 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 errorMessage = "Comparison failed: ${e.localizedMessage}"
             } finally {
                 isBusy = false
+            }
+        }
+    }
+
+    fun generateLocalPdfPreview(onReadyUri: ((Uri) -> Unit)? = null) {
+        val pred = latestPrediction ?: run {
+            reportError = "Run a prediction before generating a PDF preview."
+            return
+        }
+        viewModelScope.launch {
+            isReportBusy = true
+            reportProgress = 0.2f
+            reportError = null
+            reportStatus = "Generating local scientific PDF preview..."
+            try {
+                val researcher = currentProfile?.displayName ?: firebaseRepo.currentUserEmail() ?: "Guest Explorer"
+                val reportId = "preview_${System.currentTimeMillis()}"
+                val fileName = "PolyDrugAI_${pred.modelInfo.name}_$reportId.pdf"
+                val pdfBytes = withContext(Dispatchers.Default) {
+                    PdfReportGenerator.buildPredictionPdfBytes(runTitle, researcher, formulation, pred)
+                }
+                val targetFile = File(appContext.filesDir, fileName)
+                withContext(Dispatchers.IO) {
+                    targetFile.writeBytes(pdfBytes)
+                }
+                lastDownloadedFilePath = targetFile.absolutePath
+                reportProgress = 1.0f
+                val uri = createFileProviderUri(targetFile)
+                reportStatus = if (uri != null) {
+                    "Local FileProvider PDF ready: ${targetFile.name} (${pdfBytes.size / 1024} KB)"
+                } else {
+                    "Generated local PDF: ${targetFile.name} (${pdfBytes.size / 1024} KB)"
+                }
+                if (uri != null) onReadyUri?.invoke(uri)
+            } catch (e: Exception) {
+                reportError = "Local PDF generation failed: ${e.localizedMessage}"
+                reportProgress = 0f
+            } finally {
+                isReportBusy = false
             }
         }
     }

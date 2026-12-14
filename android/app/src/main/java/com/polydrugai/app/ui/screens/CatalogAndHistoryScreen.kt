@@ -31,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -133,7 +134,7 @@ fun CatalogAndHistoryScreen(
                     },
                     border = BorderStroke(1.dp, palette.roseDanger.copy(alpha = 0.5f)),
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).testTag("hist_signout_btn")
                 ) {
                     Text(if (viewModel.isSignedIn) "Sign Out" else "Sign In", color = palette.roseDanger, fontWeight = FontWeight.SemiBold)
                 }
@@ -141,7 +142,7 @@ fun CatalogAndHistoryScreen(
         }
 
         // Stored PDF Reports (Supabase Storage via Flask)
-        GlassCard {
+        GlassCard(modifier = Modifier.testTag("hist_reports_card")) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("Cloud PDF Reports (${viewModel.reports.size})", color = palette.cyanAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 TextButton(onClick = { viewModel.refreshReports() }, enabled = viewModel.isSignedIn) {
@@ -203,7 +204,7 @@ fun CatalogAndHistoryScreen(
             }
         }
 
-        GlassCard {
+        GlassCard(modifier = Modifier.testTag("hist_history_card")) {
             Text("Prediction History (${viewModel.history.size})", color = palette.cyanAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             if (viewModel.history.isEmpty()) {
                 Text("No predictions saved yet.", color = palette.mutedText, fontSize = 12.sp)
@@ -239,7 +240,7 @@ fun CatalogAndHistoryScreen(
                 label = { Text("Search drugs or PLGA ratios (e.g. 75:25)") },
                 colors = fieldColors,
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("hist_search_field")
             )
             val matchedDrugs = viewModel.drugs.filter {
                 catalogSearch.isBlank() || it.label.contains(catalogSearch, ignoreCase = true)

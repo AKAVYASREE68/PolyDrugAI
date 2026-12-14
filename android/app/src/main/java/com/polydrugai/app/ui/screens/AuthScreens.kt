@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -170,7 +171,7 @@ fun AuthScreen(
                 enabled = !viewModel.isBusy && viewModel.isFirebaseConfigured,
                 border = BorderStroke(1.dp, palette.borderAccent),
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().height(46.dp)
+                modifier = Modifier.fillMaxWidth().height(46.dp).testTag("auth_google_btn")
             ) {
                 Text("Continue with Google", color = palette.primaryText, fontWeight = FontWeight.SemiBold)
             }
@@ -182,7 +183,7 @@ fun AuthScreen(
                     label = { Text("Full Name") },
                     colors = fieldColors,
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().testTag("auth_name_field")
                 )
                 OutlinedTextField(
                     value = institution,
@@ -190,7 +191,7 @@ fun AuthScreen(
                     label = { Text("Institution / Lab") },
                     colors = fieldColors,
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().testTag("auth_institution_field")
                 )
             }
 
@@ -201,7 +202,7 @@ fun AuthScreen(
                 leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = palette.tealAccent) },
                 colors = fieldColors,
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("auth_email_field")
             )
             OutlinedTextField(
                 value = password,
@@ -211,14 +212,15 @@ fun AuthScreen(
                 visualTransformation = PasswordVisualTransformation(),
                 colors = fieldColors,
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("auth_password_field")
             )
 
-            viewModel.authError?.let { Text(it, color = palette.roseDanger, fontSize = 12.sp) }
+            viewModel.authError?.let { Text(it, color = palette.roseDanger, fontSize = 12.sp, modifier = Modifier.testTag("auth_error_text")) }
             viewModel.authMessage?.let { Text(it, color = palette.emeraldSuccess, fontSize = 12.sp) }
 
             GradientButton(
                 text = if (isRegister) "Create Account" else "Sign In",
+                modifier = Modifier.testTag("auth_submit_btn"),
                 enabled = !viewModel.isBusy,
                 onClick = {
                     if (isRegister) {
@@ -255,14 +257,14 @@ fun AuthScreen(
                 },
                 border = BorderStroke(1.dp, palette.emeraldSuccess.copy(alpha = 0.5f)),
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().height(44.dp)
+                modifier = Modifier.fillMaxWidth().height(44.dp).testTag("auth_guest_btn")
             ) {
                 Text("Explore as Guest (2 LightGBM presets/day)", color = palette.emeraldSuccess, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
 
             TextButton(
                 onClick = { isRegister = !isRegister },
-                modifier = Modifier.align(Alignment.CenterHorizontally)
+                modifier = Modifier.align(Alignment.CenterHorizontally).testTag("auth_toggle_mode_btn")
             ) {
                 Text(
                     if (isRegister) "Already have an account? Sign In" else "Don't have an account? Sign Up Free",

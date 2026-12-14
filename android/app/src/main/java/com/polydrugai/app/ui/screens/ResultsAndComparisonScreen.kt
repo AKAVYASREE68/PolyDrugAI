@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,13 +59,15 @@ fun ResultsAndComparisonScreen(
         SegmentedTabBar(
             tabs = listOf("profile" to "Release Profile", "compare" to "Preset Comparison"),
             selectedId = activeTab,
-            onSelect = { viewModel.resultsTab = it }
+            onSelect = { viewModel.resultsTab = it },
+            tagPrefix = "res_tab"
         )
 
         SegmentedTabBar(
             tabs = listOf("clipped" to "Clipped [0-1]", "raw" to "Raw Model Output"),
             selectedId = if (showRaw) "raw" else "clipped",
-            onSelect = { showRaw = (it == "raw") }
+            onSelect = { showRaw = (it == "raw") },
+            tagPrefix = "res_toggle"
         )
 
         if (activeTab == "profile") {
@@ -78,7 +81,7 @@ fun ResultsAndComparisonScreen(
                     }
                 }
 
-                GlassCard(borderColor = palette.borderAccent) {
+                GlassCard(borderColor = palette.borderAccent, modifier = Modifier.testTag("res_chart_card")) {
                     Text(
                         "${pred.modelInfo.name} Release Trajectory",
                         color = palette.cyanAccent,
@@ -112,13 +115,23 @@ fun ResultsAndComparisonScreen(
                 }
 
                 // Native PDF Generation & Supabase Upload via Flask
-                GlassCard {
+                GlassCard(modifier = Modifier.testTag("res_pdf_card")) {
                     Text("PDF Research Report (Private Supabase Storage)", color = palette.cyanAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     GradientButton(
                         text = if (viewModel.isReportBusy) "Uploading PDF..." else "Generate & Upload PDF Report",
                         enabled = !viewModel.isReportBusy && viewModel.isSignedIn,
+                        modifier = Modifier.testTag("res_upload_pdf_btn"),
                         onClick = { viewModel.generateAndUploadReport() }
                     )
+                    OutlinedButton(
+                        onClick = { viewModel.generateLocalPdfPreview() },
+                        enabled = !viewModel.isReportBusy,
+                        border = BorderStroke(1.dp, palette.borderAccent),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth().testTag("res_local_pdf_btn")
+                    ) {
+                        Text("Export Local PDF Preview (FileProvider)", color = palette.cyanAccent, fontSize = 12.sp)
+                    }
                     if (!viewModel.isSignedIn) {
                         Text("Sign in with a Free Researcher account to generate and store cloud PDFs.", color = palette.mutedText, fontSize = 11.sp)
                     }
@@ -129,7 +142,7 @@ fun ResultsAndComparisonScreen(
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
-                    viewModel.reportStatus?.let { Text(it, color = palette.emeraldSuccess, fontSize = 11.sp) }
+                    viewModel.reportStatus?.let { Text(it, color = palette.emeraldSuccess, fontSize = 11.sp, modifier = Modifier.testTag("res_pdf_status")) }
                     viewModel.reportError?.let { Text(it, color = palette.roseDanger, fontSize = 11.sp) }
 
                     viewModel.reports.firstOrNull()?.let { latestRep ->
@@ -179,6 +192,7 @@ fun ResultsAndComparisonScreen(
             GradientButton(
                 text = if (viewModel.isBusy) "Comparing..." else "Compare Slow / Medium / Fast Presets",
                 enabled = !viewModel.isBusy && viewModel.isSignedIn,
+                modifier = Modifier.testTag("res_compare_btn"),
                 onClick = { viewModel.runPresetComparison() }
             )
             viewModel.errorMessage?.let {
@@ -190,7 +204,7 @@ fun ResultsAndComparisonScreen(
                 val compSeries = compare.comparisons.mapIndexed { idx, s ->
                     CurveSeries(s.label, compPalette[idx % compPalette.size], s.predictions.sortedBy { it.timeDays })
                 }
-                GlassCard(borderColor = palette.borderAccent) {
+                GlassCard(borderColor = palette.borderAccent, modifier = Modifier.testTag("res_chart_card")) {
                     Text("Preset Comparison (${viewModel.selectedModel})", color = palette.cyanAccent, fontWeight = FontWeight.SemiBold)
                     ReleaseCurveCanvas(seriesList = compSeries, showRaw = showRaw)
                     compare.comparisons.forEach { item ->

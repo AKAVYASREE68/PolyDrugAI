@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,7 +55,7 @@ fun DashboardScreen(
             ) {
                 PolyDrugLogoMark(size = 40.dp)
                 Column {
-                    Text("PolyDrug AI Studio", color = palette.primaryText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("PolyDrug AI Studio", color = palette.primaryText, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("dash_header"))
                     Text(
                         "PLGA Microparticles · ${viewModel.quotaInfo?.tier?.uppercase() ?: "WORKSPACE"}",
                         color = palette.tealAccent,
@@ -79,7 +80,7 @@ fun DashboardScreen(
 
         // Real Activity & Quota Strip
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GlassCard(modifier = Modifier.weight(1f), borderColor = palette.borderAccent) {
+            GlassCard(modifier = Modifier.weight(1f).testTag("dash_models_kpi"), borderColor = palette.borderAccent) {
                 Text("Models", color = palette.mutedText, fontSize = 10.sp)
                 Text(
                     viewModel.health?.let { "${it.modelsLoaded}/${it.totalModels}" } ?: "0/7",
@@ -120,7 +121,7 @@ fun DashboardScreen(
             }
         }
 
-        GradientButton(text = "Launch Formulation Wizard  →", onClick = onNavigatePredict)
+        GradientButton(text = "Launch Formulation Wizard  →", onClick = onNavigatePredict, modifier = Modifier.testTag("dash_launch_wizard_btn"))
 
         GlassCard {
             Text("MODEL_CARD.md Hold-Out Metrics", color = palette.cyanAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)

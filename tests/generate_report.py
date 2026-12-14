@@ -32,13 +32,20 @@ def _collect_real_rows() -> list[list[str]]:
             data = json.loads(p.read_text(encoding="utf-8"))
             for item in data.get("results", []):
                 raw_st = str(item.get("status", "FAIL")).upper()
-                st = "Pass" if raw_st == "PASS" else ("Not Executed" if raw_st == "NOT EXECUTED" else "Fail")
+                st = (
+                    "Pass"
+                    if raw_st in ("PASS", "PASSED")
+                    else ("Not Executed" if raw_st in ("NOT EXECUTED", "NOT_EXECUTED") else ("Blocked" if raw_st == "BLOCKED" else "Fail"))
+                )
                 rows.append([str(item.get("id", "TC-SEL")), str(item.get("suite", "Web UI")), "Selenium", str(item.get("name", "")), st])
             break
 
-    # 2. Node.js Appium Android results (honest PASS/FAIL/Not Executed)
+    # 2. Node.js Appium Android results (honest PASSED/FAILED/NOT EXECUTED/BLOCKED)
     apm_candidates = [
+        PROJECT_ROOT / "appium-testing" / "Appium_Android_Test_Report.json",
         PROJECT_ROOT / "appium-testing" / "appium-results.json",
+        PROJECT_ROOT / "downloaded-artifacts" / "appium-test-reports" / "Appium_Android_Test_Report.json",
+        PROJECT_ROOT / "downloaded-artifacts" / "Appium_Android_Test_Report" / "Appium_Android_Test_Report.json",
         PROJECT_ROOT / "downloaded-artifacts" / "Appium_Android_Test_Report" / "appium-results.json",
     ]
     for p in apm_candidates:
@@ -46,7 +53,11 @@ def _collect_real_rows() -> list[list[str]]:
             data = json.loads(p.read_text(encoding="utf-8"))
             for item in data.get("results", []):
                 raw_st = str(item.get("status", "NOT EXECUTED")).upper()
-                st = "Pass" if raw_st == "PASS" else ("Not Executed" if raw_st == "NOT EXECUTED" else "Fail")
+                st = (
+                    "Pass"
+                    if raw_st in ("PASS", "PASSED")
+                    else ("Not Executed" if raw_st in ("NOT EXECUTED", "NOT_EXECUTED") else ("Blocked" if raw_st == "BLOCKED" else "Fail"))
+                )
                 rows.append([str(item.get("id", "TC-APM")), str(item.get("suite", "Android Mobile")), "Appium", str(item.get("name", "")), st])
             break
 

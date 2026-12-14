@@ -1,0 +1,26 @@
+# PolyDrug AI — Native Android Appium Test Report
+
+- **Generated:** 2026-12-14T03:29:33.520Z
+- **Package / Activity:** `com.polydrugai.app` / `com.polydrugai.app.MainActivity`
+- **Device / Emulator:** `emulator-5554` (sdk_gphone16k_x86_64, Android 17 / API 37)
+- **APK:** `20.37 MB` (D:\New Folder\PolyDrugAI\android\app\build\outputs\apk\debug\app-debug.apk)
+- **Appium Session:** BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed)
+- **Totals:** **15** total | **0** PASSED | **0** FAILED | **15** BLOCKED | **0** NOT EXECUTED (**Pass Rate:** N/A (NOT EXECUTED))
+
+| Test ID | Suite | Status | Duration (ms) | Scenario | Notes |
+|---|---|---|---:|---|---|
+| TC-APM-AUTH-01 | Android Auth & Guest Explorer Suite | **BLOCKED** | 0 | Verify PolyDrug AI MainActivity launch and package com.polydrugai.app | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
+| TC-APM-AUTH-02 | Android Auth & Guest Explorer Suite | **BLOCKED** | 0 | Verify Google Sign-In, Email/Password, and Guest Explorer UI controls render | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
+| TC-APM-AUTH-03 | Android Auth & Guest Explorer Suite | **BLOCKED** | 0 | Verify Sign Up toggle exposes Full Name & Institution researcher registration fields | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
+| TC-APM-NAV-01 | Android Dashboard & Bottom Navigation Suite | **BLOCKED** | 0 | Verify Explore as Guest enters Dashboard showing PLGA KPI overview and 7/7 loaded ML models | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
+| TC-APM-NAV-02 | Android Dashboard & Bottom Navigation Suite | **BLOCKED** | 0 | Verify bottom navigation tabs (Home, Predict, Results, History) switch routes cleanly | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
+| TC-APM-PRED-01 | Android Formulation & Validation Suite | **BLOCKED** | 0 | Verify Medium (#107) and Slow (#264) presets populate valid PLGA descriptors | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
+| TC-APM-PRED-02 | Android Formulation & Validation Suite | **BLOCKED** | 0 | Verify Ablation C validation rejects Time <= 1.0 day and NaN/Infinity inputs | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
+| TC-APM-RES-01 | Android Release Curve Results Suite | **BLOCKED** | 0 | Verify /api/predict inference executes cleanly and renders ReleaseCurveCanvas chart | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
+| TC-APM-RES-02 | Android Release Curve Results Suite | **BLOCKED** | 0 | Verify Raw vs Clipped [0, 1] fraction toggle & domain applicability warnings display | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
+| TC-APM-CMP-01 | Android Multi-Model & PLGA Ratio Suite | **BLOCKED** | 0 | Verify Comparison tab & Guest vs Authenticated 7-Model access guard behave safely | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
+| TC-APM-CMP-02 | Android Multi-Model & PLGA Ratio Suite | **BLOCKED** | 0 | Verify PLGA stoichiometry formatting (50:50, 75:25, 85:15) matches LA:GA descriptors | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
+| TC-APM-HIST-01 | Android Firestore History & PDF Export Suite | **BLOCKED** | 0 | Verify offline/guest fallback preserves local prediction history entry | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
+| TC-APM-HIST-02 | Android Firestore History & PDF Export Suite | **BLOCKED** | 0 | Verify local PDF generation and Android FileProvider URI creation alongside Supabase cloud guard | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
+| TC-APM-E2E-01 | Android Theme, Lifecycle & End-to-End Suite | **BLOCKED** | 0 | Verify Dark/Light/System theme switching & background/foreground lifecycle resume | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
+| TC-APM-E2E-02 | Android Theme, Lifecycle & End-to-End Suite | **BLOCKED** | 0 | Verify Complete Native Android E2E Journey (Home -> Wizard -> Slow Preset -> Predict -> Results -> History) | BLOCKED — Appium server unreachable at http://127.0.0.1:4723/status (fetch failed) |
