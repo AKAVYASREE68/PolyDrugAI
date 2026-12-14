@@ -72,7 +72,8 @@ fun PredictionScreen(
                 messages = listOf(
                     "Guests get 2 LightGBM preset predictions/day (${viewModel.quotaInfo?.dailyPredictionsRemaining ?: 2} left).",
                     "Sign in free for custom formulation descriptors, all 7 models, and PDF exports."
-                )
+                ),
+                modifier = Modifier.testTag("pred_guest_notice")
             )
         }
 
@@ -144,7 +145,8 @@ fun PredictionScreen(
         ExpandableSectionCard(
             title = "1. Drug Properties",
             subtitle = "MW, TPSA, Heteroatoms, LogP",
-            initiallyExpanded = true
+            initiallyExpanded = true,
+            headerTag = "pred_section_drug"
         ) {
             OutlinedTextField(
                 value = viewModel.runTitle,
@@ -152,21 +154,21 @@ fun PredictionScreen(
                 label = { Text("Run Title") },
                 colors = fieldColors,
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("pred_title_field")
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumericInput("Drug MW (g/mol)", f.drugMw, !isGuest, Modifier.weight(1f)) {
+                NumericInput("Drug MW (g/mol)", f.drugMw, !isGuest, Modifier.weight(1f).testTag("pred_num_drug_mw")) {
                     viewModel.formulation = f.copy(drugMw = it)
                 }
-                NumericInput("Drug TPSA (A2)", f.drugTpsa, !isGuest, Modifier.weight(1f)) {
+                NumericInput("Drug TPSA (A2)", f.drugTpsa, !isGuest, Modifier.weight(1f).testTag("pred_num_drug_tpsa")) {
                     viewModel.formulation = f.copy(drugTpsa = it)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumericInput("Heteroatoms", f.numberOfHeteroatoms, !isGuest, Modifier.weight(1f)) {
+                NumericInput("Heteroatoms", f.numberOfHeteroatoms, !isGuest, Modifier.weight(1f).testTag("pred_num_heteroatoms")) {
                     viewModel.formulation = f.copy(numberOfHeteroatoms = it)
                 }
-                NumericInput("Drug LogP", f.drugLogP, !isGuest, Modifier.weight(1f)) {
+                NumericInput("Drug LogP", f.drugLogP, !isGuest, Modifier.weight(1f).testTag("pred_num_drug_logp")) {
                     viewModel.formulation = f.copy(drugLogP = it)
                 }
             }
@@ -175,13 +177,14 @@ fun PredictionScreen(
         ExpandableSectionCard(
             title = "2. Polymer (PLGA) Properties",
             subtitle = "Stoichiometry: PLGA ${MainViewModel.formatPlgaRatio(f.laGa)}",
-            initiallyExpanded = true
+            initiallyExpanded = true,
+            headerTag = "pred_section_polymer"
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumericInput("Polymer MW (kDa)", f.polymerMw, !isGuest, Modifier.weight(1f)) {
+                NumericInput("Polymer MW (kDa)", f.polymerMw, !isGuest, Modifier.weight(1f).testTag("pred_num_polymer_mw")) {
                     viewModel.formulation = f.copy(polymerMw = it)
                 }
-                NumericInput("LA:GA (1.0-5.67)", f.laGa, !isGuest, Modifier.weight(1f)) {
+                NumericInput("LA:GA (1.0-5.67)", f.laGa, !isGuest, Modifier.weight(1f).testTag("pred_num_la_ga")) {
                     viewModel.formulation = f.copy(laGa = it)
                 }
             }
@@ -190,25 +193,26 @@ fun PredictionScreen(
         ExpandableSectionCard(
             title = "3. Formulation Parameters",
             subtitle = "Drug/polymer ratio, size, loading, EE%, surfactant",
-            initiallyExpanded = false
+            initiallyExpanded = false,
+            headerTag = "pred_section_formulation"
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumericInput("Drug/Polymer Ratio", f.initialDrugToPolymerRatio, !isGuest, Modifier.weight(1f)) {
+                NumericInput("Drug/Polymer Ratio", f.initialDrugToPolymerRatio, !isGuest, Modifier.weight(1f).testTag("pred_num_ratio")) {
                     viewModel.formulation = f.copy(initialDrugToPolymerRatio = it)
                 }
-                NumericInput("Particle Size (um)", f.particleSize, !isGuest, Modifier.weight(1f)) {
+                NumericInput("Particle Size (um)", f.particleSize, !isGuest, Modifier.weight(1f).testTag("pred_num_particle_size")) {
                     viewModel.formulation = f.copy(particleSize = it)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumericInput("Drug Loading (0-1)", f.drugLoadingCapacity, !isGuest, Modifier.weight(1f)) {
+                NumericInput("Drug Loading (0-1)", f.drugLoadingCapacity, !isGuest, Modifier.weight(1f).testTag("pred_num_loading")) {
                     viewModel.formulation = f.copy(drugLoadingCapacity = it)
                 }
-                NumericInput("Encap. Eff (%)", f.drugEncapsulationEfficiency, !isGuest, Modifier.weight(1f)) {
+                NumericInput("Encap. Eff (%)", f.drugEncapsulationEfficiency, !isGuest, Modifier.weight(1f).testTag("pred_num_ee")) {
                     viewModel.formulation = f.copy(drugEncapsulationEfficiency = it)
                 }
             }
-            NumericInput("Surfactant (%)", f.surfactantPercent, !isGuest, Modifier.fillMaxWidth()) {
+            NumericInput("Surfactant (%)", f.surfactantPercent, !isGuest, Modifier.fillMaxWidth().testTag("pred_num_surfactant")) {
                 viewModel.formulation = f.copy(surfactantPercent = it)
             }
         }
@@ -216,7 +220,8 @@ fun PredictionScreen(
         ExpandableSectionCard(
             title = "4. Release Kinetics & Time Conditions",
             subtitle = "Time > 1.0d + all 10 Korsmeyer-Peppas & Weibull inputs",
-            initiallyExpanded = true
+            initiallyExpanded = true,
+            headerTag = "pred_section_kinetics"
         ) {
             OutlinedTextField(
                 value = viewModel.timePointsInput,

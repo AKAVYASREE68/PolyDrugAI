@@ -107,7 +107,8 @@ fun AuthScreen(
                 title = "Firebase Config Pending",
                 messages = listOf(
                     "Add android/app/google-services.json to enable cloud Auth & Firestore."
-                )
+                ),
+                modifier = Modifier.testTag("auth_firebase_notice")
             )
             Spacer(Modifier.height(10.dp))
         }
@@ -216,7 +217,7 @@ fun AuthScreen(
             )
 
             viewModel.authError?.let { Text(it, color = palette.roseDanger, fontSize = 12.sp, modifier = Modifier.testTag("auth_error_text")) }
-            viewModel.authMessage?.let { Text(it, color = palette.emeraldSuccess, fontSize = 12.sp) }
+            viewModel.authMessage?.let { Text(it, color = palette.emeraldSuccess, fontSize = 12.sp, modifier = Modifier.testTag("auth_message_text")) }
 
             GradientButton(
                 text = if (isRegister) "Create Account" else "Sign In",
@@ -234,7 +235,7 @@ fun AuthScreen(
             if (!isRegister) {
                 TextButton(
                     onClick = { showReset = !showReset },
-                    modifier = Modifier.align(Alignment.End)
+                    modifier = Modifier.align(Alignment.End).testTag("auth_forgot_btn")
                 ) {
                     Text("Forgot password?", color = palette.cyanAccent, fontSize = 12.sp)
                 }
@@ -243,7 +244,7 @@ fun AuthScreen(
                         onClick = { viewModel.sendPasswordReset(email) },
                         border = BorderStroke(1.dp, palette.borderSubtle),
                         shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().testTag("auth_reset_btn")
                     ) {
                         Text("Send Reset Link to Entered Email", color = palette.secondaryText, fontSize = 12.sp)
                     }

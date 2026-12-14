@@ -67,7 +67,8 @@ fun DashboardScreen(
                 OutlinedButton(
                     onClick = onOpenAuth,
                     border = BorderStroke(1.dp, palette.borderAccent),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.testTag("dash_signin_btn")
                 ) {
                     Text("Sign In", color = palette.cyanAccent, fontSize = 11.sp)
                 }
@@ -75,7 +76,7 @@ fun DashboardScreen(
         }
 
         viewModel.errorMessage?.let {
-            DomainNoticeCard(title = "Backend Connectivity", messages = listOf(it))
+            DomainNoticeCard(title = "Backend Connectivity", messages = listOf(it), modifier = Modifier.testTag("dash_error_card"))
         }
 
         // Real Activity & Quota Strip
@@ -90,7 +91,7 @@ fun DashboardScreen(
                 )
                 Text("Ready", color = palette.mutedText, fontSize = 10.sp)
             }
-            GlassCard(modifier = Modifier.weight(1f)) {
+            GlassCard(modifier = Modifier.weight(1f).testTag("dash_quota_kpi")) {
                 Text("Quota Left", color = palette.mutedText, fontSize = 10.sp)
                 Text(
                     viewModel.quotaInfo?.let { "${it.dailyPredictionsRemaining}/${it.dailyPredictionLimit}" } ?: "—",
@@ -100,7 +101,7 @@ fun DashboardScreen(
                 )
                 Text("Today", color = palette.mutedText, fontSize = 10.sp)
             }
-            GlassCard(modifier = Modifier.weight(1f)) {
+            GlassCard(modifier = Modifier.weight(1f).testTag("dash_dataset_kpi")) {
                 Text("Dataset", color = palette.mutedText, fontSize = 10.sp)
                 Text(
                     "${viewModel.datasetFormulations}",
@@ -113,7 +114,7 @@ fun DashboardScreen(
         }
 
         viewModel.latestPrediction?.let { pred ->
-            GlassCard(borderColor = palette.borderAccent) {
+            GlassCard(borderColor = palette.borderAccent, modifier = Modifier.testTag("dash_latest_card")) {
                 Text("Latest Trajectory (${pred.modelInfo.name})", color = palette.cyanAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 ReleaseCurveCanvas(
                     seriesList = listOf(CurveSeries(pred.modelInfo.name, palette.tealAccent, pred.predictions))
@@ -126,7 +127,7 @@ fun DashboardScreen(
         GlassCard {
             Text("MODEL_CARD.md Hold-Out Metrics", color = palette.cyanAccent, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             viewModel.models.forEach { m ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(Modifier.fillMaxWidth().testTag("dash_model_row_${m.name}"), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
                         m.name + if (m.isDefault) " (Default)" else "",
                         color = palette.primaryText,
@@ -148,7 +149,7 @@ fun DashboardScreen(
                     },
                     border = BorderStroke(1.dp, palette.borderSubtle),
                     shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().testTag("dash_preset_${preset.presetName}")
                 ) {
                     Text(
                         "${preset.presetName} Preset (#${preset.formulationIndex} · PLGA ${MainViewModel.formatPlgaRatio(preset.formulation.laGa)})",
@@ -164,7 +165,7 @@ fun DashboardScreen(
                 onClick = onNavigateCompare,
                 border = BorderStroke(1.dp, palette.borderAccent),
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("dash_compare_btn")
             ) {
                 Text("Compare Slow / Medium / Fast Presets", color = palette.cyanAccent, fontWeight = FontWeight.SemiBold)
             }

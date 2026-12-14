@@ -88,7 +88,7 @@ fun ResultsAndComparisonScreen(
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 14.sp
                     )
-                    ReleaseCurveCanvas(seriesList = series, showRaw = showRaw)
+                    ReleaseCurveCanvas(seriesList = series, showRaw = showRaw, modifier = Modifier.testTag("res_canvas"))
 
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         GlassCard(modifier = Modifier.weight(1f)) {
@@ -143,7 +143,7 @@ fun ResultsAndComparisonScreen(
                         )
                     }
                     viewModel.reportStatus?.let { Text(it, color = palette.emeraldSuccess, fontSize = 11.sp, modifier = Modifier.testTag("res_pdf_status")) }
-                    viewModel.reportError?.let { Text(it, color = palette.roseDanger, fontSize = 11.sp) }
+                    viewModel.reportError?.let { Text(it, color = palette.roseDanger, fontSize = 11.sp, modifier = Modifier.testTag("res_pdf_error")) }
 
                     viewModel.reports.firstOrNull()?.let { latestRep ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -177,10 +177,10 @@ fun ResultsAndComparisonScreen(
                 }
 
                 if (pred.warnings.isNotEmpty()) {
-                    DomainNoticeCard(title = "Scientific Applicability Notices", messages = pred.warnings)
+                    DomainNoticeCard(title = "Scientific Applicability Notices", messages = pred.warnings, modifier = Modifier.testTag("res_warnings_card"))
                 }
             } else {
-                GlassCard {
+                GlassCard(modifier = Modifier.testTag("res_empty_card")) {
                     Text(
                         "No prediction executed yet. Use the Predict tab to run the shared Flask ML engine.",
                         color = palette.mutedText,
@@ -196,7 +196,7 @@ fun ResultsAndComparisonScreen(
                 onClick = { viewModel.runPresetComparison() }
             )
             viewModel.errorMessage?.let {
-                Text(it, color = palette.roseDanger, fontSize = 12.sp)
+                Text(it, color = palette.roseDanger, fontSize = 12.sp, modifier = Modifier.testTag("res_compare_error"))
             }
 
             if (compare != null) {

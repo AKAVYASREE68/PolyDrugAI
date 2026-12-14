@@ -134,6 +134,9 @@ jobs:
 
       - name: Boot Android 14 Emulator, Install APK & Execute All 15 Appium Tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         with:
           api-level: 34
           target: google_apis
@@ -142,9 +145,6 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -no-audio -no-boot-anim -memory 2560
           disable-animations: true
           script: |
-            export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-            export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-            export PATH="$ANDROID_HOME/platform-tools:$PATH"
             adb version
             adb devices
             adb shell getprop sys.boot_completed
@@ -152,8 +152,7 @@ jobs:
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             adb shell pm path com.polydrugai.app
             adb shell am start -W -n com.polydrugai.app/.MainActivity
-            cd appium-testing
-            node runner.js --with-backend --with-appium --strict
+            node appium-testing/runner.js --with-backend --with-appium --strict
 
       - name: Upload Appium Android Test Reports
         if: always()

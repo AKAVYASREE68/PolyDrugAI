@@ -102,13 +102,15 @@ fun CatalogAndHistoryScreen(
                 } ?: "Guest Explorer Session",
                 color = palette.primaryText,
                 fontSize = 13.sp,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.testTag("hist_profile_text")
             )
             viewModel.quotaInfo?.let { q ->
                 Text(
                     "Daily Quota: ${q.dailyPredictionsRemaining}/${q.dailyPredictionLimit} predictions · ${q.dailyPdfUploadsRemaining}/${q.dailyPdfUploadLimit} PDF uploads",
                     color = palette.emeraldSuccess,
-                    fontSize = 11.sp
+                    fontSize = 11.sp,
+                    modifier = Modifier.testTag("hist_quota_text")
                 )
             }
             ThemeSelectorBar(selected = viewModel.themePreference, onSelect = { viewModel.updateTheme(it) })
@@ -119,13 +121,13 @@ fun CatalogAndHistoryScreen(
                 label = { Text("Flask API Base URL (persisted)") },
                 colors = fieldColors,
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("hist_api_url_field")
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GradientButton(
                     text = "Save & Reconnect",
                     onClick = { viewModel.saveApiBaseUrlAndReconnect(viewModel.apiBaseUrl) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).testTag("hist_save_reconnect_btn")
                 )
                 OutlinedButton(
                     onClick = {
@@ -138,6 +140,12 @@ fun CatalogAndHistoryScreen(
                 ) {
                     Text(if (viewModel.isSignedIn) "Sign Out" else "Sign In", color = palette.roseDanger, fontWeight = FontWeight.SemiBold)
                 }
+            }
+            viewModel.errorMessage?.let {
+                Text(it, color = palette.roseDanger, fontSize = 11.sp, modifier = Modifier.testTag("hist_api_error_text"))
+            }
+            viewModel.statusMessage?.let {
+                Text(it, color = palette.emeraldSuccess, fontSize = 11.sp, modifier = Modifier.testTag("hist_api_status_text"))
             }
         }
 
@@ -249,11 +257,17 @@ fun CatalogAndHistoryScreen(
                 catalogSearch.isBlank() || it.label.contains(catalogSearch, ignoreCase = true)
             }.take(12)
 
-            Text("Reference Drugs (${matchedDrugs.size} shown of ${viewModel.drugs.size})", color = palette.mutedText, fontSize = 11.sp)
+            Text(
+                "Reference Drugs (${matchedDrugs.size} shown of ${viewModel.drugs.size})",
+                color = palette.mutedText,
+                fontSize = 11.sp,
+                modifier = Modifier.testTag("hist_drug_count")
+            )
             matchedDrugs.forEach { d ->
                 Row(
                     Modifier
                         .fillMaxWidth()
+                        .testTag("hist_drug_item_${d.id}")
                         .clickable {
                             viewModel.applyDrug(d)
                             onOpenPredict()
@@ -265,11 +279,17 @@ fun CatalogAndHistoryScreen(
                 }
             }
 
-            Text("Reference PLGA Grades (${matchedPolymers.size} shown of ${viewModel.polymers.size})", color = palette.mutedText, fontSize = 11.sp)
+            Text(
+                "Reference PLGA Grades (${matchedPolymers.size} shown of ${viewModel.polymers.size})",
+                color = palette.mutedText,
+                fontSize = 11.sp,
+                modifier = Modifier.testTag("hist_polymer_count")
+            )
             matchedPolymers.forEach { p ->
                 Row(
                     Modifier
                         .fillMaxWidth()
+                        .testTag("hist_polymer_item_${p.id}")
                         .clickable {
                             viewModel.applyPolymer(p)
                             onOpenPredict()

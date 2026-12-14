@@ -234,6 +234,7 @@ fun ExpandableSectionCard(
     title: String,
     subtitle: String,
     initiallyExpanded: Boolean = true,
+    headerTag: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val palette = LocalPolyDrugPalette.current
@@ -245,11 +246,13 @@ fun ExpandableSectionCard(
         border = BorderStroke(1.dp, if (expanded) palette.borderAccent else palette.borderSubtle)
     ) {
         Column {
+            val headerMod = Modifier
+                .fillMaxWidth()
+                .then(if (headerTag != null) Modifier.testTag(headerTag) else Modifier)
+                .clickable { expanded = !expanded }
+                .padding(16.dp)
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { expanded = !expanded }
-                    .padding(16.dp),
+                modifier = headerMod,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -277,10 +280,11 @@ fun ExpandableSectionCard(
 @Composable
 fun DomainNoticeCard(
     title: String,
-    messages: List<String>
+    messages: List<String>,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalPolyDrugPalette.current
-    GlassCard(borderColor = palette.amberWarning.copy(alpha = 0.55f)) {
+    GlassCard(modifier = modifier, borderColor = palette.amberWarning.copy(alpha = 0.55f)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Default.WarningAmber, contentDescription = null, tint = palette.amberWarning, modifier = Modifier.size(18.dp))
             Text(title, color = palette.amberWarning, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
