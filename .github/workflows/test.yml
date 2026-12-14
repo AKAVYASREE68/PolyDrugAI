@@ -76,7 +76,7 @@ jobs:
 
   appium:
     name: Appium Native Android Tests
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - name: Checkout Repository
@@ -100,6 +100,13 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Enable KVM Group Permissions for Android Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -la /dev/kvm
+
       - name: Run Android Unit Tests & Build Debug APK (Emulator API URL)
         run: |
           chmod +x android/gradlew
@@ -110,13 +117,15 @@ jobs:
           APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK_PATH"
           ls -lh "$APK_PATH"
-          AAPT2=$(find "${ANDROID_HOME:-$HOME/Library/Android/sdk}/build-tools" -name aapt2 2>/dev/null | head -n 1)
+          ANDROID_SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          AAPT2=$(find "$ANDROID_SDK_DIR/build-tools" -name aapt2 2>/dev/null | head -n 1)
           if [ -n "$AAPT2" ]; then
             "$AAPT2" dump badging "$APK_PATH" | grep -E "package:|launchable-activity:"
           fi
 
       - name: Install Flask ML Backend, Appium 2 & UiAutomator2 Driver
         run: |
+          rm -rf appium-testing/Appium_Android_Test_Report.* appium-testing/appium-results.json appium-testing/appium-junit.xml appium-testing/logs appium-testing/screenshots
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
           npm --prefix appium-testing ci
@@ -128,14 +137,18 @@ jobs:
         with:
           api-level: 34
           target: google_apis
-          arch: arm64-v8a
+          arch: x86_64
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -no-audio -no-boot-anim -memory 3072
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot-save -no-audio -no-boot-anim -memory 2560
           disable-animations: true
           script: |
+            export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+            export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+            export PATH="$ANDROID_HOME/platform-tools:$PATH"
             adb version
             adb devices
             adb shell getprop sys.boot_completed
+            adb shell input keyevent 82 || true
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             adb shell pm path com.polydrugai.app
             adb shell am start -W -n com.polydrugai.app/.MainActivity
